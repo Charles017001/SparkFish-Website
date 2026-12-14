@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Fraunces', 'Noto Serif SC', 'Songti SC', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --ink-canvas: #FAF9F6;
+    --ink-surface: #F2F2EF;
+    --ink-paper: #181A1F;
+    --ink-mist: #4B5563;
+    --ink-pale: #6B7280;
+    --ink-cinnabar: #D93829;
+    --ink-jade: #059669;
+  }
+
+  html {
+    background-color: var(--ink-canvas);
+    color: var(--ink-paper);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--ink-canvas);
+    color: var(--ink-paper);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Kept as subtle spacing anchor without harsh hairline borders */
+.ink-rule {
+  height: 0;
+}
+
+/* Soft radial fade mask for the faint hero chessboard backdrop */
+.hero-chessboard-fade {
+  -webkit-mask-image: radial-gradient(
+    ellipse 68% 66% at 50% 48%,
+    rgba(0, 0, 0, 0.92) 26%,
+    rgba(0, 0, 0, 0.35) 56%,
+    transparent 78%
+  );
+  mask-image: radial-gradient(
+    ellipse 68% 66% at 50% 48%,
+    rgba(0, 0, 0, 0.92) 26%,
+    rgba(0, 0, 0, 0.35) 56%,
+    transparent 78%
+  );
+}
+
+/* Clean light scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ink-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(24, 26, 31, 0.16);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(24, 26, 31, 0.3);
+}
+
+/* Hide horizontal scrollbar on compact nav strip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle entrance reveal */
+@keyframes sparkRevealDown {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.spark-reveal-item {
+  opacity: 0;
+  animation: sparkRevealDown 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Gentle breathing float for the hero emblem */
+@keyframes sparkFloatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.spark-float {
+  animation: sparkFloatSlow 6s ease-in-out infinite;
+}
+
+/* Minimal underline expansion on nav links */
+.spark-nav-link {
+  position: relative;
+}
+
+.spark-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1.5px;
+  background-color: var(--ink-cinnabar);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.spark-nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Chat-bubble spring pop-in */
+@keyframes sparkBubbleIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.spark-bubble-in {
+  opacity: 0;
+  animation: sparkBubbleIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Modal entrance */
+@keyframes sparkModalIn {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.spark-modal-in {
+  animation: sparkModalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Subtle diagonal sheen sweep on hover */
+.spark-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.spark-sheen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 48%,
+    transparent 76%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.spark-sheen:hover::before {
+  transform: translateX(120%);
+}
+
+/* Typing indicator bounce for Q&A chat bubbles */
+@keyframes sparkTypingBounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+.spark-typing-dot {
+  animation: sparkTypingBounce 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spark-reveal-item,
+  .spark-bubble-in {
+    opacity: 1;
+    animation: none;
+    transform: none;
+  }
+  .spark-float,
+  .spark-modal-in,
+  .spark-typing-dot {
+    animation: none;
+  }
+  .spark-nav-link::after,
+  .spark-sheen::before {
+    transition: none;
+  }
+}

@@ -1,0 +1,707 @@
+﻿/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState, useEffect, useCallback } from 'react';
+import { OverviewSection, AppLang } from './components/OverviewSection';
+import { LichessSection } from './components/LichessSection';
+import {
+  DownloadSection,
+  GitHubReleaseItem,
+} from './components/DownloadSection';
+import { NnueNeuralBackground } from './components/NnueNeuralBackground';
+import { CrayonDownloadButton } from './components/CrayonDownloadButton';
+
+const GITHUB_API_RELEASES_URL =
+  'https://api.github.com/repos/Charles017001/SparkFish/releases';
+const GITHUB_API_LATEST_RELEASE_URL =
+  'https://api.github.com/repos/Charles017001/SparkFish/releases/latest';
+const RELEASES_CACHE_KEY = 'sparkfish_github_releases_cache_v3';
+const RELEASES_CACHE_TTL_MS = 10 * 60 * 1000;
+
+const INITIAL_RELEASES: GitHubReleaseItem[] = [
+  {
+    id: 451209801,
+    tag_name: 'Prerelease',
+    name: 'Spark 4.0.261116',
+    prerelease: true,
+    published_at: '2026-11-18T08:22:56Z',
+    html_url:
+      'https://github.com/Charles017001/SparkFish/releases/tag/Prerelease',
+    body: `SparkFish 4.0 Pre-release.
+Source code only (no prebuilt binaries provided).
+NNUE weights can be downloaded from the NNUE-PACK on my main page.`,
+    assets: [
+      {
+        name: 'src.zip',
+        size: 148200,
+        digest:
+          'sha256:c242722a26548b5d3e7b74be19bc5c75c4b7c0282df32fee316d0a45549c8bc9',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/Prerelease/src.zip',
+      },
+    ],
+  },
+  {
+    id: 448912340,
+    tag_name: '3.2.1',
+    name: 'Spark 3.2.1',
+    prerelease: false,
+    published_at: '2026-11-14T17:32:54Z',
+    html_url:
+      'https://github.com/Charles017001/SparkFish/releases/tag/3.2.1',
+    body: `📖 Release Note
+✨ Introduce SPSA Tune to improve Engine performance.
+✨ Introduce PGO Build for AVX2 and Generic version. Get +12.5% NPS in benchmark.
+✨ Updated NNUE file, introducing more data, expected more precise eval.
+
+📖 更新日志
+✨ 为引擎引入了SPSA（同步扰动随机逼近）调优，提升了引擎的实战表现。
+✨ 为AVX2指令集和Generic版本添加了PGO（配置文件引导优化）编译。由于本地硬件原因，暂时不支持AVX512的PGO版本。在测试中对比旧版本取得了显著的NPS速度提升，提升幅度为12.5%
+✨ 更新了nnue权重文件版本。训练轮次更多，局面数为5x左右。预计表现为更加优秀的评估精确度
+
+🚀 Improvements/提升幅度：+25.2 Elo
+🥇 Cutechess-cli SPRT:
+Score of Tuned_New vs Base_Old: 276 - 209 - 439  [0.536] 924
+Elo difference: 25.2 +/- 16.2, LOS: 99.9 %, DrawRatio: 47.5 %
+SPRT: llr 2.96 (100.6%), lbound -2.94, ubound 2.94 - H1 was accepted
+
+🥇 ERET EPD test benchmark:
+BM Solved: 37/103 (35.92%) -> 51/103 (49.51%)
+
+❇️ 分发包更新
+当前版本分发64位 AVX2，AVX512，Generic，32位Generic 4种可执行文件，以及安卓平台 arm64-v8a 和 x86_64 支持的 APK 文件。`,
+    assets: [
+      {
+        name: 'custom_1024x2.nnue',
+        size: 46142000,
+        digest:
+          'sha256:bbe60a167805e61f35e6d27ae7ac1bca2a7bf848b3b341abc0285984542da358',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.2.1/custom_1024x2.nnue',
+      },
+      {
+        name: 'SparkFish.3.2.1-arm64-v8a-x86_64.apk',
+        size: 38450000,
+        digest:
+          'sha256:7900db37b032ffa0c6b35810c2fd0cd8c8211e2801edb6d6dbe897d66b7065ac',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.2.1/SparkFish.3.2.1-arm64-v8a-x86_64.apk',
+      },
+      {
+        name: 'SparkFish_AVX2.exe',
+        size: 2450000,
+        digest:
+          'sha256:bd028bd1108cafbd44fd1c946176175b675ed66a984b5f9c42710c4619a55f2b',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.2.1/SparkFish_AVX2.exe',
+      },
+      {
+        name: 'SparkFish_AVX512.exe',
+        size: 2450000,
+        digest:
+          'sha256:c1505c95e7b9fb794602d3ee89929bd00e0baed8a2cf4090fb3f820fbafea61f',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.2.1/SparkFish_AVX512.exe',
+      },
+      {
+        name: 'SparkFish_Generic.exe',
+        size: 2420000,
+        digest:
+          'sha256:9c4d9cc81b3b8e41bc135c304b27aebfe2e6e6ad5386359f83a3e7d2bc3254d5',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.2.1/SparkFish_Generic.exe',
+      },
+      {
+        name: 'SparkFish_win32.exe',
+        size: 2180000,
+        digest:
+          'sha256:42630c65275ab2b964e5e27934ed9efcbfa6164050db4f652f8a6c0be66e5e55',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.2.1/SparkFish_win32.exe',
+      },
+      {
+        name: 'src.zip',
+        size: 142000,
+        digest:
+          'sha256:9e5e162ac12659d5822bc9a4a20290f1bae5f3ae6be9c472b9151b576133dd63',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.2.1/src.zip',
+      },
+    ],
+  },
+  {
+    id: 447801230,
+    tag_name: '3.2',
+    name: 'Spark 3.2',
+    prerelease: false,
+    published_at: '2026-11-14T17:34:17Z',
+    html_url:
+      'https://github.com/Charles017001/SparkFish/releases/tag/3.2',
+    body: `📖 Release Notes
+🚀 Switched NNUE L1 feature transformer from HalfKAv2 512x2 to 1024x2 (custom_1024x2.nnue).
+🚀 Added Pairwise sparse fc_0 acceleration & Finny Table in nnue.hpp.
+🐛 Fixed inverted improving condition in Futility Pruning & eliminated CorrHist double-counting in TT.
+✨ AVX2 vectorized refresh_perspective(), Lazy SMP thread depth-skipping diversity, and multi-source Correction History.
+🚀 Improvement / 改进幅度：47+ ELO`,
+    assets: [
+      {
+        name: 'custom_1024x2.nnue',
+        size: 46142000,
+        digest:
+          'sha256:03377823e694d77597bd47d423603dc7067d353b4c22190926e03231dfb00938',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.2/custom_1024x2.nnue',
+      },
+      {
+        name: 'SparkFish_AVX2.exe',
+        size: 2440000,
+        digest:
+          'sha256:a38e1adcdf2c9ae3723c0b87a5bcafd7dfc343580480d20eb100308e1ded877d',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.2/SparkFish_AVX2.exe',
+      },
+      {
+        name: 'SparkFish_AVX512.exe',
+        size: 2440000,
+        digest:
+          'sha256:a1de2b33836dffc0aadce80e8f8991eb0d396b40adf04aea7d96021a71219ca0',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.2/SparkFish_AVX512.exe',
+      },
+      {
+        name: 'SparkFish_Generic.exe',
+        size: 2410000,
+        digest:
+          'sha256:9807fd032fcca8a49aaf9d4b567e398a856adf21104be65c070d5300c0e4a336',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.2/SparkFish_Generic.exe',
+      },
+      {
+        name: 'src.zip',
+        size: 140000,
+        digest:
+          'sha256:cb4be92260f8f0fcb37f30fd0b98d8c8ad89fa7c702994c8fd5d8101d4ff44e5',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.2/src.zip',
+      },
+    ],
+  },
+  {
+    id: 442519820,
+    tag_name: '3.1',
+    name: 'Spark 3.1',
+    prerelease: false,
+    published_at: '2026-11-10T16:40:08Z',
+    html_url:
+      'https://github.com/Charles017001/SparkFish/releases/tag/3.1',
+    body: `📖 V3.1 Release Notes:
+🐛修复了合法性检查前置与 LMR Fail-High 漏重搜漏洞。
+✨ 引入 Aspiration Windows（期望窗口搜索）、Razoring（浅层剃刀剪枝）、吃子走法免 SEE 快捷放行与全量 2-Ply Continuation History。
+✨ 同步 NNUE 权重文件到 20261110 版本。
+🚀 Improvement / 提升：+149.8 +/- 47.6 Elo (128 games SPRT H1 accepted)`,
+    assets: [
+      {
+        name: 'book.bin',
+        size: 177973984,
+        digest:
+          'sha256:5b2f1794c20f095e23364a966f682b1c235afd46ec1f1acbc6e4bf72f1f92bfe',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.1/book.bin',
+      },
+      {
+        name: 'SparkFish3.1.zip',
+        size: 21840000,
+        digest:
+          'sha256:6d361776bb5baa2b12f555a81c2365c007d82ca43092ad8abb392662e8c9ea10',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.1/SparkFish3.1.zip',
+      },
+    ],
+  },
+  {
+    id: 439373537,
+    tag_name: '3.0',
+    name: 'Spark 3.0',
+    prerelease: false,
+    published_at: '2026-11-09T16:46:17Z',
+    html_url:
+      'https://github.com/Charles017001/SparkFish/releases/tag/3.0',
+    body: `📝 Release Notes (English)
+🚀 Full Transition to NNUE: Removed the Hand-Crafted Evaluation (HCE) mode and switched exclusively to NNUE evaluation.
+💥 Streamlined Codebase: Simplified the codebase by retiring the complex manual rules required by the legacy HCE.
+💥 Lightweight HalfKAv2 Architecture: Introduced a lightweight HalfKAv2 network trained on Stockfish (SF) datasets.
+💥 300–400 Elo Gain: Verified the release via cutechess-cli SPRT testing.
+
+更新日志 (中文)：
+🚀 全面转向 NNUE 评估：完全移除了手工评估（HCE）模式，现已全面转为使用 NNUE 评估。
+💥 引入轻量化 HalfKAv2 架构与预训练 NNUE 权重文件，实测棋力提升幅度约为 300–400 Elo。`,
+    assets: [
+      {
+        name: 'book.bin',
+        size: 177973984,
+        digest:
+          'sha256:5b2f1794c20f095e23364a966f682b1c235afd46ec1f1acbc6e4bf72f1f92bfe',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.0/book.bin',
+      },
+      {
+        name: 'NNUE.Pytorch.zip',
+        size: 9859006,
+        digest:
+          'sha256:d948ccc23fbb0faca938e954814faaf699e07313c0f31dd6f6e3adbc7628e40d',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.0/NNUE.Pytorch.zip',
+      },
+      {
+        name: 'Spark.3.0.zip',
+        size: 21685764,
+        digest:
+          'sha256:fa7429f0a2a98c2cd98e419516984f632cee11a32f7ac2598e334a1a9090ddff',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/3.0/Spark.3.0.zip',
+      },
+    ],
+  },
+  {
+    id: 430108412,
+    tag_name: '1.4.1',
+    name: 'Spark 1.4.1',
+    prerelease: false,
+    published_at: '2026-10-31T18:25:05Z',
+    html_url:
+      'https://github.com/Charles017001/SparkFish/releases/tag/1.4.1',
+    body: `Changelogs:
+This version has almost 100+elo improvement compared to previous one.
+Tested in Cutechess-cli Standard: 122 - 51 - 80 [0.640] 253 (+100.2 +/- 36.3 Elo)`,
+    assets: [
+      {
+        name: 'Sparkchess.1.4.1.HCE.zip',
+        size: 110814706,
+        digest:
+          'sha256:fb922c06fb13e28ba1f76f6ed76f13ee8c1f64a440c000e8171efe2a93e2bd67',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/1.4.1/Sparkchess.1.4.1.HCE.zip',
+      },
+    ],
+  },
+  {
+    id: 420928433,
+    tag_name: '1.3',
+    name: 'Spark 1.3',
+    prerelease: true,
+    published_at: '2026-10-22T16:06:31Z',
+    html_url:
+      'https://github.com/Charles017001/SparkFish/releases/tag/1.3',
+    body: `Changelog: SparkFish V1.3 Release
+Updated NNUE trainer, Classical Eval precision, and timing control.`,
+    assets: [
+      {
+        name: 'sparkchess_engine_v13.zip',
+        size: 630160,
+        digest:
+          'sha256:b7114f6d3ee80b28fc2a36a43fd8d0dfb539e06e012a98c41e0c1e9bc89f41f6',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/1.3/sparkchess_engine_v13.zip',
+      },
+    ],
+  },
+  {
+    id: 417278027,
+    tag_name: '1.0',
+    name: 'Spark 1.0',
+    prerelease: true,
+    published_at: '2026-10-19T12:43:49Z',
+    html_url:
+      'https://github.com/Charles017001/SparkFish/releases/tag/1.0',
+    body: `Use chess gui with UCI to play with the engine`,
+    assets: [
+      {
+        name: 'sparkchess.test.zip',
+        size: 110014171,
+        digest:
+          'sha256:c5b31b960416e1c60988558b454a813679a9ad667d9bce270b4c30fa22ce09d4',
+        browser_download_url:
+          'https://github.com/Charles017001/SparkFish/releases/download/1.0/sparkchess.test.zip',
+      },
+    ],
+  },
+];
+
+function loadCachedReleases(): GitHubReleaseItem[] {
+  try {
+    const raw = localStorage.getItem(RELEASES_CACHE_KEY);
+    if (!raw) return INITIAL_RELEASES;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed?.releases) && parsed.releases.length > 0) {
+      return parsed.releases;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return INITIAL_RELEASES;
+}
+
+export default function App() {
+  const [lang, setLang] = useState<AppLang>(() => {
+    const saved = localStorage.getItem('sparkfish_lang_v3');
+    return saved === 'zh' || saved === 'fr' || saved === 'en' ? saved : 'en';
+  });
+  const [releases, setReleases] = useState<GitHubReleaseItem[]>(() =>
+    loadCachedReleases()
+  );
+  const [isLoadingReleases, setIsLoadingReleases] = useState<boolean>(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+
+  const t = <T,>(en: T, zh: T, fr: T): T =>
+    lang === 'en' ? en : lang === 'fr' ? fr : zh;
+
+  useEffect(() => {
+    localStorage.setItem('sparkfish_lang_v3', lang);
+    document.documentElement.lang =
+      lang === 'en' ? 'en' : lang === 'fr' ? 'fr' : 'zh-CN';
+    document.title =
+      lang === 'en'
+        ? 'SparkFish — A Chess Engine Powered by NNUE'
+        : lang === 'fr'
+        ? "SparkFish — Un moteur d'échecs propulsé par NNUE"
+        : 'SparkFish — 搭载NNUE的国际象棋引擎官方网站';
+  }, [lang]);
+
+  const fetchGitHubReleases = useCallback(async (forceRefresh = false) => {
+    if (!forceRefresh) {
+      try {
+        const raw = localStorage.getItem(RELEASES_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (
+            parsed?.timestamp &&
+            Date.now() - parsed.timestamp < RELEASES_CACHE_TTL_MS &&
+            Array.isArray(parsed.releases) &&
+            parsed.releases.length > 0
+          ) {
+            setReleases(parsed.releases);
+            return;
+          }
+        }
+      } catch {
+        // Proceed to network fetch
+      }
+    }
+
+    setIsLoadingReleases(true);
+    try {
+      const res = await fetch(GITHUB_API_RELEASES_URL, {
+        headers: {
+          Accept: 'application/vnd.github+json',
+        },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          setReleases(data);
+          const now = new Date();
+          const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(
+            now.getMinutes()
+          ).padStart(2, '0')}`;
+          setLastSyncedAt(timeStr);
+          try {
+            localStorage.setItem(
+              RELEASES_CACHE_KEY,
+              JSON.stringify({ timestamp: Date.now(), releases: data })
+            );
+          } catch {
+            // Ignore quota errors
+          }
+          return;
+        }
+      }
+
+      const latestRes = await fetch(GITHUB_API_LATEST_RELEASE_URL, {
+        headers: {
+          Accept: 'application/vnd.github+json',
+        },
+      });
+      if (latestRes.ok) {
+        const latestData = await latestRes.json();
+        if (latestData && latestData.tag_name) {
+          setReleases((prev) => {
+            const filtered = prev.filter((r) => r.tag_name !== latestData.tag_name);
+            return [{ ...latestData, prerelease: false }, ...filtered];
+          });
+        }
+      }
+    } catch {
+      // Retain cached / INITIAL_RELEASES snapshot
+    } finally {
+      setIsLoadingReleases(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchGitHubReleases(false);
+  }, [fetchGitHubReleases]);
+
+  const latestRelease =
+    releases.find((r) => !r.prerelease) ||
+    INITIAL_RELEASES.find((r) => !r.prerelease) ||
+    releases[0] ||
+    INITIAL_RELEASES[0];
+  const latestVersionTag = (latestRelease.tag_name || '3.2.1').trim();
+  const latestReleaseName = (latestRelease.name || `Spark ${latestVersionTag}`).trim();
+
+  const scrollToSection = (sectionId?: string) => {
+    if (!sectionId) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  return (
+    <div className="relative min-h-screen flex flex-col bg-transparent text-[#111827]">
+      {/* Crisp White Canvas with Sparse Top-Left Colorful Dots */}
+      <NnueNeuralBackground />
+
+      {/* Top Navigation Bar — Minimalist Borderless Light Header */}
+      <header className="sticky top-0 z-30 bg-[#FAF9F6]/85 backdrop-blur-md">
+        <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-8">
+          {/* Zone 1: Brand Logo & Wordmark */}
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection();
+            }}
+            className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-[#181A1F] whitespace-nowrap shrink-0 hover:opacity-80 transition-opacity"
+          >
+            <img
+              src={`${import.meta.env.BASE_URL}assets/Logo.png`}
+              alt="SparkFish"
+              className="w-7 h-7 rounded-md object-cover shadow-xs"
+            />
+            <span>SparkFish</span>
+          </a>
+
+          {/* Zone 2: Clean Single-Line Navigation Links */}
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#4B5563]">
+            <a
+              href="#news-section"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('news-section');
+              }}
+              className="spark-nav-link hover:text-[#181A1F] transition-colors whitespace-nowrap shrink-0"
+            >
+              {t('Dev News', '开发新闻', 'Actualités')}
+            </a>
+            <a
+              href="#lichess-section"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('lichess-section');
+              }}
+              className="spark-nav-link hover:text-[#181A1F] transition-colors whitespace-nowrap shrink-0"
+            >
+              {t('Lichess', 'Lichess 战绩', 'Lichess')}
+            </a>
+            <a
+              href="#qa-section"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('qa-section');
+              }}
+              className="spark-nav-link hover:text-[#181A1F] transition-colors whitespace-nowrap shrink-0"
+            >
+              {t('Q&A', '常见问答', 'FAQ')}
+            </a>
+            <a
+              href="#roadmap-section"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('roadmap-section');
+              }}
+              className="spark-nav-link hover:text-[#181A1F] transition-colors whitespace-nowrap shrink-0"
+            >
+              {t('Roadmap', '未来规划', 'Feuille de route')}
+            </a>
+          </nav>
+
+          {/* Zone 3: Language Switcher & Minimalist Download Action */}
+          <div className="flex items-center gap-5 shrink-0">
+            <div className="flex items-center gap-2 text-xs font-mono-tabular">
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  lang === 'en'
+                    ? 'text-[#181A1F] font-semibold underline decoration-[#D93829] decoration-2 underline-offset-4'
+                    : 'text-[#6B7280] hover:text-[#181A1F]'
+                }`}
+              >
+                EN
+              </button>
+              <span className="text-[#181A1F]/20">/</span>
+              <button
+                type="button"
+                onClick={() => setLang('zh')}
+                className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  lang === 'zh'
+                    ? 'text-[#181A1F] font-semibold underline decoration-[#D93829] decoration-2 underline-offset-4'
+                    : 'text-[#6B7280] hover:text-[#181A1F]'
+                }`}
+              >
+                中文
+              </button>
+              <span className="text-[#181A1F]/20">/</span>
+              <button
+                type="button"
+                onClick={() => setLang('fr')}
+                className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  lang === 'fr'
+                    ? 'text-[#181A1F] font-semibold underline decoration-[#D93829] decoration-2 underline-offset-4'
+                    : 'text-[#6B7280] hover:text-[#181A1F]'
+                }`}
+              >
+                FR
+              </button>
+            </div>
+
+            <CrayonDownloadButton
+              size="sm"
+              onClick={() => scrollToSection('download-section')}
+            >
+              {t('Download', '下载引擎', 'Télécharger')}
+            </CrayonDownloadButton>
+          </div>
+        </div>
+
+        {/* Compact Mobile Secondary Link Bar */}
+        <div className="md:hidden px-5 py-2 overflow-x-auto no-scrollbar">
+          <nav className="flex items-center gap-5 text-xs font-medium text-[#4B5563]">
+            <a
+              href="#news-section"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('news-section');
+              }}
+              className="hover:text-[#111827] whitespace-nowrap shrink-0"
+            >
+              {t('Dev News', '开发新闻', 'Actualités')}
+            </a>
+            <a
+              href="#lichess-section"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('lichess-section');
+              }}
+              className="hover:text-[#111827] whitespace-nowrap shrink-0"
+            >
+              {t('Lichess', 'Lichess 战绩', 'Lichess')}
+            </a>
+            <a
+              href="#qa-section"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('qa-section');
+              }}
+              className="hover:text-[#111827] whitespace-nowrap shrink-0"
+            >
+              {t('Q&A', '常见问答', 'FAQ')}
+            </a>
+            <a
+              href="#roadmap-section"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('roadmap-section');
+              }}
+              className="hover:text-[#111827] whitespace-nowrap shrink-0"
+            >
+              {t('Roadmap', '未来规划', 'Feuille de route')}
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      {/* Main Open-Canvas Container */}
+      <main
+        id="top"
+        className="relative z-10 flex-1 w-full max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-12 pb-20 space-y-24 sm:space-y-28"
+      >
+        <OverviewSection
+          lang={lang}
+          latestVersionTag={latestVersionTag}
+          latestReleaseName={latestReleaseName}
+          onScrollToDownload={() => scrollToSection('download-section')}
+        />
+
+        <LichessSection lang={lang} />
+
+        <div id="download-section" className="scroll-mt-24">
+          <div className="ink-rule mb-16 sm:mb-20" />
+          <DownloadSection
+            lang={lang}
+            releases={releases}
+            isLoadingReleases={isLoadingReleases}
+            lastSyncedAt={lastSyncedAt}
+            onRefreshReleases={() => fetchGitHubReleases(true)}
+          />
+        </div>
+      </main>
+
+      {/* Quiet Borderless Footer */}
+      <footer className="relative z-10 mt-auto bg-[#F2F2EF] px-5 sm:px-8 lg:px-12 py-10">
+        <div className="max-w-[1240px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-[#6B7280]">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+            <span className="font-display text-sm font-bold text-[#111827]">
+              SparkFish
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {t(
+                `Open-Source NNUE Chess Engine · GPLv3 · ${latestReleaseName}`,
+                `开源 NNUE 国际象棋引擎 · GPLv3 · ${latestReleaseName}`,
+                `Moteur d'échecs NNUE Open-Source · GPLv3 · ${latestReleaseName}`
+              )}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-6">
+            <button
+              type="button"
+              onClick={() => scrollToSection()}
+              className="hover:text-[#111827] transition-colors cursor-pointer"
+            >
+              {t('Overview', '引擎介绍', 'Aperçu')}
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('news-section')}
+              className="hover:text-[#111827] transition-colors cursor-pointer"
+            >
+              {t('Dev News', '开发新闻', 'Actualités')}
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('lichess-section')}
+              className="hover:text-[#111827] transition-colors cursor-pointer"
+            >
+              {t('Lichess', 'Lichess 战绩', 'Lichess')}
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('download-section')}
+              className="hover:text-[#111827] transition-colors cursor-pointer"
+            >
+              {t('Download', '下载选项', 'Télécharger')}
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
