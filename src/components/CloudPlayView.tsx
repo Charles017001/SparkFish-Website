@@ -10,7 +10,6 @@ import {
   ArrowUpDown,
   Play,
   Loader2,
-  CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
 import { MinimalChessBoard } from './MinimalChessBoard';
@@ -83,11 +82,6 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
 
   const [wTimeMs, setWTimeMs] = useState<number>(TIME_PRESETS[1].baseMs);
   const [bTimeMs, setBTimeMs] = useState<number>(TIME_PRESETS[1].baseMs);
-  const [evalInfo, setEvalInfo] = useState<{
-    scoreText: string;
-    depth: number;
-    nps: number;
-  } | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
   const chessRef = useRef<Chess>(new Chess());
@@ -213,19 +207,6 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
         setSanMoves((prev) => [...prev, moveObj.san]);
         setLastMove({ from, to });
 
-        let scoreText = '0.00';
-        if (res.mateIn !== null) {
-          scoreText = `M${Math.abs(res.mateIn)}`;
-        } else {
-          const val = (res.scoreCp / 100).toFixed(2);
-          scoreText = res.scoreCp > 0 ? `+${val}` : val;
-        }
-        setEvalInfo({
-          scoreText,
-          depth: res.depth,
-          nps: res.nps,
-        });
-
         const endText = checkGameEnd(chess);
         if (endText) {
           setGameOverText(endText);
@@ -264,7 +245,6 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
     setLastMove(null);
     setGameOverText(null);
     setDrawFeedback(null);
-    setEvalInfo(null);
     setWTimeMs(selectedTime.baseMs);
     setBTimeMs(selectedTime.baseMs);
     setGameStarted(true);
@@ -388,16 +368,11 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
             <span>{tr('Back to Home', '返回首页', "Retour à l'accueil")}</span>
           </button>
 
-          <div className="flex items-center gap-2.5">
-            <img
-              src={`${import.meta.env.BASE_URL}assets/Logo.png`}
-              alt="SparkFish"
-              className="w-7 h-7 rounded-md object-cover shadow-xs"
-            />
-            <span className="font-display font-bold text-lg">
-              {tr('Play SparkFish', '与 SparkFish 对弈', 'Jouer contre SparkFish')}
-            </span>
-          </div>
+          <img
+            src={`${import.meta.env.BASE_URL}assets/Logo.png`}
+            alt="SparkFish"
+            className="w-7 h-7 rounded-md object-cover shadow-xs"
+          />
 
           <button
             type="button"
@@ -476,58 +451,27 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
           </div>
         </div>
 
-        {/* Right: Engine Status, Setup & Move Log */}
+        {/* Right: Loading Ring (only when uncached), Setup & Move Log */}
         <div className="lg:col-span-5 space-y-5">
-          {/* WASM + NNUE Status Card */}
-          <div className="rounded-3xl bg-[#F2F2EF] p-5 space-y-3">
-            <div className="flex items-center justify-between text-xs font-mono-tabular">
-              <span className="font-semibold text-[#181A1F]">
-                {tr('Browser WASM Engine', '浏览器端 WASM 引擎', 'Moteur WASM local')}
-              </span>
-              {engineStatus.ready ? (
-                <span className="inline-flex items-center gap-1 text-[#059669]">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  {engineStatus.cachedInBrowser
-                    ? tr('Ready (Cached)', '就绪（已缓存）', 'Prêt (en cache)')
-                    : tr('Ready', '已就绪', 'Prêt')}
-                </span>
-              ) : engineStatus.error ? (
-                <span className="inline-flex items-center gap-1 text-[#D93829]">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  {tr('Load Failed', '加载失败', 'Erreur')}
-                </span>
-              ) : (
-                <span className="text-[#4B5563]">
-                  {engineStatus.downloadProgress}%
-                </span>
-              )}
+          {!engineStatus.ready &&
+            !engineStatus.cachedInBrowser &&
+            !engineStatus.error && (
+              <div className="flex items-center justify-center py-4">
+                <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#F2F2EF]">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#181A1F]" />
+                  <span className="text-xs font-mono-tabular font-semibold text-[#181A1F]">
+                    {engineStatus.downloadProgress}%
+                  </span>
+                </div>
+              </div>
+            )}
+
+          {engineStatus.error && (
+            <div className="rounded-2xl bg-[#F2F2EF] px-4 py-3 flex items-center gap-2 text-xs text-[#D93829] font-mono-tabular break-all">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{engineStatus.error}</span>
             </div>
-
-            {!engineStatus.ready && !engineStatus.error && (
-              <div className="w-full h-1.5 rounded-full bg-[#FAF9F6] overflow-hidden">
-                <div
-                  className="h-full bg-[#181A1F] transition-all duration-300"
-                  style={{ width: `${engineStatus.downloadProgress}%` }}
-                />
-              </div>
-            )}
-
-            {engineStatus.error && (
-              <p className="text-xs text-[#D93829] font-mono-tabular break-all">
-                {engineStatus.error}
-              </p>
-            )}
-
-            {evalInfo && (
-              <div className="flex items-center justify-between pt-1 text-xs font-mono-tabular text-[#4B5563]">
-                <span>
-                  Eval: <strong className="text-[#181A1F]">{evalInfo.scoreText}</strong>
-                </span>
-                <span>Depth {evalInfo.depth}</span>
-                <span>{Math.round(evalInfo.nps / 1000)}k nps</span>
-              </div>
-            )}
-          </div>
+          )}
 
           {/* Match Setup */}
           <div className="rounded-3xl bg-[#F2F2EF] p-5 space-y-4">
