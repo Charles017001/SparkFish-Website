@@ -22,6 +22,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Emscripten SDK
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: '3.1.73'
+
+      - name: Compile SparkFish WASM Engine
+        run: |
+          mkdir -p public/wasm
+          emcc -std=c11 -O3 -DNDEBUG -Iengine/src -Iengine/src/syzygy -c engine/src/syzygy/tbprobe.c -o /tmp/tbprobe.o
+          em++ -std=c++20 -O3 -DNDEBUG -msimd128 -DVALKYRIE_NO_PEXT -Iengine/src -Iengine/src/syzygy \
+            engine/src/wasm_api.cpp /tmp/tbprobe.o -o public/wasm/sparkfish.js \
+            -sMODULARIZE=1 -sEXPORT_NAME=createSparkFishModule \
+            -sENVIRONMENT=worker \
+            -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=67108864 -sMAXIMUM_MEMORY=536870912 \
+            -sSTACK_SIZE=8388608 \
+            -sEXPORTED_FUNCTIONS='["_malloc","_free","_sf_init","_sf_load_nnue","_sf_is_nnue_loaded","_sf_uci_command"]' \
+            -sEXPORTED_RUNTIME_METHODS='["UTF8ToString","stringToUTF8","lengthBytesUTF8","HEAPU8"]'
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -30,6 +48,16 @@ jobs:
 
       - name: Install dependencies and build
         run: npm ci --legacy-peer-deps && npm run build
+
+      - name: Download and verify LiteFishnet-121426.bin
+        run: |
+          mkdir -p dist/nnue
+          curl -fL "https://github.com/Charles017001/Sparkfish-NNUE-Pack/releases/download/v8/LiteFishnet-121426.bin" -o dist/nnue/LiteFishnet-121426.bin
+          actual_bytes=$(wc -c < dist/nnue/LiteFishnet-121426.bin)
+          if [ "$actual_bytes" -ne 25200656 ] && [ "$actual_bytes" -ne 25200704 ]; then
+            echo "Unexpected LiteFishnet-121426.bin size: $actual_bytes bytes (expected 25200656 or 25200704)" >&2
+            exit 1
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

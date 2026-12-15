@@ -1,0 +1,101 @@
+name: Build SparkFish 4.1 macOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      evalfile_url:
+        description: "Direct download URL for Bullet 1.0 NNUE weights (LiteFishnet-121426.bin, 25,200,656 or 25,200,704 bytes). Leave empty to build without embedded NNUE."
+        required: false
+        default: ""
+
+jobs:
+  build-macos:
+    name: macOS (${{ matrix.target }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: macos-arm64
+            artifact: sparkfish-4.1-macos-arm64
+            can_run: true
+          - target: macos-x64
+            artifact: sparkfish-4.1-macos-x86_64-avx2
+            can_run: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Check toolchain
+        run: |
+          clang++ --version
+          uname -a
+
+      - name: Download / prepare NNUE network
+        shell: bash
+        env:
+          EVALFILE_URL: ${{ inputs.evalfile_url }}
+        run: |
+          set -euo pipefail
+          EVALFILE_PATH=""
+          if [ -n "$EVALFILE_URL" ]; then
+            echo "Downloading NNUE from: $EVALFILE_URL"
+            curl -fL --retry 3 --retry-delay 5 "$EVALFILE_URL" -o LiteFishnet-121426.bin
+            SZ="$(stat -f%z LiteFishnet-121426.bin)"
+            if [ "$SZ" -ne 25200656 ] && [ "$SZ" -ne 25200704 ]; then
+              echo "::error::Downloaded NNUE size ($SZ bytes) does not match Bullet 1.0 expected size (25200656 or 25200704 bytes)."
+              exit 1
+            fi
+            EVALFILE_PATH="LiteFishnet-121426.bin"
+          else
+            for cand in "LiteFishnet-121426.bin" "src/LiteFishnet-121426.bin" "SparkfishV4.nnue" "src/SparkfishV4.nnue"; do
+              if [ -f "$cand" ]; then
+                SZ="$(stat -f%z "$cand")"
+                if [ "$SZ" -eq 25200656 ] || [ "$SZ" -eq 25200704 ]; then
+                  EVALFILE_PATH="$cand"
+                  break
+                fi
+              fi
+            done
+          fi
+
+          if [ -n "$EVALFILE_PATH" ]; then
+            ls -lh "$EVALFILE_PATH"
+            echo "EVALFILE_ARG=EVALFILE=$EVALFILE_PATH" >> "$GITHUB_ENV"
+            echo "HAS_EMBEDDED_NNUE=true" >> "$GITHUB_ENV"
+          else
+            echo "::notice::No NNUE URL or local file (>1MB) provided; building without embedded NNUE."
+            echo "EVALFILE_ARG=" >> "$GITHUB_ENV"
+            echo "HAS_EMBEDDED_NNUE=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build ${{ matrix.artifact }}
+        run: |
+          set -euo pipefail
+          make ${{ matrix.target }} EXE="${{ matrix.artifact }}" ${EVALFILE_ARG}
+          chmod +x "${{ matrix.artifact }}"
+          file "${{ matrix.artifact }}"
+          lipo -info "${{ matrix.artifact }}"
+          ls -lh "${{ matrix.artifact }}"
+
+      - name: Smoke test & verify embedded NNUE
+        if: ${{ matrix.can_run }}
+        run: |
+          set -euo pipefail
+          rm -f LiteFishnet-121426.bin SparkfishV4.nnue
+          OUT=$(printf "uci\nisready\nquit\n" | "./${{ matrix.artifact }}")
+          echo "$OUT"
+          if [ "$HAS_EMBEDDED_NNUE" = "true" ]; then
+            echo "$OUT" | grep -q "loaded and verified"
+          fi
+          "./${{ matrix.artifact }}" --self-test
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error

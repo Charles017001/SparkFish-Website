@@ -12,6 +12,7 @@ import {
 } from './components/DownloadSection';
 import { NnueNeuralBackground } from './components/NnueNeuralBackground';
 import { CrayonDownloadButton } from './components/CrayonDownloadButton';
+import { CloudPlayView } from './components/CloudPlayView';
 
 const GITHUB_API_RELEASES_URL =
   'https://api.github.com/repos/Charles017001/SparkFish/releases';
@@ -351,6 +352,7 @@ export default function App() {
   const [releases, setReleases] = useState<GitHubReleaseItem[]>(() =>
     loadCachedReleases()
   );
+  const [activeView, setActiveView] = useState<'home' | 'cloud-play'>('home');
   const [isLoadingReleases, setIsLoadingReleases] = useState<boolean>(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
@@ -461,6 +463,18 @@ export default function App() {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
+
+  if (activeView === 'cloud-play') {
+    return (
+      <CloudPlayView
+        lang={lang}
+        onBack={() => {
+          setActiveView('home');
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        }}
+      />
+    );
+  }
 
   return (
     <div className="relative min-h-screen flex flex-col bg-transparent text-[#111827]">
@@ -637,6 +651,10 @@ export default function App() {
           latestVersionTag={latestVersionTag}
           latestReleaseName={latestReleaseName}
           onScrollToDownload={() => scrollToSection('download-section')}
+          onOpenCloudPlay={() => {
+            setActiveView('cloud-play');
+            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+          }}
         />
 
         <LichessSection lang={lang} />

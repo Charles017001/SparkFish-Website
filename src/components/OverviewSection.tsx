@@ -20,6 +20,7 @@ interface OverviewSectionProps {
   latestVersionTag: string;
   latestReleaseName: string;
   onScrollToDownload: () => void;
+  onOpenCloudPlay: () => void;
 }
 
 interface DevNewsItem {
@@ -637,6 +638,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
   latestVersionTag,
   latestReleaseName,
   onScrollToDownload,
+  onOpenCloudPlay,
 }) => {
   const tr = <T,>(en: T, zh: T, fr: T): T =>
     lang === 'en' ? en : lang === 'fr' ? fr : zh;
@@ -1470,6 +1472,44 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               </button>
             );
           })}
+        </div>
+      </section>
+
+      {/* =====================================================================
+          ONLINE WASM PLAY ENTRY
+         ===================================================================== */}
+      <section
+        id="cloud-play-section"
+        style={{ animationDelay: '140ms' }}
+        className="spark-reveal-item scroll-mt-24"
+      >
+        <div className="spark-sheen rounded-[2.25rem] rounded-tr-lg bg-[#181A1F] bg-[radial-gradient(circle_at_85%_20%,rgba(217,56,41,0.22),transparent_55%)] text-[#FAF9F6] px-7 py-10 sm:px-12 sm:py-14 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+              {tr(
+                'Ready to challenge SparkFish?',
+                '想尝试对抗 SparkFish？',
+                'Prêt à défier SparkFish ?'
+              )}
+            </h2>
+            <p className="text-sm text-[#FAF9F6]/70">
+              {tr(
+                'Play directly against SparkFish NNUE in your browser — powered by WebAssembly.',
+                '无需下载，直接在浏览器中与 SparkFish 实时对弈。',
+                'Affrontez SparkFish NNUE directement dans votre navigateur.'
+              )}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenCloudPlay}
+            className="shrink-0 inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold bg-[#FAF9F6] text-[#181A1F] hover:bg-[#D93829] hover:text-[#FAF9F6] transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
+          >
+            <span>
+              {tr('Play Online', '在线对弈', 'Jouer en ligne')}
+            </span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
       </section>
 
