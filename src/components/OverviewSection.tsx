@@ -1198,7 +1198,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           }
           className="lg:col-span-5 relative flex flex-col items-center text-center py-6 sm:py-8"
         >
-          {/* Shimmering Chessboard + Counter-Rotating Rainbow Radar Rings (z-0) */}
+          {/* Shimmering Chessboard Backdrop (z-0) */}
           <div
             aria-hidden="true"
             className="pointer-events-none select-none absolute inset-0 -inset-x-6 sm:-inset-x-10 -inset-y-6 flex items-center justify-center z-0 overflow-hidden"
@@ -1235,53 +1235,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                 })
               )}
             </svg>
-
-            {/* Outer & Inner Counter-Rotating Rainbow Radar Rings */}
-            <svg
-              viewBox="0 0 360 360"
-              className="absolute w-[280px] h-[280px] sm:w-[340px] sm:h-[340px] lg:w-[370px] lg:h-[370px] -mt-16"
-              fill="none"
-            >
-              <defs>
-                <linearGradient id="hero-radar-a" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#F43F5E" />
-                  <stop offset="25%" stopColor="#F59E0B" />
-                  <stop offset="50%" stopColor="#10B981" />
-                  <stop offset="75%" stopColor="#3B82F6" />
-                  <stop offset="100%" stopColor="#8B5CF6" />
-                </linearGradient>
-                <linearGradient id="hero-radar-b" x1="100%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#06B6D4" />
-                  <stop offset="50%" stopColor="#8B5CF6" />
-                  <stop offset="100%" stopColor="#F43F5E" />
-                </linearGradient>
-              </defs>
-              <g className="spark-spin-slow origin-center">
-                <circle
-                  cx="180"
-                  cy="180"
-                  r="168"
-                  stroke="url(#hero-radar-a)"
-                  strokeWidth="1.5"
-                  strokeDasharray="6 10 2 10"
-                  strokeOpacity="0.65"
-                />
-              </g>
-              <g className="spark-spin-reverse-slow origin-center">
-                <circle
-                  cx="180"
-                  cy="180"
-                  r="146"
-                  stroke="url(#hero-radar-b)"
-                  strokeWidth="1.5"
-                  strokeDasharray="18 8 3 8"
-                  strokeOpacity="0.55"
-                />
-              </g>
-            </svg>
           </div>
 
-          {/* 3D Tilt Logo Container with Holographic Rainbow Glare */}
+          {/* 3D Tilt Logo Container */}
           <div
             className="relative z-10 rounded-2xl overflow-hidden shadow-[0_26px_54px_-12px_rgba(59,130,246,0.28)]"
             style={{
@@ -1302,14 +1258,6 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               )}
               referrerPolicy="no-referrer"
               className="w-44 h-44 sm:w-56 sm:h-56 lg:w-64 lg:h-64 object-cover block"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 mix-blend-overlay transition-opacity duration-300"
-              style={{
-                opacity: heroTilt.active ? 0.95 : 0.35,
-                background: `radial-gradient(circle at ${heroTilt.gx}% ${heroTilt.gy}%, rgba(255,255,255,0.65) 0%, rgba(139,92,246,0.32) 32%, rgba(6,182,212,0.22) 55%, rgba(244,63,94,0.16) 75%, transparent 90%)`,
-              }}
             />
           </div>
 
