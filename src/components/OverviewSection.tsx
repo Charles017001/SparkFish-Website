@@ -21,6 +21,7 @@ interface OverviewSectionProps {
   latestReleaseName: string;
   onScrollToDownload: () => void;
   onOpenCloudPlay: () => void;
+  onOpenAnalysis: () => void;
 }
 
 interface DevNewsItem {
@@ -639,6 +640,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
   latestReleaseName,
   onScrollToDownload,
   onOpenCloudPlay,
+  onOpenAnalysis,
 }) => {
   const tr = <T,>(en: T, zh: T, fr: T): T =>
     lang === 'en' ? en : lang === 'fr' ? fr : zh;
@@ -1507,6 +1509,37 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           >
             <span>
               {tr('Play Online', '在线对弈', 'Jouer en ligne')}
+            </span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          PGN MISTAKE ANALYSIS ENTRY
+         ===================================================================== */}
+      <section
+        id="pgn-analysis-section"
+        style={{ animationDelay: '160ms' }}
+        className="spark-reveal-item scroll-mt-24"
+      >
+        <div className="spark-sheen rounded-[2.25rem] rounded-bl-lg bg-gradient-to-br from-[#F2F2EF] to-[#EAEAE5] text-[#181A1F] px-7 py-10 sm:px-12 sm:py-14 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+              {tr(
+                'Analyze your mistakes with SparkFish and elevate your play',
+                '使用SparkFish来分析您的失误，提升您的水平',
+                'Analysez vos erreurs avec SparkFish et progressez'
+              )}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenAnalysis}
+            className="shrink-0 inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold bg-[#181A1F] text-[#FAF9F6] hover:bg-[#D93829] transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
+          >
+            <span>
+              {tr('Analyze', '分析', 'Analyser')}
             </span>
             <ArrowRight className="w-4 h-4" />
           </button>

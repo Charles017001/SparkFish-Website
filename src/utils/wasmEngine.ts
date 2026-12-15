@@ -49,6 +49,25 @@ export interface WasmDrawCheckResult {
   mateIn: number | null;
 }
 
+export interface WasmAnalyzePlyPayload {
+  startFen?: string;
+  moves?: string[];
+  depth: number;
+  newGame?: boolean;
+}
+
+export interface WasmAnalyzePlyResult {
+  bestMove: string | null;
+  scoreCp: number;
+  mateIn: number | null;
+  depth: number;
+  nodes: number;
+  nps: number;
+  timeMs: number;
+  pv: string[];
+  engineVersion: string;
+}
+
 interface PendingRequest {
   resolve: (value: any) => void;
   reject: (err: Error) => void;
@@ -117,7 +136,11 @@ class SparkFishWasmController {
         entry.reject(new Error(msg.error || 'WASM worker error'));
       } else if (msg.type === 'init-ok') {
         entry.resolve(true);
-      } else if (msg.type === 'play-result' || msg.type === 'draw-result') {
+      } else if (
+        msg.type === 'play-result' ||
+        msg.type === 'draw-result' ||
+        msg.type === 'analyze-result'
+      ) {
         entry.resolve(msg.result);
       } else {
         entry.reject(new Error(`Unexpected worker response: ${String(msg.type)}`));
@@ -309,6 +332,18 @@ class SparkFishWasmController {
     await this.init(signal);
     return await this.sendToWorker<WasmDrawCheckResult>(
       'draw-check',
+      { payload },
+      signal
+    );
+  }
+
+  async analyzePly(
+    payload: WasmAnalyzePlyPayload,
+    signal?: AbortSignal
+  ): Promise<WasmAnalyzePlyResult> {
+    await this.init(signal);
+    return await this.sendToWorker<WasmAnalyzePlyResult>(
+      'analyze-ply',
       { payload },
       signal
     );

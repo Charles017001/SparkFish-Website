@@ -53,6 +53,7 @@ function parseSearchOutput(rawOutput) {
   let nps = 0;
   let timeMs = 0;
   let pvFirstMove = null;
+  let pvMoves = [];
 
   for (const rawLine of lines) {
     const line = rawLine.trim();
@@ -79,6 +80,13 @@ function parseSearchOutput(rawOutput) {
       if (npsMatch) nps = parseInt(npsMatch[1], 10);
       if (timeMatch) timeMs = parseInt(timeMatch[1], 10);
       if (pvMatch) pvFirstMove = pvMatch[1];
+      const pvLineMatch = line.match(/\bpv\s+(.+)$/);
+      if (pvLineMatch) {
+        pvMoves = pvLineMatch[1]
+          .trim()
+          .split(/\s+/)
+          .filter((m) => UCI_MOVE_REGEX.test(m));
+      }
     } else if (line.startsWith('bestmove ')) {
       const parts = line.split(/\s+/);
       const m = parts[1];
@@ -95,6 +103,7 @@ function parseSearchOutput(rawOutput) {
     nodes,
     nps,
     timeMs,
+    pv: pvMoves,
     engineVersion: 'SparkFish',
   };
 }
@@ -245,6 +254,37 @@ self.onmessage = async (event) => {
           mateIn: parsed.mateIn,
         },
       });
+      return;
+    }
+
+    if (type === 'analyze-ply') {
+      const payload = msg.payload || {};
+      const cleanMoves = sanitizeMoves(payload.moves);
+      const depth = Math.max(
+        1,
+        Math.min(22, Number.isFinite(Number(payload.depth)) ? Math.round(Number(payload.depth)) : 10)
+      );
+
+      if (payload.newGame) {
+        runUci('ucinewgame');
+      }
+      runUci('setoption name Style value Normal');
+
+      if (typeof payload.startFen === 'string' && payload.startFen.trim()) {
+        if (cleanMoves.length > 0) {
+          runUci(`position fen ${payload.startFen.trim()} moves ${cleanMoves.join(' ')}`);
+        } else {
+          runUci(`position fen ${payload.startFen.trim()}`);
+        }
+      } else if (cleanMoves.length > 0) {
+        runUci(`position startpos moves ${cleanMoves.join(' ')}`);
+      } else {
+        runUci('position startpos');
+      }
+
+      const rawOutput = runUci(`go depth ${depth}`);
+      const result = parseSearchOutput(rawOutput);
+      self.postMessage({ type: 'analyze-result', id, result });
       return;
     }
 
