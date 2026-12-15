@@ -356,9 +356,9 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#181A1F] flex flex-col">
-      <header className="sticky top-0 z-30 bg-[#FAF9F6]/85 backdrop-blur-md">
-        <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
+    <div className="h-dvh overflow-hidden bg-[#FAF9F6] text-[#181A1F] flex flex-col">
+      <header className="shrink-0 z-30 bg-[#FAF9F6]/85 backdrop-blur-md">
+        <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-12 h-14 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={onBack}
@@ -389,70 +389,72 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
         </div>
       </header>
 
-      <main className="flex-1 max-w-[1240px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        {/* Left: Chessboard & Clocks */}
-        <div className="lg:col-span-7 space-y-4 max-w-[600px] w-full mx-auto">
-          {/* Top Player Bar */}
-          <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-[#F2F2EF]">
-            <div className="flex items-center gap-2.5">
-              <span
-                className={`w-3 h-3 rounded-full ${
-                  orientation === 'w' ? 'bg-[#181A1F]' : 'bg-[#FAF9F6] ring-1 ring-[#181A1F]/25'
-                }`}
-              />
-              <span className="text-sm font-semibold">
-                {orientation === playerColor ? 'SparkFish (WASM)' : tr('You', '你', 'Vous')}
+      <main className="flex-1 min-h-0 overflow-hidden max-w-[1240px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-3 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-center">
+        {/* Left: Chessboard & Clocks — strictly fits one viewport without vertical scroll */}
+        <div className="lg:col-span-7 h-full min-h-0 flex flex-col items-center justify-center gap-2.5">
+          <div className="w-full max-w-[min(100%,calc(100dvh-13.5rem))] flex flex-col gap-2.5">
+            {/* Top Player Bar */}
+            <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#F2F2EF] shrink-0">
+              <div className="flex items-center gap-2.5">
+                <span
+                  className={`w-3 h-3 rounded-full ${
+                    orientation === 'w' ? 'bg-[#181A1F]' : 'bg-[#FAF9F6] ring-1 ring-[#181A1F]/25'
+                  }`}
+                />
+                <span className="text-sm font-semibold">
+                  {orientation === playerColor ? 'SparkFish (WASM)' : tr('You', '你', 'Vous')}
+                </span>
+                {isThinking && orientation === playerColor && (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#D93829]" />
+                )}
+              </div>
+              <span className="font-mono-tabular text-base sm:text-lg font-bold">
+                {selectedTime.unlimited
+                  ? '∞'
+                  : formatClock(orientation === 'w' ? bTimeMs : wTimeMs)}
               </span>
-              {isThinking && orientation === playerColor && (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#D93829]" />
-              )}
             </div>
-            <span className="font-mono-tabular text-lg font-bold">
-              {selectedTime.unlimited
-                ? '∞'
-                : formatClock(orientation === 'w' ? bTimeMs : wTimeMs)}
-            </span>
-          </div>
 
-          <MinimalChessBoard
-            fen={fen}
-            orientation={orientation}
-            interactive={
-              gameStarted &&
-              !gameOverText &&
-              !isThinking &&
-              engineStatus.ready &&
-              chessRef.current.turn() === playerColor
-            }
-            lastMove={lastMove}
-            onAttemptMove={handlePlayerMove}
-          />
+            <MinimalChessBoard
+              fen={fen}
+              orientation={orientation}
+              interactive={
+                gameStarted &&
+                !gameOverText &&
+                !isThinking &&
+                engineStatus.ready &&
+                chessRef.current.turn() === playerColor
+              }
+              lastMove={lastMove}
+              onAttemptMove={handlePlayerMove}
+            />
 
-          {/* Bottom Player Bar */}
-          <div className="flex items-center justify-between px-4 py-3 rounded-2xl bg-[#181A1F] text-[#FAF9F6]">
-            <div className="flex items-center gap-2.5">
-              <span
-                className={`w-3 h-3 rounded-full ${
-                  orientation === 'w' ? 'bg-[#FAF9F6]' : 'bg-[#181A1F] ring-1 ring-[#FAF9F6]/40'
-                }`}
-              />
-              <span className="text-sm font-semibold">
-                {orientation === playerColor ? tr('You', '你', 'Vous') : 'SparkFish (WASM)'}
+            {/* Bottom Player Bar */}
+            <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#181A1F] text-[#FAF9F6] shrink-0">
+              <div className="flex items-center gap-2.5">
+                <span
+                  className={`w-3 h-3 rounded-full ${
+                    orientation === 'w' ? 'bg-[#FAF9F6]' : 'bg-[#181A1F] ring-1 ring-[#FAF9F6]/40'
+                  }`}
+                />
+                <span className="text-sm font-semibold">
+                  {orientation === playerColor ? tr('You', '你', 'Vous') : 'SparkFish (WASM)'}
+                </span>
+                {isThinking && orientation !== playerColor && (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#D93829]" />
+                )}
+              </div>
+              <span className="font-mono-tabular text-base sm:text-lg font-bold">
+                {selectedTime.unlimited
+                  ? '∞'
+                  : formatClock(orientation === 'w' ? wTimeMs : bTimeMs)}
               </span>
-              {isThinking && orientation !== playerColor && (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#D93829]" />
-              )}
             </div>
-            <span className="font-mono-tabular text-lg font-bold">
-              {selectedTime.unlimited
-                ? '∞'
-                : formatClock(orientation === 'w' ? wTimeMs : bTimeMs)}
-            </span>
           </div>
         </div>
 
         {/* Right: Loading Ring (only when uncached), Setup & Move Log */}
-        <div className="lg:col-span-5 space-y-5">
+        <div className="lg:col-span-5 max-h-full overflow-y-auto space-y-4 pr-0.5">
           {!engineStatus.ready &&
             !engineStatus.cachedInBrowser &&
             !engineStatus.error && (

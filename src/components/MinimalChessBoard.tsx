@@ -33,9 +33,11 @@ export const MinimalChessBoard: React.FC<MinimalChessBoardProps> = ({
     x: number;
     y: number;
     moved: boolean;
+    deselectOnTap: boolean;
   } | null>(null);
 
   const boardRef = useRef<HTMLDivElement | null>(null);
+  const skipNextClickRef = useRef<boolean>(false);
   const chess = new Chess(fen);
   const turn = chess.turn();
   const inCheck = chess.inCheck();
@@ -111,6 +113,10 @@ export const MinimalChessBoard: React.FC<MinimalChessBoardProps> = ({
   };
 
   const handleSquareClick = (sq: string) => {
+    if (skipNextClickRef.current) {
+      skipNextClickRef.current = false;
+      return;
+    }
     if (!interactive || pendingPromotion) return;
 
     if (selectedSquare) {
@@ -139,8 +145,16 @@ export const MinimalChessBoard: React.FC<MinimalChessBoardProps> = ({
     if (!interactive || pendingPromotion || !piece || piece.color !== turn) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
 
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setSelectedSquare(sq);
+    const alreadySelected = selectedSquare === sq;
+    skipNextClickRef.current = true;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if pointer capture is unavailable
+    }
+    if (!alreadySelected) {
+      setSelectedSquare(sq);
+    }
     setDragging({
       from: sq,
       type: piece.type,
@@ -148,6 +162,7 @@ export const MinimalChessBoard: React.FC<MinimalChessBoardProps> = ({
       x: e.clientX,
       y: e.clientY,
       moved: false,
+      deselectOnTap: alreadySelected,
     });
   };
 
@@ -173,12 +188,15 @@ export const MinimalChessBoard: React.FC<MinimalChessBoardProps> = ({
     const targetSq = getSquareFromPoint(e.clientX, e.clientY);
     const fromSq = dragging.from;
     const wasMoved = dragging.moved;
+    const deselectOnTap = dragging.deselectOnTap;
     setDragging(null);
 
     if (wasMoved && targetSq && targetSq !== fromSq) {
       if (!tryMoveOrPromptPromotion(fromSq, targetSq)) {
         setSelectedSquare(null);
       }
+    } else if (!wasMoved && deselectOnTap) {
+      setSelectedSquare(null);
     }
   };
 
