@@ -291,27 +291,31 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3.5 py-1.5 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] font-mono-tabular text-[#181A1F] inline-flex items-center gap-1.5 transition-colors"
+              className="group relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#3B82F6] via-[#8B5CF6] to-[#F43F5E] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(139,92,246,0.45)]"
             >
-              <span>Charles017001/SparkFish</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              <span className="px-3.5 py-1.5 rounded-full backdrop-blur-md bg-white/80 group-hover:bg-transparent font-mono-tabular text-[#181A1F] group-hover:text-white inline-flex items-center gap-1.5 transition-all duration-300">
+                <span>Charles017001/SparkFish</span>
+                <ExternalLink className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </span>
             </a>
 
             <button
               type="button"
               onClick={onRefreshReleases}
               disabled={isLoadingReleases}
-              className="text-[#4B5563] hover:text-[#111827] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+              className="group relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#F59E0B] via-[#10B981] to-[#06B6D4] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(16,185,129,0.45)] cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${
-                  isLoadingReleases ? 'animate-spin' : ''
-                }`}
-              />
-              <span>
-                {isLoadingReleases
-                  ? tr('Syncing...', '同步中...', 'Synchronisation...')
-                  : tr('Sync Releases', '同步最新版本', 'Actualiser')}
+              <span className="px-3.5 py-1.5 rounded-full backdrop-blur-md bg-white/80 group-hover:bg-transparent text-[#181A1F] group-hover:text-white inline-flex items-center gap-1.5 transition-all duration-300">
+                <RefreshCw
+                  className={`w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-90 ${
+                    isLoadingReleases ? 'animate-spin' : ''
+                  }`}
+                />
+                <span>
+                  {isLoadingReleases
+                    ? tr('Syncing...', '同步中...', 'Synchronisation...')
+                    : tr('Sync Releases', '同步最新版本', 'Actualiser')}
+                </span>
               </span>
             </button>
           </div>

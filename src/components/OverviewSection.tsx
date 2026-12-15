@@ -1,5 +1,6 @@
 ﻿import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { motion } from 'motion/react';
 import { Chess } from 'chess.js';
 import {
   Download,
@@ -645,6 +646,13 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
   const tr = <T,>(en: T, zh: T, fr: T): T =>
     lang === 'en' ? en : lang === 'fr' ? fr : zh;
   const [activeNewsItem, setActiveNewsItem] = useState<DevNewsItem | null>(null);
+  const [heroTilt, setHeroTilt] = useState<{
+    rx: number;
+    ry: number;
+    gx: number;
+    gy: number;
+    active: boolean;
+  }>({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
 
   const [nnueAccount, setNnueAccount] = useState<EngineAccountSnapshot>(() => ({
     ...INITIAL_NNUE_ACCOUNT,
@@ -1048,13 +1056,19 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             </span>
           </h1>
 
-          {/* Line 3: Free Accurate Powerful — Clean Monochrome with Cinnabar Dots */}
-          <div className="mt-8 sm:mt-10 flex flex-wrap items-center gap-4 text-xs sm:text-sm font-mono-tabular font-semibold tracking-[0.2em] text-[#181A1F]">
-            <span>{tr('Free', 'Free', 'Gratuit')}</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D93829]" aria-hidden="true" />
-            <span>{tr('Accurate', 'Accurate', 'Précis')}</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D93829]" aria-hidden="true" />
-            <span>{tr('Powerful', 'Powerful', 'Puissant')}</span>
+          {/* Line 3: Free Accurate Powerful — Flowing Rainbow Gradient Text */}
+          <div className="mt-8 sm:mt-10 flex flex-wrap items-center gap-6 text-xs sm:text-sm font-mono-tabular font-bold tracking-[0.22em]">
+            <span className="spark-rainbow-text bg-gradient-to-r from-[#F43F5E] via-[#F59E0B] to-[#EC4899] bg-clip-text text-transparent">
+              {tr('Free', 'Free', 'Gratuit')}
+            </span>
+            <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#10B981]" aria-hidden="true" />
+            <span className="spark-rainbow-text bg-gradient-to-r from-[#10B981] via-[#06B6D4] to-[#3B82F6] bg-clip-text text-transparent">
+              {tr('Accurate', 'Accurate', 'Précis')}
+            </span>
+            <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6]" aria-hidden="true" />
+            <span className="spark-rainbow-text bg-gradient-to-r from-[#3B82F6] via-[#8B5CF6] to-[#F43F5E] bg-clip-text text-transparent">
+              {tr('Powerful', 'Powerful', 'Puissant')}
+            </span>
           </div>
 
           {/* Engine Description */}
@@ -1066,10 +1080,10 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             )}
           </p>
 
-          {/* Primary Charcoal CTA + Borderless Soft-Surface GitHub Link */}
+          {/* Primary Rainbow Glass CTA + Colorful Glass GitHub Capsule */}
           <div className="mt-8 sm:mt-9 flex flex-wrap items-center gap-4">
             <CrayonDownloadButton onClick={onScrollToDownload} size="md">
-              <Download className="w-4 h-4 text-[#FAF9F6] transition-transform duration-300 group-hover:translate-y-0.5" />
+              <Download className="w-4 h-4 transition-transform duration-300 group-hover:translate-y-0.5 group-hover:scale-110" />
               <span>
                 {tr(
                   `Download ${latestReleaseName}`,
@@ -1083,12 +1097,14 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-5 py-3 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] text-sm font-medium text-[#181A1F] transition-all duration-300 hover:-translate-y-0.5 inline-flex items-center gap-2 whitespace-nowrap"
+              className="group relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#3B82F6] via-[#06B6D4] to-[#10B981] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_26px_-8px_rgba(6,182,212,0.45)] whitespace-nowrap"
             >
-              <span>
-                {tr('Source on GitHub', '查看 GitHub 源码', 'Code source GitHub')}
+              <span className="px-5 py-2.5 rounded-full backdrop-blur-md bg-white/75 group-hover:bg-transparent text-sm font-medium text-[#181A1F] group-hover:text-white transition-all duration-300 inline-flex items-center gap-2">
+                <span>
+                  {tr('Source on GitHub', '查看 GitHub 源码', 'Code source GitHub')}
+                </span>
+                <ExternalLink className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </span>
-              <ExternalLink className="w-3.5 h-3.5 text-[#6B7280]" />
             </a>
           </div>
 
@@ -1163,9 +1179,26 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           </div>
         </div>
 
-        {/* Right Column: Standalone Large Icon + Version Number Over Very Faint Light Chessboard Backdrop (Lowest Layer) */}
-        <div className="lg:col-span-5 relative flex flex-col items-center text-center py-6 sm:py-8">
-          {/* Very Faint Light-Colored Chessboard Backdrop — Strictly Lowest Layer (z-0) */}
+        {/* Right Column: 3D Holographic Parallax Logo Stage + Counter-Rotating Rainbow Radar Rings */}
+        <div
+          onMouseMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width;
+            const ny = (e.clientY - rect.top) / rect.height;
+            setHeroTilt({
+              rx: (0.5 - ny) * 18,
+              ry: (nx - 0.5) * 18,
+              gx: Math.round(nx * 100),
+              gy: Math.round(ny * 100),
+              active: true,
+            });
+          }}
+          onMouseLeave={() =>
+            setHeroTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false })
+          }
+          className="lg:col-span-5 relative flex flex-col items-center text-center py-6 sm:py-8"
+        >
+          {/* Shimmering Chessboard + Counter-Rotating Rainbow Radar Rings (z-0) */}
           <div
             aria-hidden="true"
             className="pointer-events-none select-none absolute inset-0 -inset-x-6 sm:-inset-x-10 -inset-y-6 flex items-center justify-center z-0 overflow-hidden"
@@ -1179,6 +1212,15 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                 Array.from({ length: 8 }).map((__, col) => {
                   const isTinted = (row + col) % 2 === 1;
                   if (!isTinted) return null;
+                  const palette = [
+                    '#CBD5E1',
+                    '#DDD6FE',
+                    '#BAE6FD',
+                    '#FDE68A',
+                    '#FBCFE8',
+                    '#A7F3D0',
+                  ];
+                  const fill = palette[(row * 3 + col) % palette.length];
                   return (
                     <rect
                       key={`${row}-${col}`}
@@ -1186,25 +1228,90 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                       y={row * 40}
                       width="40"
                       height="40"
-                      fill="#DCE3EC"
-                      fillOpacity="0.42"
+                      fill={fill}
+                      fillOpacity="0.45"
                     />
                   );
                 })
               )}
             </svg>
+
+            {/* Outer & Inner Counter-Rotating Rainbow Radar Rings */}
+            <svg
+              viewBox="0 0 360 360"
+              className="absolute w-[280px] h-[280px] sm:w-[340px] sm:h-[340px] lg:w-[370px] lg:h-[370px] -mt-16"
+              fill="none"
+            >
+              <defs>
+                <linearGradient id="hero-radar-a" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#F43F5E" />
+                  <stop offset="25%" stopColor="#F59E0B" />
+                  <stop offset="50%" stopColor="#10B981" />
+                  <stop offset="75%" stopColor="#3B82F6" />
+                  <stop offset="100%" stopColor="#8B5CF6" />
+                </linearGradient>
+                <linearGradient id="hero-radar-b" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#06B6D4" />
+                  <stop offset="50%" stopColor="#8B5CF6" />
+                  <stop offset="100%" stopColor="#F43F5E" />
+                </linearGradient>
+              </defs>
+              <g className="spark-spin-slow origin-center">
+                <circle
+                  cx="180"
+                  cy="180"
+                  r="168"
+                  stroke="url(#hero-radar-a)"
+                  strokeWidth="1.5"
+                  strokeDasharray="6 10 2 10"
+                  strokeOpacity="0.65"
+                />
+              </g>
+              <g className="spark-spin-reverse-slow origin-center">
+                <circle
+                  cx="180"
+                  cy="180"
+                  r="146"
+                  stroke="url(#hero-radar-b)"
+                  strokeWidth="1.5"
+                  strokeDasharray="18 8 3 8"
+                  strokeOpacity="0.55"
+                />
+              </g>
+            </svg>
           </div>
 
-          <img
-            src={ENGINE_ICON_PATH}
-            alt={tr(
-              'SparkFish Official Ink-Wash Chessboard Fish Logo',
-              'SparkFish 水墨棋盘跃鱼官方图标',
-              'Logo officiel SparkFish'
-            )}
-            referrerPolicy="no-referrer"
-            className="spark-float relative z-10 w-44 h-44 sm:w-56 sm:h-56 lg:w-64 lg:h-64 object-cover rounded-2xl shadow-[0_24px_48px_-12px_rgba(24,26,31,0.22)] transition-transform duration-500 ease-out hover:scale-[1.03]"
-          />
+          {/* 3D Tilt Logo Container with Holographic Rainbow Glare */}
+          <div
+            className="relative z-10 rounded-2xl overflow-hidden shadow-[0_26px_54px_-12px_rgba(59,130,246,0.28)]"
+            style={{
+              transform: `perspective(900px) rotateX(${heroTilt.rx}deg) rotateY(${heroTilt.ry}deg) scale(${
+                heroTilt.active ? 1.04 : 1
+              })`,
+              transition: heroTilt.active
+                ? 'transform 0.08s ease-out'
+                : 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+            }}
+          >
+            <img
+              src={ENGINE_ICON_PATH}
+              alt={tr(
+                'SparkFish Official Ink-Wash Chessboard Fish Logo',
+                'SparkFish 水墨棋盘跃鱼官方图标',
+                'Logo officiel SparkFish'
+              )}
+              referrerPolicy="no-referrer"
+              className="w-44 h-44 sm:w-56 sm:h-56 lg:w-64 lg:h-64 object-cover block"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 mix-blend-overlay transition-opacity duration-300"
+              style={{
+                opacity: heroTilt.active ? 0.95 : 0.35,
+                background: `radial-gradient(circle at ${heroTilt.gx}% ${heroTilt.gy}%, rgba(255,255,255,0.65) 0%, rgba(139,92,246,0.32) 32%, rgba(6,182,212,0.22) 55%, rgba(244,63,94,0.16) 75%, transparent 90%)`,
+              }}
+            />
+          </div>
 
           <div className="relative z-10 mt-6 space-y-2">
             <div className="font-display text-3xl sm:text-4xl font-bold text-[#111827] font-mono-tabular tracking-tight">
@@ -1505,12 +1612,14 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           <button
             type="button"
             onClick={onOpenCloudPlay}
-            className="shrink-0 inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold bg-[#FAF9F6] text-[#181A1F] hover:bg-[#D93829] hover:text-[#FAF9F6] transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
+            className="group shrink-0 relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#F43F5E] via-[#F59E0B] to-[#8B5CF6] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-8px_rgba(244,63,94,0.5)] cursor-pointer"
           >
-            <span>
-              {tr('Play Online', '在线对弈', 'Jouer en ligne')}
+            <span className="px-7 py-3 rounded-full backdrop-blur-md bg-white/90 group-hover:bg-transparent text-sm font-semibold text-[#181A1F] group-hover:text-white inline-flex items-center gap-2 transition-all duration-300">
+              <span>
+                {tr('Play Online', '在线对弈', 'Jouer en ligne')}
+              </span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
             </span>
-            <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </section>
@@ -1536,12 +1645,14 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           <button
             type="button"
             onClick={onOpenAnalysis}
-            className="shrink-0 inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold bg-[#181A1F] text-[#FAF9F6] hover:bg-[#D93829] transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
+            className="group shrink-0 relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#10B981] via-[#06B6D4] to-[#3B82F6] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-8px_rgba(16,185,129,0.5)] cursor-pointer"
           >
-            <span>
-              {tr('Analyze', '分析', 'Analyser')}
+            <span className="px-7 py-3 rounded-full backdrop-blur-md bg-white/80 group-hover:bg-transparent text-sm font-semibold text-[#181A1F] group-hover:text-white inline-flex items-center gap-2 transition-all duration-300">
+              <span>
+                {tr('Analyze', '分析', 'Analyser')}
+              </span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
             </span>
-            <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </section>
@@ -1579,14 +1690,16 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               type="button"
               onClick={() => syncDualEngineAccounts(true)}
               disabled={isSyncingAccounts}
-              className="px-3.5 py-1.5 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] text-[#181A1F] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+              className="group relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#06B6D4] via-[#3B82F6] to-[#8B5CF6] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-6px_rgba(59,130,246,0.45)] cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${
-                  isSyncingAccounts ? 'animate-spin' : ''
-                }`}
-              />
-              <span>{tr('Refresh', '刷新战况', 'Actualiser')}</span>
+              <span className="px-3.5 py-1.5 rounded-full backdrop-blur-md bg-white/80 group-hover:bg-transparent text-[#181A1F] group-hover:text-white font-medium inline-flex items-center gap-1.5 transition-all duration-300">
+                <RefreshCw
+                  className={`w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-90 ${
+                    isSyncingAccounts ? 'animate-spin' : ''
+                  }`}
+                />
+                <span>{tr('Refresh', '刷新战况', 'Actualiser')}</span>
+              </span>
             </button>
           </div>
         </div>
@@ -2029,6 +2142,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           {[
             {
               num: '01',
+              bubbleStyle:
+                'bg-gradient-to-br from-[#FFE4E6]/90 to-[#FEF3C7]/90 border border-[#F43F5E]/35 shadow-[0_10px_28px_-12px_rgba(244,63,94,0.35)]',
+              badgeColor: 'text-[#E11D48]',
               q: tr(
                 'Can we challenge the Bot on Lichess or watch its games online?',
                 '我们是否有机会在 Lichess 平台上挑战机器人或观看对局？',
@@ -2042,6 +2158,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             },
             {
               num: '02',
+              bubbleStyle:
+                'bg-gradient-to-br from-[#D1FAE5]/90 to-[#CFFAFE]/90 border border-[#10B981]/35 shadow-[0_10px_28px_-12px_rgba(16,185,129,0.35)]',
+              badgeColor: 'text-[#059669]',
               q: tr(
                 'Will beta builds be released on GitHub to try the latest developments early?',
                 '目前 GitHub 端会发行测试版本以供提前体验最新进度吗？',
@@ -2055,6 +2174,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             },
             {
               num: '03',
+              bubbleStyle:
+                'bg-gradient-to-br from-[#DBEAFE]/90 to-[#EDE9FE]/90 border border-[#3B82F6]/35 shadow-[0_10px_28px_-12px_rgba(59,130,246,0.35)]',
+              badgeColor: 'text-[#2563EB]',
               q: tr(
                 'Is SparkFish a Stockfish derivative, or an independently developed engine?',
                 'SparkFish 是 Stockfish 的衍生分支，还是独立自研的引擎？',
@@ -2068,6 +2190,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             },
             {
               num: '04',
+              bubbleStyle:
+                'bg-gradient-to-br from-[#F3E8FF]/90 to-[#FCE7F3]/90 border border-[#8B5CF6]/35 shadow-[0_10px_28px_-12px_rgba(139,92,246,0.35)]',
+              badgeColor: 'text-[#7C3AED]',
               q: tr(
                 'Is this project completely free and permanently open-source?',
                 '该项目是否免费，并永久保持开源？',
@@ -2080,15 +2205,25 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               ),
             },
           ].map((qa, idx) => (
-            <div
+            <motion.div
               key={qa.num}
-              style={{ animationDelay: `${100 + idx * 70}ms` }}
-              className="spark-bubble-in rounded-3xl bg-[#F2F2EF]/80 p-5 sm:p-6 space-y-4 flex flex-col justify-between group hover:bg-[#EAEAE5] transition-colors duration-300"
+              initial={{ opacity: 0, y: 22, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{
+                type: 'spring',
+                stiffness: 260,
+                damping: 20,
+                delay: idx * 0.08,
+              }}
+              className="rounded-3xl backdrop-blur-md bg-white/55 border border-white/70 shadow-[0_14px_34px_-16px_rgba(24,26,31,0.12)] p-5 sm:p-6 space-y-4 flex flex-col justify-between group hover:bg-white/75 transition-colors duration-300"
             >
-              {/* Question Bubble (Right-aligned) */}
+              {/* Colorful Question Bubble (Right-aligned) */}
               <div className="flex justify-end">
-                <div className="max-w-[90%] rounded-2xl rounded-tr-xs bg-[#FAF9F6] px-4 py-3 shadow-xs transition-transform duration-300 group-hover:-translate-y-0.5">
-                  <div className="flex items-center gap-2 text-[11px] font-mono-tabular text-[#D93829] mb-1">
+                <div
+                  className={`max-w-[90%] rounded-2xl rounded-tr-xs px-4 py-3 transition-transform duration-300 group-hover:-translate-y-0.5 ${qa.bubbleStyle}`}
+                >
+                  <div className={`flex items-center gap-2 text-[11px] font-mono-tabular font-bold mb-1 ${qa.badgeColor}`}>
                     <span>Q{qa.num}</span>
                   </div>
                   <h3 className="text-sm sm:text-base font-semibold text-[#181A1F] leading-snug">
@@ -2097,29 +2232,31 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                 </div>
               </div>
 
-              {/* SparkFish Reply Bubble (Left-aligned with Logo avatar + animated typing dots) */}
+              {/* SparkFish Reply Bubble (Left-aligned with flowing rainbow border + typing dots) */}
               <div className="flex items-end gap-2.5">
                 <img
                   src={ENGINE_ICON_PATH}
                   alt="SparkFish"
                   className="w-8 h-8 rounded-xl object-cover shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-105"
                 />
-                <div className="max-w-[92%] rounded-2xl rounded-bl-xs bg-[#181A1F] text-[#FAF9F6]/90 px-4 py-3.5 text-sm leading-[1.8] transition-transform duration-300 group-hover:translate-x-0.5 space-y-2">
-                  <div className="flex items-center gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#D93829] spark-typing-dot" />
-                    <span
-                      className="w-1.5 h-1.5 rounded-full bg-[#FAF9F6] spark-typing-dot"
-                      style={{ animationDelay: '0.2s' }}
-                    />
-                    <span
-                      className="w-1.5 h-1.5 rounded-full bg-[#FAF9F6] spark-typing-dot"
-                      style={{ animationDelay: '0.4s' }}
-                    />
+                <div className="max-w-[92%] p-[1.5px] rounded-2xl rounded-bl-xs spark-rainbow-border transition-transform duration-300 group-hover:translate-x-0.5 shadow-[0_12px_28px_-12px_rgba(139,92,246,0.35)]">
+                  <div className="rounded-[calc(1rem-1.5px)] rounded-bl-xs bg-[#181A1F] text-[#FAF9F6]/90 px-4 py-3.5 text-sm leading-[1.8] space-y-2">
+                    <div className="flex items-center gap-1.5 opacity-75 group-hover:opacity-100 transition-opacity">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#F43F5E] spark-typing-dot" />
+                      <span
+                        className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] spark-typing-dot"
+                        style={{ animationDelay: '0.2s' }}
+                      />
+                      <span
+                        className="w-1.5 h-1.5 rounded-full bg-[#06B6D4] spark-typing-dot"
+                        style={{ animationDelay: '0.4s' }}
+                      />
+                    </div>
+                    <div>{qa.a}</div>
                   </div>
-                  <div>{qa.a}</div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </section>
@@ -2141,10 +2278,12 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             href="https://github.com/Lester-chess/Sparkfish-NNUE-Pack"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-1.5 rounded-full bg-[#F2F2EF] hover:bg-[#181A1F] text-xs font-mono-tabular text-[#181A1F] hover:text-[#FAF9F6] inline-flex items-center gap-1.5 self-start sm:self-end whitespace-nowrap shrink-0 transition-all duration-200"
+            className="group relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#F59E0B] via-[#F43F5E] to-[#8B5CF6] self-start sm:self-end whitespace-nowrap shrink-0 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(244,63,94,0.45)]"
           >
-            <span>Sparkfish-NNUE-Pack</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <span className="px-4 py-1.5 rounded-full backdrop-blur-md bg-white/80 group-hover:bg-transparent text-xs font-mono-tabular text-[#181A1F] group-hover:text-white inline-flex items-center gap-1.5 transition-all duration-300">
+              <span>Sparkfish-NNUE-Pack</span>
+              <ExternalLink className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </span>
           </a>
         </div>
 

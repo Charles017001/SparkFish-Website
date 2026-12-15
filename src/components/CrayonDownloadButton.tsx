@@ -9,7 +9,8 @@ interface CrayonDownloadButtonProps {
 }
 
 /**
- * Minimalist high-contrast charcoal CTA button with subtle lift micro-interaction.
+ * Colorful frosted-glass CTA capsule with animated rainbow neon border.
+ * On hover, transitions smoothly into a vibrant multi-color gradient with glow.
  */
 export const CrayonDownloadButton: React.FC<CrayonDownloadButtonProps> = ({
   onClick,
@@ -18,12 +19,12 @@ export const CrayonDownloadButton: React.FC<CrayonDownloadButtonProps> = ({
   size = 'md',
   className = '',
 }) => {
-  const sizeClasses =
-    size === 'sm'
-      ? 'px-4 py-2 text-xs font-semibold rounded-full'
-      : 'px-6 py-3 text-sm font-semibold rounded-full';
+  const padClasses =
+    size === 'sm' ? 'px-4 py-1.5 text-xs font-semibold' : 'px-6 py-3 text-sm font-semibold';
 
-  const baseClasses = `group relative inline-flex items-center justify-center gap-2.5 bg-[#181A1F] hover:bg-[#272A33] text-[#FAF9F6] transition-all duration-300 ease-out hover:-translate-y-0.5 active:translate-y-0 hover:shadow-[0_10px_24px_-8px_rgba(24,26,31,0.35)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D93829]/40 ${sizeClasses} ${className}`;
+  const wrapperClasses = `group relative inline-flex rounded-full p-[1.5px] spark-rainbow-border transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-8px_rgba(139,92,246,0.45)] active:translate-y-0 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]/50 ${className}`;
+
+  const innerClasses = `relative inline-flex items-center justify-center gap-2 rounded-full backdrop-blur-md bg-white/80 text-[#181A1F] group-hover:bg-transparent group-hover:text-white transition-all duration-300 ${padClasses}`;
 
   if (href) {
     return (
@@ -31,16 +32,16 @@ export const CrayonDownloadButton: React.FC<CrayonDownloadButtonProps> = ({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className={baseClasses}
+        className={wrapperClasses}
       >
-        <span className="inline-flex items-center gap-2">{children}</span>
+        <span className={innerClasses}>{children}</span>
       </a>
     );
   }
 
   return (
-    <button type="button" onClick={onClick} className={baseClasses}>
-      <span className="inline-flex items-center gap-2">{children}</span>
+    <button type="button" onClick={onClick} className={wrapperClasses}>
+      <span className={innerClasses}>{children}</span>
     </button>
   );
 };

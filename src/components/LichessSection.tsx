@@ -801,12 +801,14 @@ export const LichessSection: React.FC<LichessSectionProps> = ({ lang }) => {
             href={lichessAllGamesUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2 rounded-full bg-[#F2F2EF] hover:bg-[#181A1F] text-xs font-medium text-[#181A1F] hover:text-[#FAF9F6] transition-all duration-200 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="group relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#10B981] via-[#06B6D4] to-[#3B82F6] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(16,185,129,0.45)] whitespace-nowrap"
           >
-            <span>
-              {tr('All Games on Lichess', '查看全部对局', 'Toutes les parties sur Lichess')}
+            <span className="px-4 py-2 rounded-full backdrop-blur-md bg-white/80 group-hover:bg-transparent text-xs font-medium text-[#181A1F] group-hover:text-white inline-flex items-center gap-1.5 transition-all duration-300">
+              <span>
+                {tr('All Games on Lichess', '查看全部对局', 'Toutes les parties sur Lichess')}
+              </span>
+              <ExternalLink className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
-            <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
       </div>
