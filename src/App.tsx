@@ -14,6 +14,7 @@ import { NnueNeuralBackground } from './components/NnueNeuralBackground';
 import { CrayonDownloadButton } from './components/CrayonDownloadButton';
 import { CloudPlayView } from './components/CloudPlayView';
 import { PgnAnalysisView } from './components/PgnAnalysisView';
+import { LichessLiveView } from './components/LichessLiveView';
 
 const GITHUB_API_RELEASES_URL =
   'https://api.github.com/repos/Charles017001/SparkFish/releases';
@@ -353,7 +354,7 @@ export default function App() {
   const [releases, setReleases] = useState<GitHubReleaseItem[]>(() =>
     loadCachedReleases()
   );
-  const [activeView, setActiveView] = useState<'home' | 'cloud-play' | 'analysis'>('home');
+  const [activeView, setActiveView] = useState<'home' | 'cloud-play' | 'analysis' | 'live'>('home');
   const [isLoadingReleases, setIsLoadingReleases] = useState<boolean>(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
@@ -480,6 +481,18 @@ export default function App() {
   if (activeView === 'analysis') {
     return (
       <PgnAnalysisView
+        lang={lang}
+        onBack={() => {
+          setActiveView('home');
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        }}
+      />
+    );
+  }
+
+  if (activeView === 'live') {
+    return (
+      <LichessLiveView
         lang={lang}
         onBack={() => {
           setActiveView('home');
@@ -674,7 +687,13 @@ export default function App() {
           }}
         />
 
-        <LichessSection lang={lang} />
+        <LichessSection
+          lang={lang}
+          onOpenLive={() => {
+            setActiveView('live');
+            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+          }}
+        />
 
         <div id="download-section" className="scroll-mt-24">
           <div className="ink-rule mb-16 sm:mb-20" />
