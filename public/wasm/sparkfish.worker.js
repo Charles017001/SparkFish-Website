@@ -12,6 +12,136 @@ const NNUE_PADDED_BYTES = 25200704;
 
 let mod = null;
 let nnueReady = false;
+const knownUciOptions = new Map();
+
+function parseUciOptionsOutput(rawOutput) {
+  const options = [];
+  const lines = rawOutput.split(/\r?\n/);
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line.startsWith('option name ')) continue;
+
+    const rest = line.slice('option name '.length);
+    const typeIdx = rest.indexOf(' type ');
+    if (typeIdx === -1) continue;
+
+    const name = rest.slice(0, typeIdx).trim();
+    const afterType = rest.slice(typeIdx + ' type '.length).trim();
+    const tokens = afterType.split(/\s+/);
+    const type = tokens[0];
+    if (!name || !['check', 'spin', 'combo', 'button', 'string'].includes(type)) {
+      continue;
+    }
+
+    let defaultValue = type === 'check' ? false : type === 'spin' ? 0 : '';
+    let min;
+    let max;
+    const vars = [];
+
+    let i = 1;
+    while (i < tokens.length) {
+      const tok = tokens[i];
+      if (tok === 'default') {
+        const valTokens = [];
+        i++;
+        while (
+          i < tokens.length &&
+          !['min', 'max', 'var'].includes(tokens[i])
+        ) {
+          valTokens.push(tokens[i]);
+          i++;
+        }
+        const joined = valTokens.join(' ');
+        if (type === 'check') {
+          defaultValue = joined.toLowerCase() === 'true';
+        } else if (type === 'spin') {
+          const num = parseInt(joined, 10);
+          defaultValue = Number.isFinite(num) ? num : 0;
+        } else {
+          defaultValue = joined === '<empty>' ? '' : joined;
+        }
+        continue;
+      }
+      if (tok === 'min' && i + 1 < tokens.length) {
+        const num = parseInt(tokens[i + 1], 10);
+        if (Number.isFinite(num)) min = num;
+        i += 2;
+        continue;
+      }
+      if (tok === 'max' && i + 1 < tokens.length) {
+        const num = parseInt(tokens[i + 1], 10);
+        if (Number.isFinite(num)) max = num;
+        i += 2;
+        continue;
+      }
+      if (tok === 'var') {
+        const varTokens = [];
+        i++;
+        while (
+          i < tokens.length &&
+          !['min', 'max', 'var', 'default'].includes(tokens[i])
+        ) {
+          varTokens.push(tokens[i]);
+          i++;
+        }
+        const v = varTokens.join(' ');
+        if (v) vars.push(v);
+        continue;
+      }
+      i++;
+    }
+
+    const def = { name, type, defaultValue };
+    if (min !== undefined) def.min = min;
+    if (max !== undefined) def.max = max;
+    if (vars.length > 0) def.vars = vars;
+    options.push(def);
+  }
+
+  knownUciOptions.clear();
+  for (const opt of options) {
+    knownUciOptions.set(opt.name, opt);
+  }
+  return options;
+}
+
+function applyUciOptions(uciOptions, fallbackStyle) {
+  if (uciOptions && typeof uciOptions === 'object') {
+    for (const [name, rawVal] of Object.entries(uciOptions)) {
+      const def = knownUciOptions.get(name);
+      if (!def || def.type === 'button') continue;
+      let valStr;
+      if (def.type === 'check') {
+        valStr = rawVal ? 'true' : 'false';
+      } else if (def.type === 'spin') {
+        const num = Number(rawVal);
+        if (!Number.isFinite(num)) continue;
+        const clamped = Math.round(
+          Math.max(
+            def.min !== undefined ? def.min : -Infinity,
+            Math.min(def.max !== undefined ? def.max : Infinity, num)
+          )
+        );
+        valStr = String(clamped);
+      } else if (def.type === 'combo') {
+        const s = String(rawVal ?? '');
+        if (def.vars && def.vars.length > 0 && !def.vars.includes(s)) continue;
+        valStr = s;
+      } else {
+        valStr = String(rawVal ?? '').replace(/[\r\n]/g, ' ').trim();
+      }
+      try {
+        runUci(`setoption name ${name} value ${valStr}`);
+      } catch {
+        // Ignore unsupported option value
+      }
+    }
+    return;
+  }
+  const style = sanitizeStyle(fallbackStyle);
+  runUci(`setoption name Style value ${style}`);
+}
 
 function runUci(cmd) {
   if (!mod) throw new Error('WASM engine is not initialized');
@@ -182,15 +312,21 @@ self.onmessage = async (event) => {
       throw new Error('SparkFish WASM engine is not ready');
     }
 
+    if (type === 'get-options') {
+      const rawOutput = runUci('uci');
+      const options = parseUciOptionsOutput(rawOutput);
+      self.postMessage({ type: 'options-result', id, result: options });
+      return;
+    }
+
     if (type === 'play') {
       const payload = msg.payload || {};
       const cleanMoves = sanitizeMoves(payload.moves);
-      const style = sanitizeStyle(payload.style);
 
       if (payload.newGame) {
         runUci('ucinewgame');
       }
-      runUci(`setoption name Style value ${style}`);
+      applyUciOptions(payload.uciOptions, payload.style);
 
       if (cleanMoves.length > 0) {
         runUci(`position startpos moves ${cleanMoves.join(' ')}`);
@@ -229,8 +365,7 @@ self.onmessage = async (event) => {
         return;
       }
 
-      const style = sanitizeStyle(payload.style);
-      runUci(`setoption name Style value ${style}`);
+      applyUciOptions(payload.uciOptions, payload.style);
       if (typeof payload.fen === 'string' && payload.fen.trim()) {
         runUci(`position fen ${payload.fen.trim()}`);
       } else if (cleanMoves.length > 0) {

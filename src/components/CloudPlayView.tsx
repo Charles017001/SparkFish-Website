@@ -11,10 +11,16 @@ import {
   Play,
   Loader2,
   AlertCircle,
+  SlidersHorizontal,
+  ChevronDown,
 } from 'lucide-react';
 import { MinimalChessBoard } from './MinimalChessBoard';
 import { playChessSound } from '../utils/chessSounds';
-import { wasmEngine, WasmEngineStatus } from '../utils/wasmEngine';
+import {
+  wasmEngine,
+  WasmEngineStatus,
+  UciOptionDef,
+} from '../utils/wasmEngine';
 import { AppLang } from './OverviewSection';
 
 interface CloudPlayViewProps {
@@ -65,6 +71,11 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
   const [orientation, setOrientation] = useState<'w' | 'b'>('w');
   const [selectedTime, setSelectedTime] = useState<TimePreset>(TIME_PRESETS[1]);
   const [style, setStyle] = useState<EngineStyle>('Normal');
+  const [uciOptions, setUciOptions] = useState<UciOptionDef[]>([]);
+  const [uciValues, setUciValues] = useState<
+    Record<string, string | number | boolean>
+  >({});
+  const [showUciOptions, setShowUciOptions] = useState<boolean>(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
 
   const [fen, setFen] = useState<string>(new Chess().fen());
@@ -101,6 +112,41 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
       wasmEngine.terminate();
     };
   }, []);
+
+  useEffect(() => {
+    if (!engineStatus.ready || uciOptions.length > 0) return;
+    let cancelled = false;
+    wasmEngine
+      .getUciOptions()
+      .then((opts) => {
+        if (cancelled || !Array.isArray(opts) || opts.length === 0) return;
+        setUciOptions(opts);
+        const defaults: Record<string, string | number | boolean> = {};
+        for (const opt of opts) {
+          if (opt.type !== 'button') {
+            defaults[opt.name] = opt.defaultValue;
+          }
+        }
+        setUciValues(defaults);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [engineStatus.ready, uciOptions.length]);
+
+  const handleResetUciDefaults = () => {
+    const defaults: Record<string, string | number | boolean> = {};
+    for (const opt of uciOptions) {
+      if (opt.type !== 'button') {
+        defaults[opt.name] = opt.defaultValue;
+      }
+    }
+    setUciValues(defaults);
+    if (defaults.Style === 'Normal' || defaults.Style === 'Aggressive' || defaults.Style === 'Solid') {
+      setStyle(defaults.Style);
+    }
+  };
 
   const checkGameEnd = useCallback(
     (chess: Chess): string | null => {
@@ -181,6 +227,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
             binc: selectedTime.incMs,
             unlimited: selectedTime.unlimited,
             style,
+            uciOptions: uciOptions.length > 0 ? uciValues : undefined,
             newGame: isNewGame,
           },
           controller.signal
@@ -227,7 +274,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
         setIsThinking(false);
       }
     },
-    [selectedTime, style, checkGameEnd, soundEnabled]
+    [selectedTime, style, uciOptions.length, uciValues, checkGameEnd, soundEnabled]
   );
 
   const startNewGame = () => {
@@ -317,6 +364,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
         moves: uciMoves,
         plyCount: uciMoves.length,
         style,
+        uciOptions: uciOptions.length > 0 ? uciValues : undefined,
       });
       if (res.accepted) {
         setGameOverText(
@@ -527,26 +575,139 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
               </div>
             </div>
 
+            {/* Dynamic UCI Options */}
             <div className="space-y-2">
-              <div className="text-xs font-mono-tabular text-[#6B7280]">
-                {tr('Engine Style', '引擎棋风', 'Style')}
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {(['Normal', 'Aggressive', 'Solid'] as EngineStyle[]).map((st) => (
-                  <button
-                    key={st}
-                    type="button"
-                    onClick={() => setStyle(st)}
-                    className={`py-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                      style === st
-                        ? 'bg-[#181A1F] text-[#FAF9F6]'
-                        : 'bg-[#FAF9F6] text-[#181A1F] hover:bg-[#EAEAE5]'
-                    }`}
-                  >
-                    {st}
-                  </button>
-                ))}
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowUciOptions((prev) => !prev)}
+                disabled={uciOptions.length === 0}
+                className="w-full flex items-center justify-between px-3.5 py-2 rounded-2xl bg-[#FAF9F6] hover:bg-[#EAEAE5] disabled:opacity-50 text-xs font-medium text-[#181A1F] transition-colors cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2 font-mono-tabular">
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span>
+                    {tr('UCI Options', 'UCI 选项', 'Options UCI')}
+                    {uciOptions.length > 0 ? ` (${uciOptions.length})` : ''}
+                  </span>
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    showUciOptions ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {showUciOptions && uciOptions.length > 0 && (
+                <div className="rounded-2xl bg-[#FAF9F6] p-3 space-y-2.5 max-h-60 overflow-y-auto">
+                  <div className="flex items-center justify-end">
+                    <button
+                      type="button"
+                      onClick={handleResetUciDefaults}
+                      className="text-[11px] font-mono-tabular text-[#6B7280] hover:text-[#181A1F] underline underline-offset-2 cursor-pointer"
+                    >
+                      {tr('Reset defaults', '恢复默认', 'Réinitialiser')}
+                    </button>
+                  </div>
+
+                  {uciOptions.map((opt) => {
+                    const currentVal = uciValues[opt.name] ?? opt.defaultValue;
+                    return (
+                      <div
+                        key={opt.name}
+                        className="flex items-center justify-between gap-3 text-xs"
+                      >
+                        <label className="font-mono-tabular text-[#181A1F] truncate shrink-0 max-w-[52%]" title={opt.name}>
+                          {opt.name}
+                        </label>
+
+                        {opt.type === 'check' && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setUciValues((prev) => ({
+                                ...prev,
+                                [opt.name]: !Boolean(prev[opt.name] ?? opt.defaultValue),
+                              }))
+                            }
+                            className={`px-3 py-1 rounded-full text-[11px] font-mono-tabular font-semibold transition-colors cursor-pointer ${
+                              currentVal
+                                ? 'bg-[#181A1F] text-[#FAF9F6]'
+                                : 'bg-[#F2F2EF] text-[#6B7280] hover:text-[#181A1F]'
+                            }`}
+                          >
+                            {currentVal ? 'ON' : 'OFF'}
+                          </button>
+                        )}
+
+                        {opt.type === 'spin' && (
+                          <input
+                            type="number"
+                            min={opt.min}
+                            max={opt.max}
+                            value={Number(currentVal)}
+                            onChange={(e) => {
+                              const parsed = parseInt(e.target.value, 10);
+                              if (!Number.isFinite(parsed)) return;
+                              const clamped = Math.max(
+                                opt.min ?? -Infinity,
+                                Math.min(opt.max ?? Infinity, parsed)
+                              );
+                              setUciValues((prev) => ({
+                                ...prev,
+                                [opt.name]: clamped,
+                              }));
+                            }}
+                            className="w-24 px-2.5 py-1 rounded-full bg-[#F2F2EF] text-[11px] font-mono-tabular text-right text-[#181A1F] focus:outline-none focus:ring-2 focus:ring-[#181A1F]/20"
+                          />
+                        )}
+
+                        {opt.type === 'combo' && (
+                          <select
+                            value={String(currentVal)}
+                            onChange={(e) => {
+                              const next = e.target.value;
+                              setUciValues((prev) => ({
+                                ...prev,
+                                [opt.name]: next,
+                              }));
+                              if (
+                                opt.name === 'Style' &&
+                                (next === 'Normal' ||
+                                  next === 'Aggressive' ||
+                                  next === 'Solid')
+                              ) {
+                                setStyle(next);
+                              }
+                            }}
+                            className="max-w-[46%] px-2.5 py-1 rounded-full bg-[#F2F2EF] text-[11px] font-mono-tabular text-[#181A1F] focus:outline-none focus:ring-2 focus:ring-[#181A1F]/20 cursor-pointer"
+                          >
+                            {(opt.vars || []).map((v) => (
+                              <option key={v} value={v}>
+                                {v}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+
+                        {opt.type === 'string' && (
+                          <input
+                            type="text"
+                            value={String(currentVal)}
+                            onChange={(e) =>
+                              setUciValues((prev) => ({
+                                ...prev,
+                                [opt.name]: e.target.value,
+                              }))
+                            }
+                            placeholder="<empty>"
+                            className="w-28 sm:w-32 px-2.5 py-1 rounded-full bg-[#F2F2EF] text-[11px] font-mono-tabular text-[#181A1F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#181A1F]/20"
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             <button

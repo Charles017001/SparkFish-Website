@@ -12,6 +12,9 @@ import {
   ArrowUpDown,
   Loader2,
   AlertCircle,
+  Download,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { MinimalChessBoard } from './MinimalChessBoard';
 import { wasmEngine, WasmEngineStatus } from '../utils/wasmEngine';
@@ -21,6 +24,8 @@ interface PgnAnalysisViewProps {
   lang: AppLang;
   onBack: () => void;
 }
+
+type MoveRating = 'best' | 'ok' | 'inaccuracy' | 'mistake' | 'blunder';
 
 interface AnalyzedMove {
   plyIndex: number; // 0-based
@@ -36,9 +41,11 @@ interface AnalyzedMove {
   bestMoveSan: string | null;
   evalText: string;
   evalWhiteCp: number;
+  winPctWhite: number;
   cpLoss: number;
   isExactMatch: boolean;
   isBlunder: boolean;
+  rating: MoveRating;
   pvSan: string[];
 }
 
@@ -150,9 +157,13 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
   const [parseError, setParseError] = useState<string | null>(null);
 
   const [startFen, setStartFen] = useState<string>(new Chess().fen());
+  const [pgnHeaders, setPgnHeaders] = useState<Record<string, string | null>>({});
+  const [startWinPctWhite, setStartWinPctWhite] = useState<number>(50);
+  const [startEvalText, setStartEvalText] = useState<string>('0.00');
   const [analyzedMoves, setAnalyzedMoves] = useState<AnalyzedMove[]>([]);
   const [selectedPly, setSelectedPly] = useState<number>(-1); // -1 = start position
   const [orientation, setOrientation] = useState<'w' | 'b'>('w');
+  const [copiedPgn, setCopiedPgn] = useState<boolean>(false);
   const [accuracy, setAccuracy] = useState<{
     white: number;
     black: number;
@@ -257,6 +268,8 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
     setAccuracy(null);
     setSelectedPly(-1);
     setStartFen(initialFen);
+    setPgnHeaders(headers);
+    setCopiedPgn(false);
 
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -347,6 +360,16 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
         else blackWinLosses.push(winLoss);
 
         const isBlunder = !isExactMatch && cpLoss >= 150;
+        const rating: MoveRating = isExactMatch
+          ? 'best'
+          : cpLoss >= 150
+          ? 'blunder'
+          : cpLoss >= 100
+          ? 'mistake'
+          : cpLoss >= 50
+          ? 'inaccuracy'
+          : 'ok';
+        const winPctWhite = winPercentFromCp(afterWhiteCp);
 
         results.push({
           plyIndex: i,
@@ -366,12 +389,25 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
             nextColor
           ),
           evalWhiteCp: afterWhiteCp,
+          winPctWhite,
           cpLoss,
           isExactMatch,
           isBlunder,
+          rating,
           pvSan: pvToSanList(mv.before, evalBefore.pv),
         });
       }
+
+      const initSide: 'w' | 'b' = initialFen.split(' ')[1] === 'b' ? 'b' : 'w';
+      const initWhiteCp = evalCache[0]
+        ? toWhiteCp(evalCache[0].scoreCp, evalCache[0].mateIn, initSide)
+        : 0;
+      setStartWinPctWhite(winPercentFromCp(initWhiteCp));
+      setStartEvalText(
+        evalCache[0]
+          ? formatWhiteEval(evalCache[0].scoreCp, evalCache[0].mateIn, initSide)
+          : '0.00'
+      );
 
       setAnalyzedMoves(results);
       setAccuracy({
@@ -400,6 +436,108 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
   const displayLastMove = activeMove
     ? { from: activeMove.from, to: activeMove.to }
     : null;
+  const displayEvalText = activeMove ? activeMove.evalText : startEvalText;
+  const displayWhitePct = activeMove ? activeMove.winPctWhite : startWinPctWhite;
+
+  const ratingSymbol = (rating: MoveRating): string => {
+    if (rating === 'blunder') return '??';
+    if (rating === 'mistake') return '?';
+    if (rating === 'inaccuracy') return '?!';
+    return '';
+  };
+
+  const buildAnnotatedPgn = (): string => {
+    const headerLines: string[] = [];
+    const mergedHeaders: Record<string, string> = {};
+    for (const [k, v] of Object.entries(pgnHeaders)) {
+      if (v) mergedHeaders[k] = v;
+    }
+    if (!mergedHeaders.Event) mergedHeaders.Event = 'SparkFish Analysis';
+    mergedHeaders.Annotator = `SparkFish WASM (Depth ${depth})`;
+    for (const [k, v] of Object.entries(mergedHeaders)) {
+      headerLines.push(`[${k} "${v.replace(/"/g, '\\"')}"]`);
+    }
+
+    const moveTokens: string[] = [];
+    for (const mv of analyzedMoves) {
+      const prefix = mv.color === 'w' ? `${mv.moveNumber}. ` : '';
+      const sym = ratingSymbol(mv.rating);
+      const bestHint =
+        !mv.isExactMatch && mv.bestMoveSan && sym
+          ? ` Best: ${mv.bestMoveSan}`
+          : '';
+      const comment = `{ [%eval ${mv.evalText}]${bestHint} }`;
+      moveTokens.push(`${prefix}${mv.san}${sym} ${comment}`);
+    }
+
+    return `${headerLines.join('\n')}\n\n${moveTokens.join(' ')}\n`;
+  };
+
+  const handleDownloadAnnotatedPgn = () => {
+    if (analyzedMoves.length === 0) return;
+    const blob = new Blob([buildAnnotatedPgn()], {
+      type: 'application/x-chess-pgn;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sparkfish-annotated.pgn';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopyAnnotatedPgn = async () => {
+    if (analyzedMoves.length === 0) return;
+    try {
+      await navigator.clipboard.writeText(buildAnnotatedPgn());
+      setCopiedPgn(true);
+      window.setTimeout(() => setCopiedPgn(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const ratingCounts = analyzedMoves.reduce(
+    (acc, mv) => {
+      acc[mv.rating] += 1;
+      return acc;
+    },
+    { best: 0, ok: 0, inaccuracy: 0, mistake: 0, blunder: 0 } as Record<
+      MoveRating,
+      number
+    >
+  );
+
+  // Advantage chart SVG points (index 0 = start pos, 1..N = after each ply)
+  const chartPoints = [
+    { ply: -1, pct: startWinPctWhite, rating: 'ok' as MoveRating, label: startEvalText },
+    ...analyzedMoves.map((mv) => ({
+      ply: mv.plyIndex,
+      pct: mv.winPctWhite,
+      rating: mv.rating,
+      label: `${mv.moveNumber}${mv.color === 'w' ? '.' : '...'} ${mv.san} (${mv.evalText})`,
+    })),
+  ];
+  const chartW = 520;
+  const chartH = 92;
+  const chartPadX = 6;
+  const chartPadY = 6;
+  const toChartX = (idx: number) =>
+    chartPoints.length <= 1
+      ? chartPadX
+      : chartPadX + (idx / (chartPoints.length - 1)) * (chartW - chartPadX * 2);
+  const toChartY = (pct: number) =>
+    chartPadY + ((100 - Math.max(0, Math.min(100, pct))) / 100) * (chartH - chartPadY * 2);
+  const linePath = chartPoints
+    .map((pt, i) => `${i === 0 ? 'M' : 'L'}${toChartX(i).toFixed(1)},${toChartY(pt.pct).toFixed(1)}`)
+    .join(' ');
+  const areaPath =
+    chartPoints.length > 0
+      ? `${linePath} L${toChartX(chartPoints.length - 1).toFixed(1)},${(chartH - chartPadY).toFixed(1)} L${toChartX(0).toFixed(1)},${(chartH - chartPadY).toFixed(1)} Z`
+      : '';
+  const selectedChartIdx = selectedPly + 1;
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#181A1F] flex flex-col">
@@ -432,15 +570,40 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
       </header>
 
       <main className="flex-1 max-w-[1240px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left: Board & Selected Move Evaluation */}
-        <div className="lg:col-span-6 space-y-4 max-w-[560px] w-full mx-auto">
-          <MinimalChessBoard
-            fen={displayFen}
-            orientation={orientation}
-            interactive={false}
-            lastMove={displayLastMove}
-            onAttemptMove={() => false}
-          />
+        {/* Left: Board + Vertical Eval Bar & Selected Move Evaluation */}
+        <div className="lg:col-span-6 space-y-4 max-w-[580px] w-full mx-auto">
+          <div className="flex items-stretch gap-2.5">
+            {/* Vertical Eval Bar */}
+            <div
+              className="relative w-6 sm:w-7 shrink-0 rounded-xl overflow-hidden bg-[#181A1F] ring-1 ring-[#181A1F]/15 flex flex-col"
+              title={`Eval: ${displayEvalText}`}
+            >
+              <div
+                className={`absolute left-0 right-0 bg-[#FAF9F6] transition-all duration-300 ease-out ${
+                  orientation === 'w' ? 'bottom-0' : 'top-0'
+                }`}
+                style={{ height: `${Math.max(4, Math.min(96, displayWhitePct))}%` }}
+              />
+              <div className="relative z-10 flex-1 flex flex-col justify-between items-center py-1.5 pointer-events-none">
+                <span className="text-[9px] font-mono-tabular font-bold leading-none text-[#FAF9F6] mix-blend-difference">
+                  {displayWhitePct < 50 ? displayEvalText : ''}
+                </span>
+                <span className="text-[9px] font-mono-tabular font-bold leading-none text-[#FAF9F6] mix-blend-difference">
+                  {displayWhitePct >= 50 ? displayEvalText : ''}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex-1 min-w-0">
+              <MinimalChessBoard
+                fen={displayFen}
+                orientation={orientation}
+                interactive={false}
+                lastMove={displayLastMove}
+                onAttemptMove={() => false}
+              />
+            </div>
+          </div>
 
           {/* Board Navigation Controls */}
           {analyzedMoves.length > 0 && (
@@ -488,6 +651,106 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
             </div>
           )}
 
+          {/* Advantage / Eval Trend Chart (Click to jump) */}
+          {analyzedMoves.length > 0 && (
+            <div className="rounded-3xl bg-[#F2F2EF] p-3.5 sm:p-4 space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#6B7280] px-1">
+                <span>{tr('Eval Curve', '局势走势', 'Courbe')}</span>
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
+                    ?! {ratingCounts.inaccuracy}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-[#F97316]" />
+                    ? {ratingCounts.mistake}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-[#D93829]" />
+                    ?? {ratingCounts.blunder}
+                  </span>
+                </div>
+              </div>
+              <svg
+                viewBox={`0 0 ${chartW} ${chartH}`}
+                className="w-full h-24 rounded-2xl bg-[#181A1F] cursor-pointer select-none"
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const ratio = (e.clientX - rect.left) / rect.width;
+                  const idx = Math.round(ratio * (chartPoints.length - 1));
+                  const clamped = Math.max(0, Math.min(chartPoints.length - 1, idx));
+                  setSelectedPly(chartPoints[clamped].ply);
+                }}
+              >
+                <defs>
+                  <linearGradient id="sfWhiteArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#FAF9F6" stopOpacity="0.95" />
+                    <stop offset="100%" stopColor="#FAF9F6" stopOpacity="0.72" />
+                  </linearGradient>
+                </defs>
+                {/* White advantage fill */}
+                <path d={areaPath} fill="url(#sfWhiteArea)" />
+                {/* 50% Equal midline */}
+                <line
+                  x1={chartPadX}
+                  y1={chartH / 2}
+                  x2={chartW - chartPadX}
+                  y2={chartH / 2}
+                  stroke="#9CA3AF"
+                  strokeWidth="1"
+                  strokeDasharray="3 3"
+                  opacity="0.65"
+                />
+                {/* Eval line */}
+                <path
+                  d={linePath}
+                  fill="none"
+                  stroke="#3B82F6"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+                {/* Current ply vertical cursor */}
+                {selectedChartIdx >= 0 && selectedChartIdx < chartPoints.length && (
+                  <line
+                    x1={toChartX(selectedChartIdx)}
+                    y1={chartPadY}
+                    x2={toChartX(selectedChartIdx)}
+                    y2={chartH - chartPadY}
+                    stroke="#10B981"
+                    strokeWidth="1.8"
+                  />
+                )}
+                {/* Mistake / Blunder / Inaccuracy dots */}
+                {chartPoints.map((pt, i) => {
+                  if (pt.rating === 'ok' || pt.rating === 'best') return null;
+                  const dotColor =
+                    pt.rating === 'blunder'
+                      ? '#D93829'
+                      : pt.rating === 'mistake'
+                      ? '#F97316'
+                      : '#F59E0B';
+                  return (
+                    <circle
+                      key={pt.ply}
+                      cx={toChartX(i)}
+                      cy={toChartY(pt.pct)}
+                      r={pt.ply === selectedPly ? 4.8 : 3.2}
+                      fill={dotColor}
+                      stroke="#FAF9F6"
+                      strokeWidth="1"
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        setSelectedPly(pt.ply);
+                      }}
+                    >
+                      <title>{pt.label}</title>
+                    </circle>
+                  );
+                })}
+              </svg>
+            </div>
+          )}
+
           {/* Selected Move Engine Recommendation & Eval */}
           {activeMove && (
             <div className="rounded-3xl bg-[#F2F2EF] p-5 space-y-3">
@@ -497,9 +760,19 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                     {activeMove.moveNumber}
                     {activeMove.color === 'w' ? '.' : '...'} {activeMove.san}
                   </span>
-                  {activeMove.isBlunder && (
+                  {activeMove.rating === 'blunder' && (
                     <span className="px-2 py-0.5 rounded-full bg-[#D93829]/15 text-[#D93829] text-xs font-mono-tabular font-bold">
-                      ？？？
+                      ?? {tr('Blunder', '漏着', 'Gaffe')}
+                    </span>
+                  )}
+                  {activeMove.rating === 'mistake' && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#F97316]/15 text-[#C2410C] text-xs font-mono-tabular font-bold">
+                      ? {tr('Mistake', '失误', 'Erreur')}
+                    </span>
+                  )}
+                  {activeMove.rating === 'inaccuracy' && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#F59E0B]/20 text-[#92400E] text-xs font-mono-tabular font-bold">
+                      ?! {tr('Inaccuracy', '不精确', 'Imprécision')}
                     </span>
                   )}
                   {activeMove.isExactMatch && (
@@ -728,7 +1001,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
           {/* Analyzed Move List */}
           {analyzedMoves.length > 0 && (
             <div className="rounded-3xl bg-[#F2F2EF] p-4 sm:p-5 space-y-3">
-              <div className="flex items-center justify-between text-xs text-[#6B7280]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B7280]">
                 <span>
                   {tr(
                     'Click any move to inspect evaluation & best move',
@@ -736,14 +1009,34 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                     'Cliquez sur un coup pour voir l’évaluation'
                   )}
                 </span>
-                <span className="font-mono-tabular">
-                  {analyzedMoves.length} {tr('plies', '半回合', 'demi-coups')}
-                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCopyAnnotatedPgn}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FAF9F6] hover:bg-[#181A1F] text-[#181A1F] hover:text-[#FAF9F6] text-[11px] font-medium transition-colors cursor-pointer"
+                  >
+                    {copiedPgn ? (
+                      <Check className="w-3 h-3" />
+                    ) : (
+                      <Copy className="w-3 h-3" />
+                    )}
+                    <span>{copiedPgn ? tr('Copied', '已复制', 'Copié') : tr('Copy PGN', '复制 PGN', 'Copier')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadAnnotatedPgn}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#181A1F] hover:bg-[#272A33] text-[#FAF9F6] text-[11px] font-medium transition-colors cursor-pointer"
+                  >
+                    <Download className="w-3 h-3" />
+                    <span>{tr('Export PGN', '导出 PGN', 'Exporter')}</span>
+                  </button>
+                </div>
               </div>
 
               <div className="max-h-[340px] overflow-y-auto grid grid-cols-2 gap-2 pr-1">
                 {analyzedMoves.map((mv) => {
                   const isSelected = selectedPly === mv.plyIndex;
+                  const badge = ratingSymbol(mv.rating);
                   return (
                     <button
                       key={mv.plyIndex}
@@ -754,10 +1047,14 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                           ? 'ring-2 ring-[#181A1F]'
                           : ''
                       } ${
-                        mv.isExactMatch
+                        mv.rating === 'best'
                           ? 'bg-[#10B981]/20 text-[#065F46] hover:bg-[#10B981]/30 font-semibold'
-                          : mv.isBlunder
+                          : mv.rating === 'blunder'
                           ? 'bg-[#FAF9F6] text-[#D93829] hover:bg-[#FEE2E2]/60 font-semibold'
+                          : mv.rating === 'mistake'
+                          ? 'bg-[#FAF9F6] text-[#C2410C] hover:bg-[#FFEDD5]/70 font-semibold'
+                          : mv.rating === 'inaccuracy'
+                          ? 'bg-[#FAF9F6] text-[#92400E] hover:bg-[#FEF3C7]/70 font-medium'
                           : 'bg-[#FAF9F6] text-[#181A1F] hover:bg-[#EAEAE5]'
                       }`}
                     >
@@ -767,9 +1064,9 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                           {mv.color === 'w' ? '.' : '...'}
                         </span>
                         {mv.san}
-                        {mv.isBlunder && (
-                          <span className="ml-1 text-[#D93829] font-bold">
-                            ？？？
+                        {badge && (
+                          <span className="ml-1 font-bold">
+                            {badge}
                           </span>
                         )}
                       </span>

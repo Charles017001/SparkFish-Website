@@ -12,6 +12,15 @@ export interface WasmEngineStatus {
   error: string | null;
 }
 
+export interface UciOptionDef {
+  name: string;
+  type: 'check' | 'spin' | 'combo' | 'button' | 'string';
+  defaultValue: boolean | number | string;
+  min?: number;
+  max?: number;
+  vars?: string[];
+}
+
 export interface WasmPlayPayload {
   fen?: string;
   moves?: string[];
@@ -21,6 +30,7 @@ export interface WasmPlayPayload {
   binc?: number;
   unlimited?: boolean;
   style?: 'Normal' | 'Aggressive' | 'Solid';
+  uciOptions?: Record<string, string | number | boolean>;
   newGame?: boolean;
 }
 
@@ -40,6 +50,7 @@ export interface WasmDrawCheckPayload {
   moves?: string[];
   plyCount?: number;
   style?: 'Normal' | 'Aggressive' | 'Solid';
+  uciOptions?: Record<string, string | number | boolean>;
 }
 
 export interface WasmDrawCheckResult {
@@ -139,7 +150,8 @@ class SparkFishWasmController {
       } else if (
         msg.type === 'play-result' ||
         msg.type === 'draw-result' ||
-        msg.type === 'analyze-result'
+        msg.type === 'analyze-result' ||
+        msg.type === 'options-result'
       ) {
         entry.resolve(msg.result);
       } else {
@@ -311,6 +323,11 @@ class SparkFishWasmController {
     })();
 
     return this.initPromise;
+  }
+
+  async getUciOptions(signal?: AbortSignal): Promise<UciOptionDef[]> {
+    await this.init(signal);
+    return await this.sendToWorker<UciOptionDef[]>('get-options', {}, signal);
   }
 
   async play(

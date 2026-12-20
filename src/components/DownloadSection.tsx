@@ -48,6 +48,15 @@ interface PlatformDownloadOption {
   label: string;
   fileHint: string;
   url: string;
+  matchAsset: (assetNameLower: string) => boolean;
+}
+
+interface ResolvedDownloadOption {
+  label: string;
+  fileHint: string;
+  url: string;
+  sizeBytes?: number;
+  matchedLatest: boolean;
 }
 
 interface PlatformDownloadColumn {
@@ -76,11 +85,13 @@ const PLATFORM_DOWNLOADS: PlatformDownloadColumn[] = [
         label: 'AVX2',
         fileHint: 'SparkFish_AVX2.exe',
         url: 'https://github.com/Charles017001/SparkFish/releases/download/4.0/SparkFish_AVX2.exe',
+        matchAsset: (n) => (n.endsWith('.exe') || n.includes('win')) && n.includes('avx2'),
       },
       {
         label: 'AVX512',
         fileHint: 'SparkFish_AVX512.exe',
         url: 'https://github.com/Charles017001/SparkFish/releases/download/4.0/SparkFish_AVX512.exe',
+        matchAsset: (n) => (n.endsWith('.exe') || n.includes('win')) && n.includes('avx512'),
       },
     ],
   },
@@ -102,11 +113,13 @@ const PLATFORM_DOWNLOADS: PlatformDownloadColumn[] = [
         label: 'AVX2',
         fileHint: 'Sparkfish-4.0-linux-avx2',
         url: 'https://github.com/Charles017001/SparkFish/releases/download/4.0/Sparkfish-4.0-linux-avx2',
+        matchAsset: (n) => n.includes('linux') && n.includes('avx2'),
       },
       {
         label: 'AVX512',
         fileHint: 'Sparkfish-4.0-linux-avx512',
         url: 'https://github.com/Charles017001/SparkFish/releases/download/4.0/Sparkfish-4.0-linux-avx512',
+        matchAsset: (n) => n.includes('linux') && n.includes('avx512'),
       },
     ],
   },
@@ -128,6 +141,7 @@ const PLATFORM_DOWNLOADS: PlatformDownloadColumn[] = [
         label: 'ARM64 OEX (.apk)',
         fileHint: 'SparkFish-4.0-arm64-OEX.apk',
         url: 'https://github.com/Charles017001/SparkFish/releases/download/4.0/SparkFish-4.0-arm64-OEX.apk',
+        matchAsset: (n) => n.endsWith('.apk'),
       },
     ],
   },
@@ -149,11 +163,13 @@ const PLATFORM_DOWNLOADS: PlatformDownloadColumn[] = [
         label: 'ARM64',
         fileHint: 'Sparkfish-4.0-macos-arm64',
         url: 'https://github.com/Charles017001/SparkFish/releases/download/4.0/Sparkfish-4.0-macos-arm64',
+        matchAsset: (n) => (n.includes('mac') || n.includes('darwin')) && n.includes('arm64'),
       },
       {
         label: 'X86_64-avx2',
         fileHint: 'Sparkfish-4.0-macos-x86_64-avx2',
         url: 'https://github.com/Charles017001/SparkFish/releases/download/4.0/Sparkfish-4.0-macos-x86_64-avx2',
+        matchAsset: (n) => (n.includes('mac') || n.includes('darwin')) && (n.includes('x86_64') || n.includes('avx2')),
       },
     ],
   },
@@ -201,6 +217,30 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
 
   const latestStableRelease =
     releases.find((r) => !r.prerelease) || releases[0];
+
+  const displayVersionTag = (latestStableRelease?.tag_name || '4.0').trim();
+  const releaseAssets = latestStableRelease?.assets || [];
+
+  const resolveOption = (opt: PlatformDownloadOption): ResolvedDownloadOption => {
+    const matched = releaseAssets.find((asset) =>
+      opt.matchAsset(asset.name.toLowerCase())
+    );
+    if (matched) {
+      return {
+        label: opt.label,
+        fileHint: matched.name,
+        url: matched.browser_download_url,
+        sizeBytes: matched.size,
+        matchedLatest: true,
+      };
+    }
+    return {
+      label: opt.label,
+      fileHint: opt.fileHint,
+      url: opt.url,
+      matchedLatest: false,
+    };
+  };
 
   const guideItems = [
     {
@@ -275,13 +315,17 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
           <div className="space-y-1.5">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#181A1F]">
-              {tr('Download SparkFish 4.0', '下载选项', 'Télécharger SparkFish 4.0')}
+              {tr(
+                `Download SparkFish ${displayVersionTag}`,
+                '下载选项',
+                `Télécharger SparkFish ${displayVersionTag}`
+              )}
             </h2>
             <p className="text-sm text-[#4B5563] max-w-2xl">
               {tr(
-                'Download SparkFish 4.0 builds for all platforms',
-                '下载 SparkFish 4.0 各平台版本',
-                'Télécharger SparkFish 4.0 pour toutes les plateformes'
+                `Download SparkFish ${displayVersionTag} builds for all platforms`,
+                `下载 SparkFish ${displayVersionTag} 各平台版本`,
+                `Télécharger SparkFish ${displayVersionTag} pour toutes les plateformes`
               )}
             </p>
           </div>
@@ -361,26 +405,36 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
               </div>
 
               <div className="space-y-2.5 flex-1">
-                {platform.options.map((opt) => (
-                  <a
-                    key={opt.url}
-                    href={opt.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#FAF9F6] hover:bg-[#181A1F] text-[#181A1F] hover:text-[#FAF9F6] transition-all duration-200"
-                    title={opt.fileHint}
-                  >
-                    <div className="min-w-0">
-                      <div className="font-mono-tabular text-sm font-semibold leading-tight">
-                        {opt.label}
+                {platform.options.map((rawOpt) => {
+                  const opt = resolveOption(rawOpt);
+                  return (
+                    <a
+                      key={`${platform.id}-${opt.label}-${opt.url}`}
+                      href={opt.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#FAF9F6] hover:bg-[#181A1F] text-[#181A1F] hover:text-[#FAF9F6] transition-all duration-200"
+                      title={opt.fileHint}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono-tabular text-sm font-semibold leading-tight">
+                            {opt.label}
+                          </span>
+                          {opt.sizeBytes ? (
+                            <span className="font-mono-tabular text-[10px] text-[#6B7280] group-hover:text-[#FAF9F6]/65">
+                              {formatBytes(opt.sizeBytes)}
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="font-mono-tabular text-[11px] text-[#6B7280] group-hover:text-[#FAF9F6]/70 truncate mt-0.5">
+                          {opt.fileHint}
+                        </div>
                       </div>
-                      <div className="font-mono-tabular text-[11px] text-[#6B7280] group-hover:text-[#FAF9F6]/70 truncate mt-0.5">
-                        {opt.fileHint}
-                      </div>
-                    </div>
-                    <Download className="w-4 h-4 text-[#6B7280] group-hover:text-[#FAF9F6] shrink-0 transition-transform group-hover:translate-y-0.5" />
-                  </a>
-                ))}
+                      <Download className="w-4 h-4 text-[#6B7280] group-hover:text-[#FAF9F6] shrink-0 transition-transform group-hover:translate-y-0.5" />
+                    </a>
+                  );
+                })}
               </div>
             </div>
           ))}
