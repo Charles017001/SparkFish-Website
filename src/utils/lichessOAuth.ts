@@ -2,6 +2,23 @@ const LICHESS_CLIENT_ID = 'sparkfish-website';
 const PKCE_VERIFIER_KEY = 'sf_lichess_pkce_verifier';
 const PKCE_STATE_KEY = 'sf_lichess_pkce_state';
 const PKCE_REDIRECT_KEY = 'sf_lichess_pkce_redirect';
+const LICHESS_TOKEN_STORAGE_KEY = 'sf_lichess_access_token';
+
+export function getLichessAccessToken(): string | null {
+  try {
+    return localStorage.getItem(LICHESS_TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function clearLichessAccessToken(): void {
+  try {
+    localStorage.removeItem(LICHESS_TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function base64UrlEncode(bytes: Uint8Array): string {
   let binary = '';
@@ -43,6 +60,7 @@ export async function startLichessOAuth(): Promise<void> {
     redirect_uri: redirectUri,
     code_challenge: challenge,
     code_challenge_method: 'S256',
+    scope: 'puzzle:read',
     state,
   });
 
@@ -102,6 +120,14 @@ export async function exchangeLichessOAuthCallback(): Promise<string | null> {
   const tokenJson = (await tokenRes.json()) as { access_token?: string };
   if (!tokenJson.access_token) {
     throw new Error('No access token returned from Lichess');
+  }
+
+  // Keep user's Lichess access token strictly in local browser storage
+  // so /api/puzzle/next can be called online without storing tokens in Supabase.
+  try {
+    localStorage.setItem(LICHESS_TOKEN_STORAGE_KEY, tokenJson.access_token);
+  } catch {
+    // ignore storage errors
   }
 
   const accountRes = await fetch('https://lichess.org/api/account', {

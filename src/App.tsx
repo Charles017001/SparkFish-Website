@@ -18,6 +18,7 @@ import { CloudPlayView } from './components/CloudPlayView';
 import { PgnAnalysisView } from './components/PgnAnalysisView';
 import { LichessLiveView } from './components/LichessLiveView';
 import { HistoryCanvasView } from './components/HistoryCanvasView';
+import { PuzzleView } from './components/PuzzleView';
 import { AuthModal } from './components/AuthModal';
 import { User, LogOut, Link2, Unlink, ExternalLink, ChevronDown as ChevronDownIcon } from 'lucide-react';
 import { supabase } from './utils/supabaseClient';
@@ -32,6 +33,7 @@ import {
   startLichessOAuth,
   hasLichessOAuthCallback,
   exchangeLichessOAuthCallback,
+  clearLichessAccessToken,
 } from './utils/lichessOAuth';
 
 const GITHUB_API_RELEASES_URL =
@@ -362,7 +364,7 @@ export default function App() {
   const [releases, setReleases] = useState<GitHubReleaseItem[]>(() =>
     loadCachedReleases()
   );
-  const [activeView, setActiveView] = useState<'home' | 'cloud-play' | 'analysis' | 'live' | 'history'>('home');
+  const [activeView, setActiveView] = useState<'home' | 'cloud-play' | 'analysis' | 'live' | 'history' | 'puzzles'>('home');
   const [[homeSlideIdx, homeSlideDir], setHomeSlide] = useState<[number, number]>([0, 1]);
   const slideLockUntilRef = useRef<number>(0);
   const slideScrollRef = useRef<HTMLDivElement | null>(null);
@@ -585,6 +587,7 @@ export default function App() {
   const handleUnlinkLichess = async () => {
     setLichessBusy(true);
     try {
+      clearLichessAccessToken();
       const updated = await unlinkLichessAccount();
       setUser(updated);
       setOauthToast({
@@ -817,6 +820,19 @@ export default function App() {
     return (
       <HistoryCanvasView
         lang={lang}
+        onBack={() => {
+          setActiveView('home');
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        }}
+      />
+    );
+  }
+
+  if (activeView === 'puzzles') {
+    return (
+      <PuzzleView
+        lang={lang}
+        lichessUsername={user?.lichessUsername}
         onBack={() => {
           setActiveView('home');
           window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -1240,6 +1256,12 @@ export default function App() {
                     setActiveView('history');
                     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
                   }}
+                  onOpenPuzzles={() => {
+                    if (!user?.lichessUsername) return;
+                    setActiveView('puzzles');
+                    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+                  }}
+                  hasLichessLinked={Boolean(user?.lichessUsername)}
                 />
               )}
             </motion.div>

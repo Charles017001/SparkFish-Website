@@ -25,6 +25,8 @@ interface OverviewSectionProps {
   onOpenCloudPlay: () => void;
   onOpenAnalysis: () => void;
   onOpenHistory: () => void;
+  onOpenPuzzles: () => void;
+  hasLichessLinked?: boolean;
 }
 
 interface DevNewsItem {
@@ -646,6 +648,8 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
   onOpenCloudPlay,
   onOpenAnalysis,
   onOpenHistory,
+  onOpenPuzzles,
+  hasLichessLinked = false,
 }) => {
   const tr = <T,>(en: T, zh: T, fr: T): T =>
     lang === 'en' ? en : lang === 'fr' ? fr : zh;
@@ -1523,7 +1527,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         style={{ animationDelay: '160ms' }}
         className="spark-reveal-item scroll-mt-24"
       >
-        <div className="spark-sheen rounded-[2.25rem] rounded-bl-lg bg-gradient-to-br from-[#F2F2EF] to-[#EAEAE5] text-[#181A1F] px-7 py-10 sm:px-12 sm:py-14 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="spark-sheen rounded-[2.25rem] rounded-bl-lg bg-gradient-to-br from-[#F2F2EF] to-[#EAEAE5] text-[#181A1F] px-7 py-8 sm:px-12 sm:py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
               {tr(
@@ -1545,6 +1549,62 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
             </span>
           </button>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          LICHESS ONLINE PUZZLES ENTRY
+         ===================================================================== */}
+      <section
+        id="puzzles-section"
+        style={{ animationDelay: '180ms' }}
+        className="spark-reveal-item scroll-mt-24"
+      >
+        <div className="spark-sheen rounded-[2.25rem] rounded-tl-lg bg-gradient-to-br from-[#F5F3FF] via-[#FDF2F8] to-[#FFFBEB] text-[#181A1F] px-7 py-8 sm:px-12 sm:py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border border-[#8B5CF6]/15">
+          <div className="space-y-1.5 max-w-xl">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+              {tr(
+                'Sharpen your tactics with live Lichess puzzles',
+                '挑战 Lichess 在线国际象棋谜题',
+                'Aiguisez votre tactique avec les exercices Lichess'
+              )}
+            </h2>
+            {!hasLichessLinked && (
+              <p className="text-xs text-[#6B7280]">
+                {tr(
+                  'Link your Lichess account to unlock',
+                  '关联 Lichess 账号后解锁',
+                  'Liez votre compte Lichess pour débloquer'
+                )}
+              </p>
+            )}
+          </div>
+
+          {hasLichessLinked ? (
+            <button
+              type="button"
+              onClick={onOpenPuzzles}
+              className="group shrink-0 relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#8B5CF6] via-[#EC4899] to-[#F59E0B] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-8px_rgba(139,92,246,0.5)] cursor-pointer"
+            >
+              <span className="px-7 py-3 rounded-full backdrop-blur-md bg-white/85 group-hover:bg-transparent text-sm font-semibold text-[#181A1F] group-hover:text-white inline-flex items-center gap-2 transition-all duration-300">
+                <span>
+                  {tr('Challenge Puzzles!', '挑战谜题！', 'Défi tactique !')}
+                </span>
+                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="shrink-0 inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#D1D5DB] text-[#6B7280] text-sm font-semibold cursor-not-allowed opacity-80"
+            >
+              <span>
+                {tr('Challenge Puzzles!', '挑战谜题！', 'Défi tactique !')}
+              </span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </section>
       </div>
