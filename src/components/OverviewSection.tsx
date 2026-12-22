@@ -23,6 +23,7 @@ interface OverviewSectionProps {
   onScrollToDownload: () => void;
   onOpenCloudPlay: () => void;
   onOpenAnalysis: () => void;
+  onOpenHistory: () => void;
 }
 
 interface DevNewsItem {
@@ -642,10 +643,10 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
   onScrollToDownload,
   onOpenCloudPlay,
   onOpenAnalysis,
+  onOpenHistory,
 }) => {
   const tr = <T,>(en: T, zh: T, fr: T): T =>
     lang === 'en' ? en : lang === 'fr' ? fr : zh;
-  const [activeNewsItem, setActiveNewsItem] = useState<DevNewsItem | null>(null);
   const [heroTilt, setHeroTilt] = useState<{
     rx: number;
     ry: number;
@@ -930,17 +931,6 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
     const timer = setInterval(() => syncDualEngineAccounts(false), 15000);
     return () => clearInterval(timer);
   }, [syncDualEngineAccounts]);
-
-  useEffect(() => {
-    if (!activeNewsItem) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setActiveNewsItem(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeNewsItem]);
 
   const formatEngineLastMatch = (account: EngineAccountSnapshot) => {
     const game = account.lastGame;
@@ -1438,97 +1428,36 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       </section>
 
       {/* =====================================================================
-          01 · DEVELOPMENT NEWS (Unboxed Light Editorial Chronicle List)
+          HISTORY & IDEAS CANVAS ENTRY
          ===================================================================== */}
       <section
-        id="news-section"
+        id="history-section"
         style={{ animationDelay: '120ms' }}
         className="spark-reveal-item scroll-mt-24 space-y-8"
       >
         <div className="ink-rule" />
 
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-6">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#181A1F]">
-            {tr('Development News', '开发新闻', 'Actualités du développement')}
-          </h2>
-          <span className="text-xs font-mono-tabular text-[#6B7280] shrink-0">
+        <div className="pt-8 pb-4 flex flex-col items-center justify-center text-center gap-7">
+          <h2 className="font-display italic text-2xl sm:text-3xl font-bold text-[#181A1F] leading-snug max-w-3xl">
             {tr(
-              `${DEV_NEWS_ITEMS.length} Published Dispatches`,
-              `共 ${DEV_NEWS_ITEMS.length} 篇开发记录`,
-              `${DEV_NEWS_ITEMS.length} articles publiés`
+              'Explore the development history of SparkFish and the unique ideas woven into it',
+              '了解SparkFish的开发历史，以及他所融入的独特想法和创意',
+              "Découvrez l'histoire du développement de SparkFish et les idées uniques qu'il intègre"
             )}
-          </span>
-        </div>
+          </h2>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {DEV_NEWS_ITEMS.map((item, idx) => {
-            const isFeatured = idx === 0;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveNewsItem(item)}
-                style={{ animationDelay: `${80 + idx * 55}ms` }}
-                className={`spark-bubble-in spark-sheen w-full text-left p-6 sm:p-8 flex flex-col justify-between gap-5 group cursor-pointer transition-all duration-300 ease-out hover:-translate-y-1 ${
-                  isFeatured
-                    ? 'lg:col-span-2 rounded-[2.25rem] rounded-tr-lg bg-[#181A1F] bg-[radial-gradient(circle_at_88%_18%,rgba(217,56,41,0.22),transparent_55%)] text-[#FAF9F6] hover:shadow-[0_24px_48px_-16px_rgba(24,26,31,0.42)]'
-                    : idx % 2 === 1
-                    ? 'rounded-[2rem] rounded-tl-lg bg-[#F2F2EF] text-[#181A1F] hover:bg-[#EAEAE5] hover:shadow-[0_14px_30px_-14px_rgba(24,26,31,0.16)]'
-                    : 'rounded-[2rem] rounded-br-lg bg-[#F2F2EF] text-[#181A1F] hover:bg-[#EAEAE5] hover:shadow-[0_14px_30px_-14px_rgba(24,26,31,0.16)]'
-                }`}
-              >
-                <div className="space-y-3 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono-tabular">
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full ${
-                        isFeatured
-                          ? 'bg-[#FAF9F6]/10 text-[#FAF9F6]/85'
-                          : 'bg-[#FAF9F6] text-[#4B5563]'
-                      }`}
-                    >
-                      {tr(item.dateEn, item.dateZh, item.dateFr)}
-                    </span>
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full font-medium ${
-                        isFeatured
-                          ? 'bg-[#D93829] text-[#FAF9F6]'
-                          : 'bg-[#181A1F]/[0.06] text-[#4B5563] group-hover:text-[#D93829]'
-                      } transition-colors`}
-                    >
-                      {tr(item.tagEn, item.tagZh, item.tagFr)}
-                    </span>
-                  </div>
-                  <h3
-                    className={`font-display font-semibold leading-snug ${
-                      isFeatured
-                        ? 'text-xl sm:text-2xl text-[#FAF9F6]'
-                        : 'text-lg sm:text-xl text-[#181A1F]'
-                    }`}
-                  >
-                    {tr(item.titleEn, item.titleZh, item.titleFr)}
-                  </h3>
-                  <p
-                    className={`text-sm line-clamp-2 max-w-3xl leading-relaxed ${
-                      isFeatured ? 'text-[#FAF9F6]/75' : 'text-[#4B5563]'
-                    }`}
-                  >
-                    {tr(item.headlineEn, item.headlineZh, item.headlineFr)}
-                  </p>
-                </div>
-
-                <div
-                  className={`shrink-0 inline-flex items-center gap-2 text-xs font-medium transition-colors self-start ${
-                    isFeatured
-                      ? 'text-[#FAF9F6]/90 group-hover:text-[#FAF9F6]'
-                      : 'text-[#4B5563] group-hover:text-[#D93829]'
-                  }`}
-                >
-                  <span>{tr('Read Article', '阅读全文', "Lire l'article")}</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300" />
-                </div>
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            onClick={onOpenHistory}
+            className="group relative inline-flex rounded-full p-[2px] bg-gradient-to-r from-[#F43F5E] via-[#F59E0B] via-[#10B981] via-[#3B82F6] to-[#8B5CF6] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-8px_rgba(139,92,246,0.5)] cursor-pointer"
+          >
+            <span className="px-8 py-3.5 rounded-full backdrop-blur-md bg-white/90 group-hover:bg-transparent text-sm font-semibold text-[#181A1F] group-hover:text-white inline-flex items-center gap-2 transition-all duration-300">
+              <span>
+                {tr('Open Canvas', '打开画布', 'Ouvrir le canevas')}
+              </span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </span>
+          </button>
         </div>
       </section>
 
@@ -2292,155 +2221,6 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         </div>
       </section>
 
-      {/* =====================================================================
-          LIGHT EDITORIAL ARTICLE READER MODAL
-         ===================================================================== */}
-      {activeNewsItem &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-3 sm:p-6"
-            onClick={() => setActiveNewsItem(null)}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="dev-news-popup-title"
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="spark-modal-in w-[min(95vw,820px)] max-h-[88vh] bg-[#FAF9F6] rounded-3xl shadow-2xl flex flex-col overflow-hidden text-[#181A1F]"
-            >
-              {/* Modal Header */}
-              <div className="px-6 sm:px-8 py-5 bg-[#F2F2EF] flex items-start justify-between gap-4 shrink-0">
-                <div className="space-y-1.5 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono-tabular text-[#6B7280]">
-                    <span className="text-[#C9402C]">
-                      {tr(
-                        activeNewsItem.dateEn,
-                        activeNewsItem.dateZh,
-                        activeNewsItem.dateFr
-                      )}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>
-                      {tr(
-                        activeNewsItem.tagEn,
-                        activeNewsItem.tagZh,
-                        activeNewsItem.tagFr
-                      )}
-                    </span>
-                  </div>
-                  <h3
-                    id="dev-news-popup-title"
-                    className="font-display text-lg sm:text-2xl font-bold text-[#111827] leading-snug"
-                  >
-                    {tr(
-                      activeNewsItem.titleEn,
-                      activeNewsItem.titleZh,
-                      activeNewsItem.titleFr
-                    )}
-                  </h3>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveNewsItem(null)}
-                  aria-label={tr(
-                    'Close article',
-                    '关闭文章',
-                    "Fermer l'article"
-                  )}
-                  className="p-2 text-[#4B5563] hover:text-[#111827] transition-colors shrink-0 cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {/* Scrollable Article Content */}
-              <div className="px-6 sm:px-8 py-6 sm:py-8 overflow-y-auto space-y-6 text-sm sm:text-base leading-relaxed text-[#4B5563]">
-                <p className="font-medium text-[#111827] text-base sm:text-lg leading-snug">
-                  {tr(
-                    activeNewsItem.headlineEn,
-                    activeNewsItem.headlineZh,
-                    activeNewsItem.headlineFr
-                  )}
-                </p>
-
-                <p className="whitespace-pre-line font-mono-tabular text-xs sm:text-sm text-[#1F2937] leading-relaxed">
-                  {tr(
-                    activeNewsItem.introEn,
-                    activeNewsItem.introZh,
-                    activeNewsItem.introFr
-                  )}
-                </p>
-
-                {tr(
-                  activeNewsItem.sectionsEn,
-                  activeNewsItem.sectionsZh,
-                  activeNewsItem.sectionsFr
-                ).map((sec, idx) => (
-                  <div
-                    key={idx}
-                    className="space-y-3 pt-5 border-t border-[#111827]/[0.08]"
-                  >
-                    {sec.heading && (
-                      <h4 className="font-display font-semibold text-[#111827] text-base sm:text-lg">
-                        {sec.heading}
-                      </h4>
-                    )}
-                    <div className="space-y-3">
-                      {sec.paragraphs.map((para, pIdx) => (
-                        <p
-                          key={pIdx}
-                          className={`leading-[1.85] whitespace-pre-line ${
-                            para.includes('SPRT:') || para.includes('Elo difference:')
-                              ? 'font-mono-tabular text-xs sm:text-sm text-[#1F2937] overflow-x-auto'
-                              : 'text-[#4B5563]'
-                          }`}
-                        >
-                          {para}
-                        </p>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-
-                {activeNewsItem.imageUrl && (
-                  <div className="pt-5 border-t border-[#111827]/[0.08]">
-                    <img
-                      src={activeNewsItem.imageUrl}
-                      alt={tr(
-                        activeNewsItem.imageAltEn || activeNewsItem.titleEn,
-                        activeNewsItem.imageAltZh || activeNewsItem.titleZh,
-                        activeNewsItem.imageAltFr || activeNewsItem.titleFr
-                      )}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-auto object-contain block rounded-xs"
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* Modal Footer */}
-              <div className="px-6 sm:px-8 py-4 bg-[#F2F2EF] flex items-center justify-between text-xs text-[#6B7280] shrink-0">
-                <span className="font-mono-tabular">
-                  {tr(
-                    'Press ESC to close',
-                    '按 ESC 键关闭阅读窗口',
-                    'Appuyez sur Échap pour fermer'
-                  )}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveNewsItem(null)}
-                  className="px-5 py-2 text-[#FAF9F6] bg-[#181A1F] hover:bg-[#272A33] font-semibold rounded-full transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
-                >
-                  {tr('Close', '关闭', 'Fermer')}
-                </button>
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
     </div>
   );
 };

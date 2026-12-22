@@ -15,6 +15,7 @@ import { CrayonDownloadButton } from './components/CrayonDownloadButton';
 import { CloudPlayView } from './components/CloudPlayView';
 import { PgnAnalysisView } from './components/PgnAnalysisView';
 import { LichessLiveView } from './components/LichessLiveView';
+import { HistoryCanvasView } from './components/HistoryCanvasView';
 import { AuthModal } from './components/AuthModal';
 import { User, LogOut } from 'lucide-react';
 import { supabase } from './utils/supabaseClient';
@@ -352,7 +353,7 @@ export default function App() {
   const [releases, setReleases] = useState<GitHubReleaseItem[]>(() =>
     loadCachedReleases()
   );
-  const [activeView, setActiveView] = useState<'home' | 'cloud-play' | 'analysis' | 'live'>('home');
+  const [activeView, setActiveView] = useState<'home' | 'cloud-play' | 'analysis' | 'live' | 'history'>('home');
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [isLoadingReleases, setIsLoadingReleases] = useState<boolean>(false);
@@ -570,6 +571,18 @@ export default function App() {
     );
   }
 
+  if (activeView === 'history') {
+    return (
+      <HistoryCanvasView
+        lang={lang}
+        onBack={() => {
+          setActiveView('home');
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        }}
+      />
+    );
+  }
+
   return (
     <div className="relative min-h-screen flex flex-col bg-transparent text-[#111827]">
       {/* Crisp White Canvas with Sparse Top-Left Colorful Dots */}
@@ -598,14 +611,14 @@ export default function App() {
           {/* Zone 2: Clean Single-Line Navigation Links */}
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#4B5563]">
             <a
-              href="#news-section"
+              href="#history-section"
               onClick={(e) => {
                 e.preventDefault();
-                scrollToSection('news-section');
+                scrollToSection('history-section');
               }}
               className="spark-nav-link hover:text-[#181A1F] transition-colors whitespace-nowrap shrink-0"
             >
-              {t('Dev News', '开发新闻', 'Actualités')}
+              {t('History', '开发历史', 'Histoire')}
             </a>
             <a
               href="#lichess-section"
@@ -719,14 +732,14 @@ export default function App() {
         <div className="md:hidden px-5 py-2 overflow-x-auto no-scrollbar">
           <nav className="flex items-center gap-5 text-xs font-medium text-[#4B5563]">
             <a
-              href="#news-section"
+              href="#history-section"
               onClick={(e) => {
                 e.preventDefault();
-                scrollToSection('news-section');
+                scrollToSection('history-section');
               }}
               className="hover:text-[#111827] whitespace-nowrap shrink-0"
             >
-              {t('Dev News', '开发新闻', 'Actualités')}
+              {t('History', '开发历史', 'Histoire')}
             </a>
             <a
               href="#lichess-section"
@@ -780,6 +793,10 @@ export default function App() {
             setActiveView('analysis');
             window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
           }}
+          onOpenHistory={() => {
+            setActiveView('history');
+            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+          }}
         />
 
         <LichessSection
@@ -829,10 +846,10 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => scrollToSection('news-section')}
+              onClick={() => scrollToSection('history-section')}
               className="hover:text-[#111827] transition-colors cursor-pointer"
             >
-              {t('Dev News', '开发新闻', 'Actualités')}
+              {t('History', '开发历史', 'Histoire')}
             </button>
             <button
               type="button"
