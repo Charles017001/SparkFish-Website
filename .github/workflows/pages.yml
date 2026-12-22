@@ -49,6 +49,19 @@ jobs:
       - name: Install dependencies and build
         run: npm ci --legacy-peer-deps && npm run build
 
+      - name: Snapshot latest SparkFish GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if curl -fsSL -H "Accept: application/vnd.github+json" -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/Charles017001/SparkFish/releases?per_page=20" \
+            -o /tmp/releases.json && node -e "const d = JSON.parse(require('fs').readFileSync('/tmp/releases.json','utf8')); if (!Array.isArray(d) || d.length === 0) process.exit(1);"; then
+            cp /tmp/releases.json dist/releases.json
+            echo "Saved dist/releases.json snapshot."
+          else
+            echo "Warning: Failed to fetch releases snapshot; skipping dist/releases.json."
+          fi
+
       - name: Download and verify LiteFishnet-121426.bin
         run: |
           mkdir -p dist/nnue

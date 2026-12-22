@@ -28,31 +28,21 @@ const GITHUB_API_RELEASES_URL =
   'https://api.github.com/repos/Charles017001/SparkFish/releases';
 const GITHUB_API_LATEST_RELEASE_URL =
   'https://api.github.com/repos/Charles017001/SparkFish/releases/latest';
-const RELEASES_CACHE_KEY = 'sparkfish_github_releases_cache_v3';
+const RELEASES_CACHE_KEY = 'sparkfish_github_releases_cache_v4';
 const RELEASES_CACHE_TTL_MS = 10 * 60 * 1000;
+const RELEASES_SNAPSHOT_URL = `${import.meta.env.BASE_URL}releases.json`;
 
 const INITIAL_RELEASES: GitHubReleaseItem[] = [
   {
     id: 451209801,
-    tag_name: 'Prerelease',
-    name: 'Spark 4.0.261116',
-    prerelease: true,
-    published_at: '2026-11-18T08:22:56Z',
+    tag_name: '4.0',
+    name: 'SparkFish 4.0',
+    prerelease: false,
+    published_at: '2026-11-26T00:00:00Z',
     html_url:
-      'https://github.com/Charles017001/SparkFish/releases/tag/Prerelease',
-    body: `SparkFish 4.0 Pre-release.
-Source code only (no prebuilt binaries provided).
-NNUE weights can be downloaded from the NNUE-PACK on my main page.`,
-    assets: [
-      {
-        name: 'src.zip',
-        size: 148200,
-        digest:
-          'sha256:c242722a26548b5d3e7b74be19bc5c75c4b7c0282df32fee316d0a45549c8bc9',
-        browser_download_url:
-          'https://github.com/Charles017001/SparkFish/releases/download/Prerelease/src.zip',
-      },
-    ],
+      'https://github.com/Charles017001/SparkFish/releases/tag/4.0',
+    body: `SparkFish 4.0 release.`,
+    assets: [],
   },
   {
     id: 448912340,
@@ -406,6 +396,36 @@ export default function App() {
 
     setIsLoadingReleases(true);
     try {
+      // 1. Always try the build-time same-origin snapshot first (immune to GitHub API rate limits)
+      try {
+        const snapRes = await fetch(RELEASES_SNAPSHOT_URL, {
+          cache: 'no-cache',
+        });
+        if (snapRes.ok) {
+          const snapData = await snapRes.json();
+          if (Array.isArray(snapData) && snapData.length > 0) {
+            setReleases(snapData);
+            const now = new Date();
+            setLastSyncedAt(
+              `${String(now.getHours()).padStart(2, '0')}:${String(
+                now.getMinutes()
+              ).padStart(2, '0')}`
+            );
+            try {
+              localStorage.setItem(
+                RELEASES_CACHE_KEY,
+                JSON.stringify({ timestamp: Date.now(), releases: snapData })
+              );
+            } catch {
+              // Ignore quota errors
+            }
+          }
+        }
+      } catch {
+        // Snapshot may not exist in local dev; continue to live API
+      }
+
+      // 2. Try live GitHub API to pick up releases published after the last site build
       const res = await fetch(GITHUB_API_RELEASES_URL, {
         headers: {
           Accept: 'application/vnd.github+json',
