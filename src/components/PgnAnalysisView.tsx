@@ -15,14 +15,29 @@ import {
   Download,
   Copy,
   Check,
+  Cloud,
+  Trash2,
+  FolderOpen,
+  User,
 } from 'lucide-react';
 import { MinimalChessBoard } from './MinimalChessBoard';
 import { wasmEngine, WasmEngineStatus } from '../utils/wasmEngine';
 import { AppLang } from './OverviewSection';
+import {
+  UserProfile,
+  StoredAnalysisSummary,
+  MAX_SAVED_ANALYSES,
+  listCloudAnalyses,
+  getCloudAnalysisById,
+  saveCloudAnalysis,
+  deleteCloudAnalysis,
+} from '../utils/cloudAnalyses';
 
 interface PgnAnalysisViewProps {
   lang: AppLang;
   onBack: () => void;
+  user: UserProfile | null;
+  onOpenAuth: () => void;
 }
 
 type MoveRating = 'best' | 'ok' | 'inaccuracy' | 'mistake' | 'blunder';
@@ -135,6 +150,8 @@ function pvToSanList(fen: string, pv: string[]): string[] {
 export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
   lang,
   onBack,
+  user,
+  onOpenAuth,
 }) => {
   const tr = <T,>(en: T, zh: T, fr: T): T =>
     lang === 'en' ? en : lang === 'fr' ? fr : zh;
@@ -168,6 +185,43 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
     white: number;
     black: number;
   } | null>(null);
+
+  // Cloud analyses state
+  const [cloudList, setCloudList] = useState<StoredAnalysisSummary[]>([]);
+  const [cloudOpen, setCloudOpen] = useState<boolean>(false);
+  const [cloudLoading, setCloudLoading] = useState<boolean>(false);
+  const [cloudSaving, setCloudSaving] = useState<boolean>(false);
+  const [cloudMessage, setCloudMessage] = useState<{
+    type: 'ok' | 'err';
+    text: string;
+  } | null>(null);
+  const [saveTitle, setSaveTitle] = useState<string>('');
+  const [activeCloudId, setActiveCloudId] = useState<string | null>(null);
+
+  const refreshCloudList = async () => {
+    if (!user) {
+      setCloudList([]);
+      return;
+    }
+    setCloudLoading(true);
+    try {
+      const items = await listCloudAnalyses();
+      setCloudList(items);
+    } catch {
+      // ignore transient errors
+    } finally {
+      setCloudLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!user) {
+      setCloudList([]);
+      setActiveCloudId(null);
+      return;
+    }
+    void refreshCloudList();
+  }, [user?.id]);
 
   const abortRef = useRef<AbortController | null>(null);
 
@@ -270,6 +324,13 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
     setStartFen(initialFen);
     setPgnHeaders(headers);
     setCopiedPgn(false);
+    setActiveCloudId(null);
+    setCloudMessage(null);
+    const defaultTitle =
+      headers.White && headers.Black
+        ? `${headers.White} vs ${headers.Black}`
+        : headers.Event || 'SparkFish Analysis';
+    setSaveTitle(defaultTitle.slice(0, 120));
 
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -488,6 +549,109 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
     URL.revokeObjectURL(url);
   };
 
+  const handleSaveToCloud = async () => {
+    if (!user) {
+      onOpenAuth();
+      return;
+    }
+    if (analyzedMoves.length === 0 || !accuracy) return;
+    setCloudSaving(true);
+    setCloudMessage(null);
+    try {
+      const saved = await saveCloudAnalysis({
+        title:
+          saveTitle.trim() ||
+          (pgnHeaders.White && pgnHeaders.Black
+            ? `${pgnHeaders.White} vs ${pgnHeaders.Black}`
+            : 'SparkFish Analysis'),
+        pgn: pgnText,
+        startFen,
+        depth,
+        moveCount: analyzedMoves.length,
+        whiteAccuracy: accuracy.white,
+        blackAccuracy: accuracy.black,
+        headers: pgnHeaders,
+        startEval: {
+          winPctWhite: startWinPctWhite,
+          evalText: startEvalText,
+        },
+        moves: analyzedMoves,
+      });
+      setActiveCloudId(saved.id);
+      setCloudList((prev) => [saved, ...prev.filter((i) => i.id !== saved.id)]);
+      setCloudMessage({
+        type: 'ok',
+        text: tr('Saved to cloud.', '已保存到云端。', 'Enregistré dans le cloud.'),
+      });
+    } catch (err) {
+      const code = err instanceof Error ? err.message : '';
+      setCloudMessage({
+        type: 'err',
+        text:
+          code === 'LIMIT_REACHED'
+            ? tr(
+                'Limit reached (100 games). Delete an old record first.',
+                '已达到 100 局上限，请先删除旧记录再保存。',
+                'Limite atteinte (100 parties). Supprimez un ancien enregistrement.'
+              )
+            : code || tr('Save failed.', '保存失败。', 'Échec de la sauvegarde.'),
+      });
+    } finally {
+      setCloudSaving(false);
+    }
+  };
+
+  const handleLoadFromCloud = async (id: string) => {
+    setCloudLoading(true);
+    setCloudMessage(null);
+    try {
+      const full = await getCloudAnalysisById(id);
+      setPgnText(full.pgn || '');
+      setStartFen(full.start_fen || new Chess().fen());
+      setPgnHeaders(full.headers_json || {});
+      setDepth(full.depth || 10);
+      setDepthInput(String(full.depth || 10));
+      setStartWinPctWhite(full.start_eval_json?.winPctWhite ?? 50);
+      setStartEvalText(full.start_eval_json?.evalText ?? '0.00');
+      const restoredMoves = Array.isArray(full.moves_json)
+        ? (full.moves_json as AnalyzedMove[])
+        : [];
+      setAnalyzedMoves(restoredMoves);
+      setAccuracy({
+        white: Number(full.white_accuracy),
+        black: Number(full.black_accuracy),
+      });
+      setSaveTitle(full.title || '');
+      setActiveCloudId(full.id);
+      setSelectedPly(restoredMoves.length > 0 ? 0 : -1);
+      setParseError(null);
+      setCopiedPgn(false);
+    } catch (err) {
+      setCloudMessage({
+        type: 'err',
+        text:
+          err instanceof Error
+            ? err.message
+            : tr('Failed to load record.', '加载记录失败。', 'Échec du chargement.'),
+      });
+    } finally {
+      setCloudLoading(false);
+    }
+  };
+
+  const handleDeleteFromCloud = async (id: string) => {
+    try {
+      await deleteCloudAnalysis(id);
+      setCloudList((prev) => prev.filter((item) => item.id !== id));
+      if (activeCloudId === id) setActiveCloudId(null);
+    } catch {
+      setCloudMessage({
+        type: 'err',
+        text: tr('Delete failed.', '删除失败。', 'Échec de la suppression.'),
+      });
+    }
+  };
+
   const handleCopyAnnotatedPgn = async () => {
     if (analyzedMoves.length === 0) return;
     try {
@@ -558,14 +722,45 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
             className="w-7 h-7 rounded-md object-cover shadow-xs"
           />
 
-          <button
-            type="button"
-            onClick={() => setOrientation((o) => (o === 'w' ? 'b' : 'w'))}
-            className="px-4 py-2 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] text-xs font-medium text-[#181A1F] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <ArrowUpDown className="w-3.5 h-3.5" />
-            <span>{tr('Flip', '翻转棋盘', 'Inverser')}</span>
-          </button>
+          <div className="flex items-center gap-2">
+            {user ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setCloudOpen((v) => !v);
+                  if (!cloudOpen) void refreshCloudList();
+                }}
+                className={`px-3.5 py-2 rounded-full text-xs font-mono-tabular font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  cloudOpen
+                    ? 'bg-[#181A1F] text-[#FAF9F6]'
+                    : 'bg-[#F2F2EF] hover:bg-[#EAEAE5] text-[#181A1F]'
+                }`}
+              >
+                <FolderOpen className="w-3.5 h-3.5" />
+                <span>
+                  {cloudList.length}/{MAX_SAVED_ANALYSES}
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="px-3.5 py-2 rounded-full bg-[#F2F2EF] hover:bg-[#181A1F] text-xs font-medium text-[#181A1F] hover:text-[#FAF9F6] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>{tr('Log In', '登录', 'Connexion')}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setOrientation((o) => (o === 'w' ? 'b' : 'w'))}
+              className="px-4 py-2 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] text-xs font-medium text-[#181A1F] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <ArrowUpDown className="w-3.5 h-3.5" />
+              <span>{tr('Flip', '翻转棋盘', 'Inverser')}</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -969,32 +1164,151 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
             )}
           </div>
 
-          {/* White & Black Accuracy */}
-          {accuracy && (
-            <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-3xl bg-[#F2F2EF] p-4 sm:p-5 flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <div className="text-xs text-[#6B7280]">
-                    {tr('White Accuracy', '白方精确度', 'Précision Blancs')}
-                  </div>
-                  <div className="font-mono-tabular text-2xl font-bold text-[#181A1F]">
-                    {accuracy.white}%
-                  </div>
-                </div>
-                <span className="w-4 h-4 rounded-full bg-[#FAF9F6] ring-1 ring-[#181A1F]/20" />
+          {/* Cloud History Panel */}
+          {cloudOpen && user && (
+            <div className="rounded-3xl bg-[#F2F2EF] p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#181A1F] inline-flex items-center gap-1.5">
+                  <Cloud className="w-3.5 h-3.5" />
+                  <span>
+                    {tr('Saved Cloud Analyses', '我的云端分析记录', 'Analyses enregistrées')}
+                  </span>
+                </span>
+                <span className="font-mono-tabular text-[#6B7280]">
+                  {cloudList.length} / {MAX_SAVED_ANALYSES}
+                </span>
               </div>
 
-              <div className="rounded-3xl bg-[#181A1F] text-[#FAF9F6] p-4 sm:p-5 flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <div className="text-xs text-[#FAF9F6]/65">
-                    {tr('Black Accuracy', '黑方精确度', 'Précision Noirs')}
-                  </div>
-                  <div className="font-mono-tabular text-2xl font-bold">
-                    {accuracy.black}%
-                  </div>
+              {cloudLoading && cloudList.length === 0 ? (
+                <div className="py-4 flex justify-center">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#6B7280]" />
                 </div>
-                <span className="w-4 h-4 rounded-full bg-[#181A1F] ring-1 ring-[#FAF9F6]/40" />
+              ) : cloudList.length === 0 ? (
+                <div className="py-3 text-center text-xs text-[#6B7280]">
+                  {tr('No saved analyses yet.', '暂无云端记录', 'Aucune analyse enregistrée.')}
+                </div>
+              ) : (
+                <div className="max-h-56 overflow-y-auto space-y-2 pr-1">
+                  {cloudList.map((item) => {
+                    const isActive = activeCloudId === item.id;
+                    return (
+                      <div
+                        key={item.id}
+                        className={`flex items-center justify-between gap-2 px-3 py-2 rounded-2xl transition-colors ${
+                          isActive
+                            ? 'bg-[#181A1F] text-[#FAF9F6]'
+                            : 'bg-[#FAF9F6] text-[#181A1F] hover:bg-[#EAEAE5]'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleLoadFromCloud(item.id)}
+                          className="flex-1 min-w-0 text-left cursor-pointer"
+                        >
+                          <div className="text-xs font-semibold truncate">
+                            {item.title}
+                          </div>
+                          <div
+                            className={`text-[10px] font-mono-tabular mt-0.5 flex flex-wrap items-center gap-2 ${
+                              isActive ? 'text-white/70' : 'text-[#6B7280]'
+                            }`}
+                          >
+                            <span>D{item.depth}</span>
+                            <span>
+                              W {item.white_accuracy}% / B {item.black_accuracy}%
+                            </span>
+                            <span>{item.created_at.slice(0, 10)}</span>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteFromCloud(item.id)}
+                          aria-label={tr('Delete', '删除', 'Supprimer')}
+                          className={`p-1.5 rounded-full transition-colors cursor-pointer shrink-0 ${
+                            isActive
+                              ? 'hover:bg-white/15 text-white/75 hover:text-white'
+                              : 'hover:bg-[#D93829]/15 text-[#6B7280] hover:text-[#D93829]'
+                          }`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* White & Black Accuracy */}
+          {accuracy && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="rounded-3xl bg-[#F2F2EF] p-4 sm:p-5 flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <div className="text-xs text-[#6B7280]">
+                      {tr('White Accuracy', '白方精确度', 'Précision Blancs')}
+                    </div>
+                    <div className="font-mono-tabular text-2xl font-bold text-[#181A1F]">
+                      {accuracy.white}%
+                    </div>
+                  </div>
+                  <span className="w-4 h-4 rounded-full bg-[#FAF9F6] ring-1 ring-[#181A1F]/20" />
+                </div>
+
+                <div className="rounded-3xl bg-[#181A1F] text-[#FAF9F6] p-4 sm:p-5 flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <div className="text-xs text-[#FAF9F6]/65">
+                      {tr('Black Accuracy', '黑方精确度', 'Précision Noirs')}
+                    </div>
+                    <div className="font-mono-tabular text-2xl font-bold">
+                      {accuracy.black}%
+                    </div>
+                  </div>
+                  <span className="w-4 h-4 rounded-full bg-[#181A1F] ring-1 ring-[#FAF9F6]/40" />
+                </div>
               </div>
+
+              {/* Save full analysis to cloud */}
+              <div className="rounded-2xl bg-[#F2F2EF] p-3 flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={saveTitle}
+                  onChange={(e) => setSaveTitle(e.target.value)}
+                  maxLength={120}
+                  placeholder={tr('Title (e.g. White vs Black)', '记录标题（如 白方 vs 黑方）', 'Titre')}
+                  className="flex-1 min-w-[140px] px-3 py-1.5 rounded-full bg-[#FAF9F6] text-xs text-[#181A1F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#181A1F]/20"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveToCloud}
+                  disabled={cloudSaving}
+                  className="px-4 py-1.5 rounded-full bg-[#181A1F] hover:bg-[#272A33] disabled:opacity-45 text-[#FAF9F6] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                >
+                  {cloudSaving ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Cloud className="w-3.5 h-3.5" />
+                  )}
+                  <span>
+                    {user
+                      ? tr('Save to Cloud', '保存到云端', 'Sauvegarder')
+                      : tr('Log in to Save', '登录后保存', 'Se connecter')}
+                  </span>
+                </button>
+              </div>
+
+              {cloudMessage && (
+                <div
+                  className={`rounded-2xl px-3.5 py-2 text-xs font-medium ${
+                    cloudMessage.type === 'ok'
+                      ? 'bg-[#10B981]/15 text-[#065F46]'
+                      : 'bg-[#D93829]/10 text-[#D93829]'
+                  }`}
+                >
+                  {cloudMessage.text}
+                </div>
+              )}
             </div>
           )}
 

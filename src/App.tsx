@@ -15,6 +15,14 @@ import { CrayonDownloadButton } from './components/CrayonDownloadButton';
 import { CloudPlayView } from './components/CloudPlayView';
 import { PgnAnalysisView } from './components/PgnAnalysisView';
 import { LichessLiveView } from './components/LichessLiveView';
+import { AuthModal } from './components/AuthModal';
+import { User, LogOut } from 'lucide-react';
+import { supabase } from './utils/supabaseClient';
+import {
+  UserProfile,
+  getCurrentUserProfile,
+  signOutAccount,
+} from './utils/cloudAnalyses';
 
 const GITHUB_API_RELEASES_URL =
   'https://api.github.com/repos/Charles017001/SparkFish/releases';
@@ -355,6 +363,8 @@ export default function App() {
     loadCachedReleases()
   );
   const [activeView, setActiveView] = useState<'home' | 'cloud-play' | 'analysis' | 'live'>('home');
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [isLoadingReleases, setIsLoadingReleases] = useState<boolean>(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
@@ -447,6 +457,34 @@ export default function App() {
     fetchGitHubReleases(false);
   }, [fetchGitHubReleases]);
 
+  useEffect(() => {
+    let active = true;
+    getCurrentUserProfile()
+      .then((profile) => {
+        if (active) setUser(profile);
+      })
+      .catch(() => {});
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session?.user) {
+        if (active) setUser(null);
+      } else {
+        getCurrentUserProfile()
+          .then((profile) => {
+            if (active) setUser(profile);
+          })
+          .catch(() => {});
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
   const latestRelease =
     releases.find((r) => !r.prerelease) ||
     INITIAL_RELEASES.find((r) => !r.prerelease) ||
@@ -480,13 +518,23 @@ export default function App() {
 
   if (activeView === 'analysis') {
     return (
-      <PgnAnalysisView
-        lang={lang}
-        onBack={() => {
-          setActiveView('home');
-          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-        }}
-      />
+      <>
+        <PgnAnalysisView
+          lang={lang}
+          user={user}
+          onOpenAuth={() => setAuthModalOpen(true)}
+          onBack={() => {
+            setActiveView('home');
+            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+          }}
+        />
+        <AuthModal
+          open={authModalOpen}
+          lang={lang}
+          onClose={() => setAuthModalOpen(false)}
+          onSuccess={(profile) => setUser(profile)}
+        />
+      </>
     );
   }
 
@@ -617,6 +665,33 @@ export default function App() {
             >
               {t('Download', '下载引擎', 'Télécharger')}
             </CrayonDownloadButton>
+
+            {user ? (
+              <div className="inline-flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F2EF] text-xs font-mono-tabular font-semibold text-[#181A1F]">
+                  <User className="w-3.5 h-3.5" />
+                  <span className="max-w-[96px] truncate">{user.username}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => signOutAccount().catch(() => {})}
+                  aria-label={t('Log out', '退出登录', 'Déconnexion')}
+                  title={t('Log out', '退出登录', 'Déconnexion')}
+                  className="w-8 h-8 rounded-full bg-[#F2F2EF] hover:bg-[#181A1F] text-[#4B5563] hover:text-[#FAF9F6] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthModalOpen(true)}
+                className="px-3.5 py-1.5 rounded-full bg-[#F2F2EF] hover:bg-[#181A1F] text-xs font-semibold text-[#181A1F] hover:text-[#FAF9F6] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>{t('Log In', '登录', 'Connexion')}</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -756,6 +831,13 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      <AuthModal
+        open={authModalOpen}
+        lang={lang}
+        onClose={() => setAuthModalOpen(false)}
+        onSuccess={(profile) => setUser(profile)}
+      />
     </div>
   );
 }
