@@ -853,7 +853,7 @@ export default function App() {
 
       {/* Top Navigation Bar — Minimalist Borderless Light Header */}
       <header className="shrink-0 z-30 bg-[#FAF9F6]/85 backdrop-blur-md">
-        <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-[1240px] mx-auto px-3.5 sm:px-8 lg:px-12 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-8">
           {/* Zone 1: Brand Logo & Wordmark */}
           <a
             href="#top"
@@ -916,8 +916,8 @@ export default function App() {
           </nav>
 
           {/* Zone 3: Language Switcher & Minimalist Download Action */}
-          <div className="flex items-center gap-5 shrink-0">
-            <div className="flex items-center gap-2 text-xs font-mono-tabular">
+          <div className="flex items-center gap-2.5 sm:gap-5 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono-tabular">
               <button
                 type="button"
                 onClick={() => setLang('en')}
@@ -955,12 +955,14 @@ export default function App() {
               </button>
             </div>
 
-            <CrayonDownloadButton
-              size="sm"
-              onClick={() => scrollToSection('download-section')}
-            >
-              {t('Download', '下载引擎', 'Télécharger')}
-            </CrayonDownloadButton>
+            <div className="hidden sm:block">
+              <CrayonDownloadButton
+                size="sm"
+                onClick={() => scrollToSection('download-section')}
+              >
+                {t('Download', '下载引擎', 'Télécharger')}
+              </CrayonDownloadButton>
+            </div>
 
             {user ? (
               <div ref={userMenuRef} className="relative">
@@ -1147,7 +1149,7 @@ export default function App() {
         ref={slideScrollRef}
         className="relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-hidden flex flex-col"
       >
-        <div className="flex-1 w-full max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-12 py-6 sm:py-10 flex flex-col justify-center">
+        <div className="flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12 py-4 sm:py-10 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-10 flex flex-col justify-center">
           <AnimatePresence mode="wait" custom={homeSlideDir}>
             <motion.div
               key={activeSlide.id}

@@ -346,7 +346,7 @@ export const HistoryCanvasView: React.FC<HistoryCanvasViewProps> = ({
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             exit={{ opacity: 0, y: -16, filter: 'blur(8px)' }}
             transition={{ duration: 0.7, ease: SLIDE_EASE }}
-            className="relative z-10 h-full w-full overflow-y-auto select-text px-6 sm:px-12 lg:px-16 pt-24 pb-20"
+            className="relative z-10 h-full w-full overflow-y-auto select-text px-5 sm:px-12 lg:px-16 pt-20 sm:pt-24 pb-16 sm:pb-20"
           >
             <div className="max-w-3xl mx-auto space-y-12">
               {/* Centered Staggered Two-Line Italic Heading */}
@@ -383,7 +383,7 @@ export const HistoryCanvasView: React.FC<HistoryCanvasViewProps> = ({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.38, ease: SLIDE_EASE }}
-                className="font-display italic text-[17px] sm:text-[18.5px] leading-[1.95] text-[#181A1F]/88 space-y-7 text-justify"
+                className="font-display italic text-[15.5px] sm:text-[18.5px] leading-[1.82] sm:leading-[1.95] text-[#181A1F]/88 space-y-6 sm:space-y-7 text-justify"
               >
                 <p
                   className={`first-letter:float-left first-letter:font-display first-letter:italic first-letter:font-bold first-letter:text-6xl sm:first-letter:text-7xl first-letter:leading-[0.82] first-letter:mr-3 first-letter:mt-1.5 ${
@@ -421,7 +421,7 @@ export const HistoryCanvasView: React.FC<HistoryCanvasViewProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35, ease: SLIDE_EASE }}
-            className="relative z-10 h-full w-full flex items-center justify-center px-8 sm:px-14 lg:px-20"
+            className="relative z-10 h-full w-full flex items-center justify-center px-5 sm:px-14 lg:px-20"
           >
             <AnimatePresence mode="wait" custom={direction}>
               <motion.section

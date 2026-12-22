@@ -277,7 +277,7 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
       </header>
 
       {/* Main Single-Viewport Stage */}
-      <main className="flex-1 min-h-0 overflow-hidden max-w-[1160px] w-full mx-auto px-4 sm:px-8 py-4 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+      <main className="flex-1 min-h-0 overflow-hidden max-w-[1160px] w-full mx-auto px-3 sm:px-8 py-3 sm:py-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-4 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-center">
         {/* Left: Board */}
         <div className="lg:col-span-7 h-full min-h-0 flex items-center justify-center">
           <div className="w-full max-w-[min(100%,calc(100dvh-9rem))] flex items-center gap-2.5">

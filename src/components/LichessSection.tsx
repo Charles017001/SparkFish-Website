@@ -858,7 +858,78 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Compact Game Cards (<sm, zero horizontal scroll) */}
+          <div className="sm:hidden space-y-1.5">
+            {games.slice(0, 6).map((g) => {
+              const isWhiteSpark =
+                g.players.white.user?.id?.toLowerCase() ===
+                  selectedBot.toLowerCase() ||
+                g.players.white.user?.name?.toLowerCase() ===
+                  selectedBot.toLowerCase();
+              const sparkSide = isWhiteSpark ? g.players.white : g.players.black;
+              const oppSide = isWhiteSpark ? g.players.black : g.players.white;
+              const oppName = oppSide.user?.name || 'Anonymous';
+              const didSparkWin =
+                (isWhiteSpark && g.winner === 'white') ||
+                (!isWhiteSpark && g.winner === 'black');
+              const isDraw = !g.winner;
+              const diff = sparkSide.ratingDiff;
+              const diffStr =
+                typeof diff === 'number'
+                  ? `${diff >= 0 ? '+' : ''}${diff}`
+                  : '';
+
+              return (
+                <a
+                  key={`m-${g.id}`}
+                  href={`https://lichess.org/${g.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F2F2EF]/80 text-[11px]"
+                >
+                  <div className="min-w-0 flex items-center gap-1.5">
+                    <span
+                      className={`font-mono-tabular font-bold shrink-0 ${
+                        didSparkWin
+                          ? 'text-[#059669]'
+                          : isDraw
+                          ? 'text-[#4B5563]'
+                          : 'text-[#C9402C]'
+                      }`}
+                    >
+                      {didSparkWin
+                        ? tr('W', '胜', 'V')
+                        : isDraw
+                        ? tr('D', '和', 'N')
+                        : tr('L', '负', 'D')}
+                    </span>
+                    <span className="font-medium text-[#111827] truncate">
+                      {oppName}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 font-mono-tabular shrink-0">
+                    <span className="text-[#6B7280]">{formatSpeedLabel(g.speed)}</span>
+                    <span className="font-semibold text-[#111827]">
+                      {sparkSide.rating || '-'}
+                      {diffStr && (
+                        <span
+                          className={`ml-0.5 text-[10px] ${
+                            typeof diff === 'number' && diff >= 0
+                              ? 'text-[#059669]'
+                              : 'text-[#C9402C]'
+                          }`}
+                        >
+                          {diffStr}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full min-w-[520px] text-left border-separate border-spacing-y-1 text-[11px]">
               <thead>
                 <tr className="font-mono-tabular text-[#6B7280]">

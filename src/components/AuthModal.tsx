@@ -147,7 +147,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <X className="w-4 h-4" />
             </button>
 
-            <div className="rounded-[30.5px] overflow-hidden bg-white/90 backdrop-blur-2xl grid grid-cols-1 md:grid-cols-12">
+            <div className="rounded-[30.5px] max-h-[90dvh] overflow-y-auto md:overflow-hidden bg-white/90 backdrop-blur-2xl grid grid-cols-1 md:grid-cols-12">
               {/* LEFT: Artistic Pastel Aurora & Translucent Chess Sculpture Stage */}
               <div
                 onMouseMove={handlePanelMove}
