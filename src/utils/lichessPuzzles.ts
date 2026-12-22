@@ -169,3 +169,79 @@ export async function fetchNextLichessPuzzle(
   const raw = (await res.json()) as RawLichessPuzzleResponse;
   return buildPuzzleFromResponse(raw);
 }
+
+export interface SubmitPuzzleResult {
+  nextPuzzle: LichessPuzzle | null;
+  rating: number | null;
+}
+
+export async function submitLichessPuzzleAndGetNext(
+  input: {
+    id: string;
+    win: boolean;
+    rated: boolean;
+    angle?: string;
+  },
+  signal?: AbortSignal
+): Promise<SubmitPuzzleResult> {
+  const token = getLichessAccessToken();
+  if (!token) {
+    throw new Error('LICHESS_TOKEN_MISSING');
+  }
+
+  const angle = input.angle || 'mix';
+  const res = await fetch(
+    `https://lichess.org/api/puzzle/batch/${encodeURIComponent(angle)}?nb=3`,
+    {
+      method: 'POST',
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        solutions: [
+          {
+            id: input.id,
+            win: input.win,
+            rated: input.rated,
+          },
+        ],
+      }),
+      signal,
+    }
+  );
+
+  if (res.status === 401 || res.status === 403) {
+    throw new Error('LICHESS_PUZZLE_SCOPE_REQUIRED');
+  }
+  if (!res.ok) {
+    throw new Error(`Failed to submit puzzle (${res.status})`);
+  }
+
+  const json = (await res.json()) as {
+    puzzles?: RawLichessPuzzleResponse[];
+    glicko?: { rating?: number };
+  };
+
+  let nextPuzzle: LichessPuzzle | null = null;
+  if (Array.isArray(json.puzzles)) {
+    for (const candidate of json.puzzles) {
+      if (candidate?.puzzle?.id && candidate.puzzle.id !== input.id) {
+        try {
+          nextPuzzle = buildPuzzleFromResponse(candidate);
+          break;
+        } catch {
+          // try next candidate
+        }
+      }
+    }
+  }
+
+  const rating =
+    typeof json.glicko?.rating === 'number'
+      ? Math.round(json.glicko.rating)
+      : null;
+
+  return { nextPuzzle, rating };
+}

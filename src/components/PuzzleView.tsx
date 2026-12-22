@@ -21,6 +21,7 @@ import {
   LichessPuzzle,
   fetchNextLichessPuzzle,
   fetchLichessPuzzleRating,
+  submitLichessPuzzleAndGetNext,
 } from '../utils/lichessPuzzles';
 
 interface PuzzleViewProps {
@@ -52,42 +53,72 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
   const [hintMove, setHintMove] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [solvedCount, setSolvedCount] = useState<number>(0);
+  const [hadMistake, setHadMistake] = useState<boolean>(false);
 
   const chessRef = useRef<Chess>(new Chess());
   const replyTimerRef = useRef<number | null>(null);
+  const submittedIdsRef = useRef<Set<string>>(new Set());
 
-  const loadNextPuzzle = useCallback(async () => {
-    if (replyTimerRef.current !== null) {
-      window.clearTimeout(replyTimerRef.current);
-      replyTimerRef.current = null;
-    }
-    setStatus('loading');
-    setErrorMsg(null);
+  const applyPuzzle = useCallback((next: LichessPuzzle) => {
+    const chess = new Chess(next.startFen);
+    chessRef.current = chess;
+    setPuzzle(next);
+    setFen(next.startFen);
+    setLastMove(next.opponentLastMove);
+    setOrientation(next.playerColor);
+    setStepIndex(0);
+    setHadMistake(false);
     setHintMove(null);
+    setStatus('playing');
+  }, []);
 
-    try {
-      const next = await fetchNextLichessPuzzle({ difficulty: 'normal' });
-      const chess = new Chess(next.startFen);
-      chessRef.current = chess;
-      setPuzzle(next);
-      setFen(next.startFen);
-      setLastMove(next.opponentLastMove);
-      setOrientation(next.playerColor);
-      setStepIndex(0);
-      setStatus('playing');
-    } catch (err) {
-      const code = err instanceof Error ? err.message : '';
-      if (
-        code === 'LICHESS_TOKEN_MISSING' ||
-        code === 'LICHESS_PUZZLE_SCOPE_REQUIRED'
-      ) {
-        setStatus('reauth');
-      } else {
-        setErrorMsg(code || tr('Failed to load puzzle.', '谜题加载失败。', 'Échec du chargement.'));
-        setStatus('error');
+  const loadNextPuzzle = useCallback(
+    async (prevPuzzle?: LichessPuzzle | null, prevWon?: boolean, prevRated?: boolean) => {
+      if (replyTimerRef.current !== null) {
+        window.clearTimeout(replyTimerRef.current);
+        replyTimerRef.current = null;
       }
-    }
-  }, [lang]);
+      setStatus('loading');
+      setErrorMsg(null);
+      setHintMove(null);
+
+      try {
+        if (prevPuzzle && !submittedIdsRef.current.has(prevPuzzle.id)) {
+          submittedIdsRef.current.add(prevPuzzle.id);
+          const batchRes = await submitLichessPuzzleAndGetNext({
+            id: prevPuzzle.id,
+            win: Boolean(prevWon),
+            rated: Boolean(prevRated),
+            angle: 'mix',
+          });
+          if (batchRes.rating !== null) {
+            setPuzzleRating(batchRes.rating);
+          }
+          if (batchRes.nextPuzzle) {
+            applyPuzzle(batchRes.nextPuzzle);
+            return;
+          }
+        }
+
+        const next = await fetchNextLichessPuzzle({ difficulty: 'normal' });
+        applyPuzzle(next);
+      } catch (err) {
+        const code = err instanceof Error ? err.message : '';
+        if (
+          code === 'LICHESS_TOKEN_MISSING' ||
+          code === 'LICHESS_PUZZLE_SCOPE_REQUIRED'
+        ) {
+          setStatus('reauth');
+        } else {
+          setErrorMsg(
+            code || tr('Failed to load puzzle.', '谜题加载失败。', 'Échec du chargement.')
+          );
+          setStatus('error');
+        }
+      }
+    },
+    [applyPuzzle, lang]
+  );
 
   useEffect(() => {
     if (!lichessUsername) {
@@ -129,6 +160,7 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
     if (playedUci !== expectedUci) {
       // Revert wrong move and prompt retry
       chess.undo();
+      setHadMistake(true);
       if (soundEnabled) playChessSound('move');
       setStatus('wrong');
       return false;
@@ -380,7 +412,15 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => void loadNextPuzzle()}
+                  onClick={() => {
+                    if (puzzle && status === 'solved') {
+                      void loadNextPuzzle(puzzle, !hadMistake, true);
+                    } else if (puzzle) {
+                      void loadNextPuzzle(puzzle, false, false);
+                    } else {
+                      void loadNextPuzzle();
+                    }
+                  }}
                   disabled={status === 'loading'}
                   className="flex-1 py-2.5 px-5 rounded-full bg-[#181A1F] hover:bg-[#272A33] disabled:opacity-45 text-[#FAF9F6] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >

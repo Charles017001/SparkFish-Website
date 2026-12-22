@@ -60,7 +60,7 @@ export async function startLichessOAuth(): Promise<void> {
     redirect_uri: redirectUri,
     code_challenge: challenge,
     code_challenge_method: 'S256',
-    scope: 'puzzle:read',
+    scope: 'puzzle:read puzzle:write',
     state,
   });
 
