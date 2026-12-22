@@ -718,12 +718,10 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
     <section
       id="lichess-section"
       style={{ animationDelay: '280ms' }}
-      className="spark-reveal-item space-y-10 scroll-mt-24"
+      className="spark-reveal-item space-y-4 scroll-mt-24"
     >
-      <div className="ink-rule" />
-
       {/* Section Header & Bot Switcher */}
-      <div className="pt-6 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-3">
             {/* Pill Bot Switcher */}
@@ -843,15 +841,15 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
         </div>
       </div>
 
-      {/* Main Split Grid: Recent 10 Games Table + 10-Day ELO Chart */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-12 items-start pt-2">
-        {/* Left 7 Cols: Recent 10 Games */}
-        <div className="xl:col-span-7 space-y-4">
+      {/* Main Split Grid: Recent Matches Table + 10-Day ELO Chart */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        {/* Left 7 Cols: Recent 10 Games (compact rows to fit one viewport) */}
+        <div className="xl:col-span-7 space-y-2">
           <div className="flex items-baseline justify-between gap-2">
-            <h3 className="font-display text-lg font-semibold text-[#111827]">
+            <h3 className="font-display text-base font-semibold text-[#111827]">
               {tr('Recent 10 Matches', '最近 10 场对局记录', '10 dernières parties')}
             </h3>
-            <span className="text-xs font-mono-tabular text-[#6B7280]">
+            <span className="text-[11px] font-mono-tabular text-[#6B7280]">
               {tr(
                 `${games.length} matches`,
                 `共 ${games.length} 场`,
@@ -861,22 +859,22 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left border-separate border-spacing-y-2 text-xs">
+            <table className="w-full min-w-[520px] text-left border-separate border-spacing-y-1 text-[11px]">
               <thead>
                 <tr className="font-mono-tabular text-[#6B7280]">
-                  <th className="py-2 px-3 font-medium">
+                  <th className="py-1 px-2.5 font-medium">
                     {tr('Control', '棋制 / 时限', 'Cadence')}
                   </th>
-                  <th className="py-2 px-3 font-medium">
+                  <th className="py-1 px-2.5 font-medium">
                     {tr('SparkFish', '我方评分', 'SparkFish')}
                   </th>
-                  <th className="py-2 px-3 font-medium">
+                  <th className="py-1 px-2.5 font-medium">
                     {tr('Opponent', '对手', 'Adversaire')}
                   </th>
-                  <th className="py-2 px-3 font-medium">
+                  <th className="py-1 px-2.5 font-medium">
                     {tr('Result', '结果', 'Résultat')}
                   </th>
-                  <th className="py-2 px-3 font-medium">
+                  <th className="py-1 px-2.5 font-medium">
                     {tr('Opening', '开局与棋谱', 'Ouverture')}
                   </th>
                 </tr>
@@ -918,20 +916,22 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                       key={g.id}
                       className="bg-[#F2F2EF]/75 hover:bg-[#EAEAE5] transition-colors duration-200"
                     >
-                      <td className="py-3.5 px-3 rounded-l-xl font-mono-tabular whitespace-nowrap">
-                        <div className="font-medium text-[#111827]">
-                          {formatSpeedLabel(g.speed)}
-                        </div>
-                        <div className="text-[11px] text-[#6B7280] flex items-center gap-1 mt-0.5">
-                          <Clock className="w-3 h-3" />
-                          {clockStr}
+                      <td className="py-1.5 px-2.5 rounded-l-lg font-mono-tabular whitespace-nowrap">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-medium text-[#111827]">
+                            {formatSpeedLabel(g.speed)}
+                          </span>
+                          <span className="text-[10px] text-[#6B7280] flex items-center gap-0.5">
+                            <Clock className="w-2.5 h-2.5" />
+                            {clockStr}
+                          </span>
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-3 font-mono-tabular whitespace-nowrap">
+                      <td className="py-1.5 px-2.5 font-mono-tabular whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
                           <span
-                            className={`w-2.5 h-2.5 rounded-xs border inline-block ${
+                            className={`w-2 h-2 rounded-xs border inline-block ${
                               isWhiteSpark
                                 ? 'bg-[#FFFFFF] border-[#9CA3AF]'
                                 : 'bg-[#111827] border-[#111827]'
@@ -946,7 +946,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                             {sparkSide.rating || '-'}
                           </span>
                           <span
-                            className={`text-[11px] ${
+                            className={`text-[10px] ${
                               typeof diff === 'number'
                                 ? diff >= 0
                                   ? 'text-[#059669]'
@@ -957,14 +957,14 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                             ({diffStr})
                           </span>
                         </div>
-                        <div className="text-[11px] text-[#6B7280] mt-0.5">
+                        <div className="hidden">
                           {isWhiteSpark
                             ? tr('White', '执白', 'Blancs')
                             : tr('Black', '执黑', 'Noirs')}
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-3 whitespace-nowrap">
+                      <td className="py-1.5 px-2.5 whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
                           {oppTitle && (
                             <span className="text-[10px] font-mono-tabular text-[#C9402C]">
@@ -979,50 +979,49 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                           >
                             {oppName}
                           </a>
-                        </div>
-                        <div className="text-[11px] font-mono-tabular text-[#6B7280] mt-0.5">
-                          ELO {oppSide.rating || '-'}
+                          <span className="text-[10px] font-mono-tabular text-[#6B7280]">
+                            {oppSide.rating || '-'}
+                          </span>
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-3 whitespace-nowrap">
-                        <div
-                          className={`font-mono-tabular font-semibold ${
-                            didSparkWin
-                              ? 'text-[#059669]'
+                      <td className="py-1.5 px-2.5 whitespace-nowrap">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`font-mono-tabular font-semibold ${
+                              didSparkWin
+                                ? 'text-[#059669]'
+                                : isDraw
+                                ? 'text-[#4B5563]'
+                                : 'text-[#C9402C]'
+                            }`}
+                          >
+                            {didSparkWin
+                              ? tr('WIN', '获胜', 'VICTOIRE')
                               : isDraw
-                              ? 'text-[#4B5563]'
-                              : 'text-[#C9402C]'
-                          }`}
-                        >
-                          {didSparkWin
-                            ? tr('WIN', '获胜', 'VICTOIRE')
-                            : isDraw
-                            ? tr('DRAW', '和棋', 'NULLE')
-                            : tr('LOSS', '失利', 'DÉFAITE')}
-                        </div>
-                        <div className="text-[11px] text-[#6B7280] mt-0.5">
-                          {formatStatusText(g.status)}
+                              ? tr('DRAW', '和棋', 'NULLE')
+                              : tr('LOSS', '失利', 'DÉFAITE')}
+                          </span>
+                          <span className="text-[10px] text-[#6B7280]">
+                            {formatStatusText(g.status)}
+                          </span>
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-3 rounded-r-xl max-w-[190px]">
-                        <div
-                          className="truncate text-[#374151]"
-                          title={g.opening?.name || 'Standard Chess'}
-                        >
-                          {g.opening
-                            ? `${g.opening.eco} ${g.opening.name}`
-                            : tr('Standard Opening', '标准开局', 'Ouverture standard')}
-                        </div>
+                      <td className="py-1.5 px-2.5 rounded-r-lg max-w-[190px]">
                         <a
                           href={`https://lichess.org/${g.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[11px] font-mono-tabular text-[#6B7280] hover:text-[#111827] inline-flex items-center gap-1 mt-0.5 transition-colors"
+                          className="truncate text-[#374151] hover:text-[#111827] inline-flex items-center gap-1 max-w-full transition-colors"
+                          title={g.opening?.name || 'Standard Chess'}
                         >
-                          <span>lichess.org/{g.id}</span>
-                          <ExternalLink className="w-2.5 h-2.5" />
+                          <span className="truncate">
+                            {g.opening
+                              ? `${g.opening.eco} ${g.opening.name}`
+                              : g.id}
+                          </span>
+                          <ExternalLink className="w-2.5 h-2.5 shrink-0" />
                         </a>
                       </td>
                     </tr>

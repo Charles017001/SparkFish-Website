@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { ChevronDown } from 'lucide-react';
 import { OverviewSection, AppLang } from './components/OverviewSection';
 import { LichessSection } from './components/LichessSection';
 import {
@@ -354,6 +356,10 @@ export default function App() {
     loadCachedReleases()
   );
   const [activeView, setActiveView] = useState<'home' | 'cloud-play' | 'analysis' | 'live' | 'history'>('home');
+  const [[homeSlideIdx, homeSlideDir], setHomeSlide] = useState<[number, number]>([0, 1]);
+  const slideLockUntilRef = useRef<number>(0);
+  const slideScrollRef = useRef<HTMLDivElement | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [isLoadingReleases, setIsLoadingReleases] = useState<boolean>(false);
@@ -514,15 +520,160 @@ export default function App() {
   const latestVersionTag = (latestRelease.tag_name || '3.2.1').trim();
   const latestReleaseName = (latestRelease.name || `Spark ${latestVersionTag}`).trim();
 
+  const HOME_SLIDES = [
+    { id: 'hero', dotColor: '#F43F5E' },
+    { id: 'how-and-history', dotColor: '#F59E0B' },
+    { id: 'play-and-analyze', dotColor: '#10B981' },
+    { id: 'dual-engines-section', dotColor: '#06B6D4' },
+    { id: 'support-section', dotColor: '#F59E0B' },
+    { id: 'qa-section', dotColor: '#3B82F6' },
+    { id: 'roadmap-section', dotColor: '#8B5CF6' },
+    { id: 'lichess-section', dotColor: '#10B981' },
+    { id: 'download-section', dotColor: '#F43F5E' },
+    { id: 'changelog-section', dotColor: '#8B5CF6' },
+  ] as const;
+
+  const activeSlide = HOME_SLIDES[homeSlideIdx] || HOME_SLIDES[0];
+
+  const goToHomeSlide = useCallback(
+    (nextIdx: number) => {
+      const clamped = Math.max(0, Math.min(HOME_SLIDES.length - 1, nextIdx));
+      setHomeSlide(([curr]) => {
+        if (clamped === curr) return [curr, 0];
+        return [clamped, clamped > curr ? 1 : -1];
+      });
+      if (slideScrollRef.current) {
+        slideScrollRef.current.scrollTop = 0;
+      }
+    },
+    [HOME_SLIDES.length]
+  );
+
+  const stepHomeSlide = useCallback(
+    (delta: number) => {
+      const now = Date.now();
+      if (now < slideLockUntilRef.current) return;
+      slideLockUntilRef.current = now + 760;
+      setHomeSlide(([curr]) => {
+        const next = Math.max(0, Math.min(HOME_SLIDES.length - 1, curr + delta));
+        if (next === curr) return [curr, 0];
+        return [next, delta > 0 ? 1 : -1];
+      });
+      if (slideScrollRef.current) {
+        slideScrollRef.current.scrollTop = 0;
+      }
+    },
+    [HOME_SLIDES.length]
+  );
+
   const scrollToSection = (sectionId?: string) => {
-    if (!sectionId) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!sectionId || sectionId === 'top') {
+      goToHomeSlide(0);
       return;
     }
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const targetId =
+      sectionId === 'history-section' || sectionId === 'how-it-works-section'
+        ? 'how-and-history'
+        : sectionId === 'cloud-play-section' || sectionId === 'pgn-analysis-section'
+        ? 'play-and-analyze'
+        : sectionId;
+    const idx = HOME_SLIDES.findIndex((s) => s.id === targetId);
+    if (idx !== -1) {
+      goToHomeSlide(idx);
     }
+  };
+
+  useEffect(() => {
+    if (activeView !== 'home' || authModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement
+      ) {
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        const el = slideScrollRef.current;
+        if (el && el.scrollHeight > el.clientHeight + 2) {
+          if (el.scrollTop + el.clientHeight < el.scrollHeight - 4) return;
+        }
+        e.preventDefault();
+        stepHomeSlide(1);
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        const el = slideScrollRef.current;
+        if (el && el.scrollHeight > el.clientHeight + 2) {
+          if (el.scrollTop > 4) return;
+        }
+        e.preventDefault();
+        stepHomeSlide(-1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeView, authModalOpen, stepHomeSlide]);
+
+  const handleHomeWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (authModalOpen) return;
+    if (Math.abs(e.deltaY) < 18) return;
+    const el = slideScrollRef.current;
+    if (el && el.scrollHeight > el.clientHeight + 2) {
+      if (e.deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 4) {
+        return;
+      }
+      if (e.deltaY < 0 && el.scrollTop > 4) {
+        return;
+      }
+    }
+    stepHomeSlide(e.deltaY > 0 ? 1 : -1);
+  };
+
+  const handleHomeTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    touchStartYRef.current = e.touches[0]?.clientY ?? null;
+  };
+
+  const handleHomeTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const startY = touchStartYRef.current;
+    touchStartYRef.current = null;
+    if (startY === null || authModalOpen) return;
+    const endY = e.changedTouches[0]?.clientY ?? startY;
+    const diff = startY - endY;
+    if (Math.abs(diff) < 42) return;
+    const el = slideScrollRef.current;
+    if (el && el.scrollHeight > el.clientHeight + 2) {
+      if (diff > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 4) {
+        return;
+      }
+      if (diff < 0 && el.scrollTop > 4) {
+        return;
+      }
+    }
+    stepHomeSlide(diff > 0 ? 1 : -1);
+  };
+
+  const HOME_SLIDE_EASE = [0.22, 1, 0.36, 1] as const;
+  const homeSlideVariants = {
+    enter: (dir: number) => ({
+      y: dir > 0 ? '12vh' : '-12vh',
+      opacity: 0,
+      scale: 0.97,
+      filter: 'blur(10px)',
+    }),
+    center: {
+      y: 0,
+      opacity: 1,
+      scale: 1,
+      filter: 'blur(0px)',
+      transition: { duration: 0.78, ease: HOME_SLIDE_EASE },
+    },
+    exit: (dir: number) => ({
+      y: dir > 0 ? '-10vh' : '10vh',
+      opacity: 0,
+      scale: 0.98,
+      filter: 'blur(8px)',
+      transition: { duration: 0.56, ease: HOME_SLIDE_EASE },
+    }),
   };
 
   if (activeView === 'cloud-play') {
@@ -584,12 +735,17 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-transparent text-[#111827]">
-      {/* Crisp White Canvas with Sparse Top-Left Colorful Dots */}
+    <div
+      className="relative h-dvh overflow-hidden flex flex-col bg-transparent text-[#111827]"
+      onWheel={handleHomeWheel}
+      onTouchStart={handleHomeTouchStart}
+      onTouchEnd={handleHomeTouchEnd}
+    >
+      {/* Crisp White Canvas with Aurora Background */}
       <NnueNeuralBackground />
 
       {/* Top Navigation Bar — Minimalist Borderless Light Header */}
-      <header className="sticky top-0 z-30 bg-[#FAF9F6]/85 backdrop-blur-md">
+      <header className="shrink-0 z-30 bg-[#FAF9F6]/85 backdrop-blur-md">
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Brand Logo & Wordmark */}
           <a
@@ -775,99 +931,172 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Open-Canvas Container */}
+      {/* Right-side Vertical Pagination Dots */}
+      <div className="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 hidden sm:flex flex-col items-center gap-2">
+        {HOME_SLIDES.map((slide, idx) => {
+          const isActive = idx === homeSlideIdx;
+          return (
+            <button
+              key={slide.id}
+              type="button"
+              onClick={() => goToHomeSlide(idx)}
+              aria-label={`Slide ${idx + 1}`}
+              className="group p-0.5 cursor-pointer focus:outline-none"
+            >
+              <motion.span
+                layout
+                animate={{
+                  height: isActive ? 22 : 7,
+                  opacity: isActive ? 1 : 0.28,
+                  backgroundColor: isActive ? slide.dotColor : '#181A1F',
+                }}
+                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                className="block w-1.5 rounded-full group-hover:opacity-75"
+              />
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Main Fullpage Slide Container */}
       <main
         id="top"
-        className="relative z-10 flex-1 w-full max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-12 pb-20 space-y-24 sm:space-y-28"
+        ref={slideScrollRef}
+        className="relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-hidden flex flex-col"
       >
-        <OverviewSection
-          lang={lang}
-          latestVersionTag={latestVersionTag}
-          latestReleaseName={latestReleaseName}
-          onScrollToDownload={() => scrollToSection('download-section')}
-          onOpenCloudPlay={() => {
-            setActiveView('cloud-play');
-            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-          }}
-          onOpenAnalysis={() => {
-            setActiveView('analysis');
-            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-          }}
-          onOpenHistory={() => {
-            setActiveView('history');
-            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-          }}
-        />
+        <div className="flex-1 w-full max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-12 py-6 sm:py-10 flex flex-col justify-center">
+          <AnimatePresence mode="wait" custom={homeSlideDir}>
+            <motion.div
+              key={activeSlide.id}
+              custom={homeSlideDir}
+              variants={homeSlideVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              className="w-full"
+            >
+              {activeSlide.id === 'lichess-section' ? (
+                <LichessSection
+                  lang={lang}
+                  onOpenLive={() => {
+                    setActiveView('live');
+                    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+                  }}
+                />
+              ) : activeSlide.id === 'download-section' ? (
+                <div id="download-section">
+                  <DownloadSection
+                    lang={lang}
+                    section="download"
+                    releases={releases}
+                    isLoadingReleases={isLoadingReleases}
+                    lastSyncedAt={lastSyncedAt}
+                    onRefreshReleases={() => fetchGitHubReleases(true)}
+                  />
+                </div>
+              ) : activeSlide.id === 'changelog-section' ? (
+                <div id="changelog-section" className="space-y-8">
+                  <DownloadSection
+                    lang={lang}
+                    section="changelog"
+                    releases={releases}
+                    isLoadingReleases={isLoadingReleases}
+                    lastSyncedAt={lastSyncedAt}
+                    onRefreshReleases={() => fetchGitHubReleases(true)}
+                  />
+                  {/* Quiet Borderless Footer */}
+                  <footer className="rounded-3xl bg-[#F2F2EF] px-5 sm:px-8 lg:px-10 py-6">
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-[#6B7280]">
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                        <span className="font-display text-sm font-bold text-[#111827]">
+                          SparkFish
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          {t(
+                            `Open-Source NNUE Chess Engine · GPLv3 · ${latestReleaseName}`,
+                            `开源 NNUE 国际象棋引擎 · GPLv3 · ${latestReleaseName}`,
+                            `Moteur d'échecs NNUE Open-Source · GPLv3 · ${latestReleaseName}`
+                          )}
+                        </span>
+                      </div>
 
-        <LichessSection
-          lang={lang}
-          onOpenLive={() => {
-            setActiveView('live');
-            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-          }}
-        />
-
-        <div id="download-section" className="scroll-mt-24">
-          <div className="ink-rule mb-16 sm:mb-20" />
-          <DownloadSection
-            lang={lang}
-            releases={releases}
-            isLoadingReleases={isLoadingReleases}
-            lastSyncedAt={lastSyncedAt}
-            onRefreshReleases={() => fetchGitHubReleases(true)}
-          />
+                      <div className="flex flex-wrap items-center justify-center gap-6">
+                        <button
+                          type="button"
+                          onClick={() => scrollToSection()}
+                          className="hover:text-[#111827] transition-colors cursor-pointer"
+                        >
+                          {t('Overview', '引擎介绍', 'Aperçu')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scrollToSection('history-section')}
+                          className="hover:text-[#111827] transition-colors cursor-pointer"
+                        >
+                          {t('History', '开发历史', 'Histoire')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scrollToSection('lichess-section')}
+                          className="hover:text-[#111827] transition-colors cursor-pointer"
+                        >
+                          {t('Lichess', 'Lichess 战绩', 'Lichess')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scrollToSection('download-section')}
+                          className="hover:text-[#111827] transition-colors cursor-pointer"
+                        >
+                          {t('Download', '下载选项', 'Télécharger')}
+                        </button>
+                      </div>
+                    </div>
+                  </footer>
+                </div>
+              ) : (
+                <OverviewSection
+                  lang={lang}
+                  latestVersionTag={latestVersionTag}
+                  latestReleaseName={latestReleaseName}
+                  activeSlideId={activeSlide.id}
+                  onScrollToDownload={() => scrollToSection('download-section')}
+                  onOpenCloudPlay={() => {
+                    setActiveView('cloud-play');
+                    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+                  }}
+                  onOpenAnalysis={() => {
+                    setActiveView('analysis');
+                    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+                  }}
+                  onOpenHistory={() => {
+                    setActiveView('history');
+                    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+                  }}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </main>
 
-      {/* Quiet Borderless Footer */}
-      <footer className="relative z-10 mt-auto bg-[#F2F2EF] px-5 sm:px-8 lg:px-12 py-10">
-        <div className="max-w-[1240px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-[#6B7280]">
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-            <span className="font-display text-sm font-bold text-[#111827]">
-              SparkFish
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>
-              {t(
-                `Open-Source NNUE Chess Engine · GPLv3 · ${latestReleaseName}`,
-                `开源 NNUE 国际象棋引擎 · GPLv3 · ${latestReleaseName}`,
-                `Moteur d'échecs NNUE Open-Source · GPLv3 · ${latestReleaseName}`
-              )}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-6">
-            <button
-              type="button"
-              onClick={() => scrollToSection()}
-              className="hover:text-[#111827] transition-colors cursor-pointer"
-            >
-              {t('Overview', '引擎介绍', 'Aperçu')}
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('history-section')}
-              className="hover:text-[#111827] transition-colors cursor-pointer"
-            >
-              {t('History', '开发历史', 'Histoire')}
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('lichess-section')}
-              className="hover:text-[#111827] transition-colors cursor-pointer"
-            >
-              {t('Lichess', 'Lichess 战绩', 'Lichess')}
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('download-section')}
-              className="hover:text-[#111827] transition-colors cursor-pointer"
-            >
-              {t('Download', '下载选项', 'Télécharger')}
-            </button>
-          </div>
-        </div>
-      </footer>
+      {/* Subtle Scroll Next Cue */}
+      {homeSlideIdx < HOME_SLIDES.length - 1 && (
+        <motion.button
+          type="button"
+          onClick={() => stepHomeSlide(1)}
+          aria-label="Next section"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.45, y: [0, 5, 0] }}
+          transition={{
+            opacity: { duration: 0.6, delay: 0.6 },
+            y: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' },
+          }}
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 p-1.5 rounded-full text-[#181A1F] hover:opacity-100 transition-opacity cursor-pointer"
+        >
+          <ChevronDown className="w-5 h-5" />
+        </motion.button>
+      )}
 
       <AuthModal
         open={authModalOpen}

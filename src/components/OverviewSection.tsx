@@ -20,6 +20,7 @@ interface OverviewSectionProps {
   lang: AppLang;
   latestVersionTag: string;
   latestReleaseName: string;
+  activeSlideId?: string;
   onScrollToDownload: () => void;
   onOpenCloudPlay: () => void;
   onOpenAnalysis: () => void;
@@ -640,6 +641,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
   lang,
   latestVersionTag,
   latestReleaseName,
+  activeSlideId,
   onScrollToDownload,
   onOpenCloudPlay,
   onOpenAnalysis,
@@ -1021,14 +1023,19 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
     };
   };
 
+  const showSlide = (id: string) => !activeSlideId || activeSlideId === id;
+
   return (
-    <div className="space-y-24 sm:space-y-28">
+    <div className={activeSlideId ? 'w-full' : 'space-y-24 sm:space-y-28'}>
       {/* =====================================================================
           HERO SECTION — Crisp White Open-Canvas
          ===================================================================== */}
+      {showSlide('hero') && (
       <section
         style={{ animationDelay: '60ms' }}
-        className="spark-reveal-item pt-12 sm:pt-20 lg:pt-24 pb-8 sm:pb-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center"
+        className={`spark-reveal-item ${
+          activeSlideId ? 'py-4 sm:py-8' : 'pt-12 sm:pt-20 lg:pt-24 pb-8 sm:pb-12'
+        } grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center`}
       >
         {/* Left Column: SparkFish -> Subtitle -> Multicolor Free Accurate Powerful -> Description & Crayon Download CTA -> OS Icons */}
         <div className="lg:col-span-7 relative z-10">
@@ -1268,10 +1275,13 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           </div>
         </div>
       </section>
+      )}
 
       {/* =====================================================================
-          HOW SPARKFISH WORKS (5-Step Horizontal Architecture Pipeline)
+          HOW SPARKFISH WORKS + HISTORY & IDEAS CANVAS ENTRY (Combined Slide)
          ===================================================================== */}
+      {showSlide('how-and-history') && (
+      <div className="space-y-8 sm:space-y-10">
       <section
         id="how-it-works-section"
         style={{ animationDelay: '90ms' }}
@@ -1433,12 +1443,12 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       <section
         id="history-section"
         style={{ animationDelay: '120ms' }}
-        className="spark-reveal-item scroll-mt-24 space-y-8"
+        className="spark-reveal-item scroll-mt-24 space-y-6"
       >
         <div className="ink-rule" />
 
-        <div className="pt-8 pb-4 flex flex-col items-center justify-center text-center gap-7">
-          <h2 className="font-display italic text-2xl sm:text-3xl font-bold text-[#181A1F] leading-snug max-w-3xl">
+        <div className="pt-4 pb-2 flex flex-col items-center justify-center text-center gap-5">
+          <h2 className="font-display italic text-xl sm:text-2xl font-bold text-[#181A1F] leading-snug max-w-3xl">
             {tr(
               'Explore the development history of SparkFish and the unique ideas woven into it',
               '了解SparkFish的开发历史，以及他所融入的独特想法和创意',
@@ -1451,7 +1461,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             onClick={onOpenHistory}
             className="group relative inline-flex rounded-full p-[2px] bg-gradient-to-r from-[#F43F5E] via-[#F59E0B] via-[#10B981] via-[#3B82F6] to-[#8B5CF6] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-8px_rgba(139,92,246,0.5)] cursor-pointer"
           >
-            <span className="px-8 py-3.5 rounded-full backdrop-blur-md bg-white/90 group-hover:bg-transparent text-sm font-semibold text-[#181A1F] group-hover:text-white inline-flex items-center gap-2 transition-all duration-300">
+            <span className="px-8 py-3 rounded-full backdrop-blur-md bg-white/90 group-hover:bg-transparent text-sm font-semibold text-[#181A1F] group-hover:text-white inline-flex items-center gap-2 transition-all duration-300">
               <span>
                 {tr('Open Canvas', '打开画布', 'Ouvrir le canevas')}
               </span>
@@ -1460,10 +1470,14 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           </button>
         </div>
       </section>
+      </div>
+      )}
 
       {/* =====================================================================
-          ONLINE WASM PLAY ENTRY
+          ONLINE WASM PLAY + PGN MISTAKE ANALYSIS (Combined Slide)
          ===================================================================== */}
+      {showSlide('play-and-analyze') && (
+      <div className="space-y-6 sm:space-y-8">
       <section
         id="cloud-play-section"
         style={{ animationDelay: '140ms' }}
@@ -1533,10 +1547,13 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           </button>
         </div>
       </section>
+      </div>
+      )}
 
       {/* =====================================================================
           03 · DUAL LICHESS ENGINE ACCOUNTS (Unboxed 2-Column Overview)
          ===================================================================== */}
+      {showSlide('dual-engines-section') && (
       <section
         id="dual-engines-section"
         style={{ animationDelay: '200ms' }}
@@ -1946,10 +1963,12 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           })}
         </div>
       </section>
+      )}
 
       {/* =====================================================================
           04 · COMPUTE SUPPORT APPEAL, Q&A & FUTURE ROADMAP
          ===================================================================== */}
+      {showSlide('support-section') && (
       <section
         id="support-section"
         style={{ animationDelay: '220ms' }}
@@ -1996,17 +2015,17 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           </div>
         </div>
       </section>
+      )}
 
-      {/* Developer Q&A Section */}
+      {/* Developer Q&A Section (Compact 2-Column Slide — No Inner Scroll) */}
+      {showSlide('qa-section') && (
       <section
         id="qa-section"
         style={{ animationDelay: '240ms' }}
-        className="spark-reveal-item scroll-mt-24 space-y-8"
+        className="spark-reveal-item scroll-mt-24 space-y-4"
       >
-        <div className="ink-rule" />
-
-        <div className="pt-6">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#181A1F]">
+        <div>
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#181A1F]">
             {tr(
               'Frequently Asked Questions (Q&A)',
               '常见问答 (Q&A)',
@@ -2015,7 +2034,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4">
           {[
             {
               num: '01',
@@ -2093,43 +2112,32 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                 damping: 20,
                 delay: idx * 0.08,
               }}
-              className="rounded-3xl backdrop-blur-md bg-white/55 border border-white/70 shadow-[0_14px_34px_-16px_rgba(24,26,31,0.12)] p-5 sm:p-6 space-y-4 flex flex-col justify-between group hover:bg-white/75 transition-colors duration-300"
+              className="rounded-2xl backdrop-blur-md bg-white/55 border border-white/70 shadow-[0_10px_24px_-14px_rgba(24,26,31,0.12)] p-3.5 sm:p-4 space-y-2.5 flex flex-col justify-between group hover:bg-white/75 transition-colors duration-300"
             >
               {/* Colorful Question Bubble (Right-aligned) */}
               <div className="flex justify-end">
                 <div
-                  className={`max-w-[90%] rounded-2xl rounded-tr-xs px-4 py-3 transition-transform duration-300 group-hover:-translate-y-0.5 ${qa.bubbleStyle}`}
+                  className={`max-w-[94%] rounded-xl rounded-tr-xs px-3 py-2 transition-transform duration-300 group-hover:-translate-y-0.5 ${qa.bubbleStyle}`}
                 >
-                  <div className={`flex items-center gap-2 text-[11px] font-mono-tabular font-bold mb-1 ${qa.badgeColor}`}>
+                  <div className={`flex items-center gap-1.5 text-[10px] font-mono-tabular font-bold mb-0.5 ${qa.badgeColor}`}>
                     <span>Q{qa.num}</span>
                   </div>
-                  <h3 className="text-sm sm:text-base font-semibold text-[#181A1F] leading-snug">
+                  <h3 className="text-xs sm:text-[13px] font-semibold text-[#181A1F] leading-snug">
                     {qa.q}
                   </h3>
                 </div>
               </div>
 
-              {/* SparkFish Reply Bubble (Left-aligned with flowing rainbow border + typing dots) */}
-              <div className="flex items-end gap-2.5">
+              {/* SparkFish Reply Bubble (Left-aligned with flowing rainbow border) */}
+              <div className="flex items-end gap-2">
                 <img
                   src={ENGINE_ICON_PATH}
                   alt="SparkFish"
-                  className="w-8 h-8 rounded-xl object-cover shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-105"
+                  className="w-6 h-6 rounded-lg object-cover shrink-0 shadow-xs"
                 />
-                <div className="max-w-[92%] p-[1.5px] rounded-2xl rounded-bl-xs spark-rainbow-border transition-transform duration-300 group-hover:translate-x-0.5 shadow-[0_12px_28px_-12px_rgba(139,92,246,0.35)]">
-                  <div className="rounded-[calc(1rem-1.5px)] rounded-bl-xs bg-[#181A1F] text-[#FAF9F6]/90 px-4 py-3.5 text-sm leading-[1.8] space-y-2">
-                    <div className="flex items-center gap-1.5 opacity-75 group-hover:opacity-100 transition-opacity">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#F43F5E] spark-typing-dot" />
-                      <span
-                        className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] spark-typing-dot"
-                        style={{ animationDelay: '0.2s' }}
-                      />
-                      <span
-                        className="w-1.5 h-1.5 rounded-full bg-[#06B6D4] spark-typing-dot"
-                        style={{ animationDelay: '0.4s' }}
-                      />
-                    </div>
-                    <div>{qa.a}</div>
+                <div className="max-w-[94%] p-[1.5px] rounded-xl rounded-bl-xs spark-rainbow-border shadow-[0_8px_20px_-12px_rgba(139,92,246,0.3)]">
+                  <div className="rounded-[calc(0.75rem-1.5px)] rounded-bl-xs bg-[#181A1F] text-[#FAF9F6]/90 px-3 py-2 text-[11px] sm:text-xs leading-relaxed">
+                    {qa.a}
                   </div>
                 </div>
               </div>
@@ -2137,8 +2145,10 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           ))}
         </div>
       </section>
+      )}
 
       {/* Future Roadmap Section */}
+      {showSlide('roadmap-section') && (
       <section
         id="roadmap-section"
         style={{ animationDelay: '260ms' }}
@@ -2220,6 +2230,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           )}
         </div>
       </section>
+      )}
 
     </div>
   );

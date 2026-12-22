@@ -42,6 +42,7 @@ interface DownloadSectionProps {
   isLoadingReleases: boolean;
   lastSyncedAt: string | null;
   onRefreshReleases: () => void;
+  section?: 'download' | 'changelog' | 'all';
 }
 
 interface PlatformDownloadOption {
@@ -200,7 +201,10 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
   isLoadingReleases,
   lastSyncedAt,
   onRefreshReleases,
+  section = 'all',
 }) => {
+  const showDownload = section === 'all' || section === 'download';
+  const showChangelog = section === 'all' || section === 'changelog';
   const tr = <T,>(en: T, zh: T, fr: T): T =>
     lang === 'en' ? en : lang === 'fr' ? fr : zh;
 
@@ -306,8 +310,9 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
   ];
 
   return (
-    <div className="space-y-20">
+    <div className={section === 'all' ? 'space-y-20' : 'w-full'}>
       {/* Download Options Section */}
+      {showDownload && (
       <section
         style={{ animationDelay: '320ms' }}
         className="spark-reveal-item space-y-8"
@@ -440,6 +445,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
           ))}
         </div>
       </section>
+      )}
 
       {/* Translucent Frosted-Glass CPU & Architecture Guide Modal */}
       {guideOpen &&
@@ -522,14 +528,13 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
         )}
 
       {/* Synced GitHub Releases Changelog */}
+      {showChangelog && (
       <section
         id="changelog-section"
         style={{ animationDelay: '360ms' }}
-        className="spark-reveal-item space-y-6 scroll-mt-24"
+        className="spark-reveal-item space-y-5 scroll-mt-24"
       >
-        <div className="ink-rule" />
-
-        <div className="pt-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <h3 className="font-display text-xl sm:text-2xl font-bold text-[#111827]">
               {tr('Release Changelog', '版本迭代日志', 'Journal des versions')}
@@ -632,6 +637,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
           })}
         </div>
       </section>
+      )}
     </div>
   );
 };
