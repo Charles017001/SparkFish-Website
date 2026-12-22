@@ -19,6 +19,7 @@ import {
   Trash2,
   FolderOpen,
   User,
+  Link2,
 } from 'lucide-react';
 import { MinimalChessBoard } from './MinimalChessBoard';
 import { wasmEngine, WasmEngineStatus } from '../utils/wasmEngine';
@@ -32,6 +33,10 @@ import {
   saveCloudAnalysis,
   deleteCloudAnalysis,
 } from '../utils/cloudAnalyses';
+import {
+  LichessImportedGame,
+  fetchLichessUserGames,
+} from '../utils/lichessOAuth';
 
 interface PgnAnalysisViewProps {
   lang: AppLang;
@@ -197,6 +202,37 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
   } | null>(null);
   const [saveTitle, setSaveTitle] = useState<string>('');
   const [activeCloudId, setActiveCloudId] = useState<string | null>(null);
+
+  // Lichess import state
+  const [lichessImportOpen, setLichessImportOpen] = useState<boolean>(false);
+  const [lichessGames, setLichessGames] = useState<LichessImportedGame[]>([]);
+  const [lichessGamesLoading, setLichessGamesLoading] = useState<boolean>(false);
+  const [lichessGamesError, setLichessGamesError] = useState<string | null>(null);
+
+  const handleOpenLichessImport = async () => {
+    const next = !lichessImportOpen;
+    setLichessImportOpen(next);
+    if (!next || !user?.lichessUsername) return;
+    setLichessGamesLoading(true);
+    setLichessGamesError(null);
+    try {
+      const items = await fetchLichessUserGames(user.lichessUsername, 20);
+      setLichessGames(items);
+    } catch (err) {
+      setLichessGamesError(
+        err instanceof Error ? err.message : 'Failed to load Lichess games'
+      );
+    } finally {
+      setLichessGamesLoading(false);
+    }
+  };
+
+  const handleSelectLichessGame = (g: LichessImportedGame) => {
+    setPgnText(g.pgn);
+    setSaveTitle(`${g.whiteName} vs ${g.blackName}`.slice(0, 120));
+    setParseError(null);
+    setLichessImportOpen(false);
+  };
 
   const refreshCloudList = async () => {
     if (!user) {
@@ -1034,7 +1070,23 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                 <span className="text-xs font-mono-tabular font-semibold text-[#181A1F]">
                   PGN
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {user?.lichessUsername && (
+                    <button
+                      type="button"
+                      onClick={handleOpenLichessImport}
+                      className={`px-3 py-1 rounded-full text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                        lichessImportOpen
+                          ? 'bg-[#10B981] text-white'
+                          : 'bg-[#10B981]/12 hover:bg-[#10B981]/22 text-[#065F46]'
+                      }`}
+                    >
+                      <Link2 className="w-3 h-3" />
+                      <span>
+                        {tr('From Lichess', '导入 Lichess 对局', 'Depuis Lichess')}
+                      </span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -1056,6 +1108,54 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                   )}
                 </div>
               </div>
+
+              {lichessImportOpen && user?.lichessUsername && (
+                <div className="rounded-2xl bg-[#F2F2EF] p-3 space-y-2 max-h-52 overflow-y-auto">
+                  <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#6B7280] px-1">
+                    <span>@{user.lichessUsername}</span>
+                    <span>{lichessGames.length}</span>
+                  </div>
+                  {lichessGamesLoading ? (
+                    <div className="py-4 flex justify-center">
+                      <Loader2 className="w-4 h-4 animate-spin text-[#6B7280]" />
+                    </div>
+                  ) : lichessGamesError ? (
+                    <div className="py-2 text-xs text-[#D93829] px-1">
+                      {lichessGamesError}
+                    </div>
+                  ) : lichessGames.length === 0 ? (
+                    <div className="py-3 text-center text-xs text-[#6B7280]">
+                      {tr('No public games found.', '暂无公开对局记录。', 'Aucune partie trouvée.')}
+                    </div>
+                  ) : (
+                    <div className="space-y-1.5">
+                      {lichessGames.map((g) => (
+                        <button
+                          key={g.id}
+                          type="button"
+                          onClick={() => handleSelectLichessGame(g)}
+                          className="w-full text-left px-3 py-2 rounded-xl bg-[#FAF9F6] hover:bg-[#181A1F] text-[#181A1F] hover:text-[#FAF9F6] transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+                            <span className="truncate">
+                              {g.whiteName} vs {g.blackName}
+                            </span>
+                            <span className="font-mono-tabular text-[10px] opacity-70 shrink-0">
+                              {g.speed}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tabular opacity-65 mt-0.5">
+                            <span className="truncate">{g.opening || g.id}</span>
+                            <span className="shrink-0">
+                              {new Date(g.createdAt).toISOString().slice(0, 10)}
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               <textarea
                 value={pgnText}

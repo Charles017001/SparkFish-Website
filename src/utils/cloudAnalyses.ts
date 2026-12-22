@@ -3,6 +3,8 @@ import { supabase } from './supabaseClient';
 export interface UserProfile {
   id: string;
   username: string;
+  lichessUsername?: string | null;
+  lichessLinkedAt?: string | null;
 }
 
 export interface StoredAnalysisSummary {
@@ -49,18 +51,87 @@ export async function getCurrentUserProfile(): Promise<UserProfile | null> {
 
   const { data } = await supabase
     .from('profiles')
-    .select('id, username')
+    .select('id, username, lichess_username, lichess_linked_at')
     .eq('id', session.user.id)
     .maybeSingle();
 
   if (data?.username) {
-    return { id: data.id, username: data.username };
+    return {
+      id: data.id,
+      username: data.username,
+      lichessUsername: data.lichess_username ?? null,
+      lichessLinkedAt: data.lichess_linked_at ?? null,
+    };
   }
 
   // Fallback display name derived from synthetic email prefix
   const email = session.user.email || '';
   const fallbackName = email.includes('@') ? email.split('@')[0] : 'user';
-  return { id: session.user.id, username: fallbackName };
+  return {
+    id: session.user.id,
+    username: fallbackName,
+    lichessUsername: null,
+    lichessLinkedAt: null,
+  };
+}
+
+export async function linkLichessAccount(
+  lichessUsername: string
+): Promise<UserProfile> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.user) {
+    throw new Error('NOT_AUTHENTICATED');
+  }
+
+  const clean = lichessUsername.trim();
+  const linkedAt = new Date().toISOString();
+
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({
+      lichess_username: clean,
+      lichess_linked_at: linkedAt,
+    })
+    .eq('id', session.user.id)
+    .select('id, username, lichess_username, lichess_linked_at')
+    .single();
+
+  if (error) throw error;
+  return {
+    id: data.id,
+    username: data.username,
+    lichessUsername: data.lichess_username ?? null,
+    lichessLinkedAt: data.lichess_linked_at ?? null,
+  };
+}
+
+export async function unlinkLichessAccount(): Promise<UserProfile> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.user) {
+    throw new Error('NOT_AUTHENTICATED');
+  }
+
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({
+      lichess_username: null,
+      lichess_linked_at: null,
+    })
+    .eq('id', session.user.id)
+    .select('id, username, lichess_username, lichess_linked_at')
+    .single();
+
+  if (error) throw error;
+  return {
+    id: data.id,
+    username: data.username,
+    lichessUsername: data.lichess_username ?? null,
+    lichessLinkedAt: data.lichess_linked_at ?? null,
+  };
 }
 
 export async function registerWithUsername(

@@ -19,13 +19,20 @@ import { PgnAnalysisView } from './components/PgnAnalysisView';
 import { LichessLiveView } from './components/LichessLiveView';
 import { HistoryCanvasView } from './components/HistoryCanvasView';
 import { AuthModal } from './components/AuthModal';
-import { User, LogOut } from 'lucide-react';
+import { User, LogOut, Link2, Unlink, ExternalLink, ChevronDown as ChevronDownIcon } from 'lucide-react';
 import { supabase } from './utils/supabaseClient';
 import {
   UserProfile,
   getCurrentUserProfile,
   signOutAccount,
+  linkLichessAccount,
+  unlinkLichessAccount,
 } from './utils/cloudAnalyses';
+import {
+  startLichessOAuth,
+  hasLichessOAuthCallback,
+  exchangeLichessOAuthCallback,
+} from './utils/lichessOAuth';
 
 const GITHUB_API_RELEASES_URL =
   'https://api.github.com/repos/Charles017001/SparkFish/releases';
@@ -362,6 +369,11 @@ export default function App() {
   const touchStartYRef = useRef<number | null>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
+  const [userMenuOpen, setUserMenuOpen] = useState<boolean>(false);
+  const [lichessBusy, setLichessBusy] = useState<boolean>(false);
+  const [oauthToast, setOauthToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const userMenuRef = useRef<HTMLDivElement | null>(null);
+  const oauthHandledRef = useRef<boolean>(false);
   const [isLoadingReleases, setIsLoadingReleases] = useState<boolean>(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
@@ -511,6 +523,85 @@ export default function App() {
       subscription.unsubscribe();
     };
   }, []);
+
+  // Close user dropdown on outside click
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [userMenuOpen]);
+
+  // Auto-complete Lichess OAuth PKCE callback & persist binding to Supabase profiles
+  useEffect(() => {
+    if (!user || oauthHandledRef.current || !hasLichessOAuthCallback()) return;
+    oauthHandledRef.current = true;
+    setLichessBusy(true);
+    exchangeLichessOAuthCallback()
+      .then(async (lichessUsername) => {
+        if (!lichessUsername) return;
+        const updated = await linkLichessAccount(lichessUsername);
+        setUser(updated);
+        setOauthToast({
+          type: 'ok',
+          text:
+            lang === 'en'
+              ? `Linked Lichess: ${lichessUsername}`
+              : lang === 'fr'
+              ? `Lichess lié : ${lichessUsername}`
+              : `已关联 Lichess 账号：${lichessUsername}`,
+        });
+        window.setTimeout(() => setOauthToast(null), 4000);
+      })
+      .catch((err) => {
+        setOauthToast({
+          type: 'err',
+          text: err instanceof Error ? err.message : 'Lichess link failed',
+        });
+        window.setTimeout(() => setOauthToast(null), 5000);
+      })
+      .finally(() => setLichessBusy(false));
+  }, [user, lang]);
+
+  const handleLinkLichess = async () => {
+    setUserMenuOpen(false);
+    setLichessBusy(true);
+    try {
+      await startLichessOAuth();
+    } catch (err) {
+      setLichessBusy(false);
+      setOauthToast({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Failed to start Lichess OAuth',
+      });
+      window.setTimeout(() => setOauthToast(null), 5000);
+    }
+  };
+
+  const handleUnlinkLichess = async () => {
+    setLichessBusy(true);
+    try {
+      const updated = await unlinkLichessAccount();
+      setUser(updated);
+      setOauthToast({
+        type: 'ok',
+        text: t('Unlinked Lichess account', '已解除 Lichess 关联', 'Compte Lichess délié'),
+      });
+      window.setTimeout(() => setOauthToast(null), 3500);
+    } catch (err) {
+      setOauthToast({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Failed to unlink',
+      });
+      window.setTimeout(() => setOauthToast(null), 4000);
+    } finally {
+      setLichessBusy(false);
+    }
+  };
 
   const latestRelease =
     releases.find((r) => !r.prerelease) ||
@@ -856,20 +947,96 @@ export default function App() {
             </CrayonDownloadButton>
 
             {user ? (
-              <div className="inline-flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F2EF] text-xs font-mono-tabular font-semibold text-[#181A1F]">
-                  <User className="w-3.5 h-3.5" />
-                  <span className="max-w-[96px] truncate">{user.username}</span>
-                </span>
+              <div ref={userMenuRef} className="relative">
                 <button
                   type="button"
-                  onClick={() => signOutAccount().catch(() => {})}
-                  aria-label={t('Log out', '退出登录', 'Déconnexion')}
-                  title={t('Log out', '退出登录', 'Déconnexion')}
-                  className="w-8 h-8 rounded-full bg-[#F2F2EF] hover:bg-[#181A1F] text-[#4B5563] hover:text-[#FAF9F6] flex items-center justify-center transition-colors cursor-pointer"
+                  onClick={() => setUserMenuOpen((v) => !v)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] text-xs font-mono-tabular font-semibold text-[#181A1F] transition-colors cursor-pointer"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <User className="w-3.5 h-3.5" />
+                  <span className="max-w-[96px] truncate">{user.username}</span>
+                  <ChevronDownIcon
+                    className={`w-3 h-3 opacity-60 transition-transform duration-200 ${
+                      userMenuOpen ? 'rotate-180' : ''
+                    }`}
+                  />
                 </button>
+
+                <AnimatePresence>
+                  {userMenuOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                      transition={{ duration: 0.2, ease: HOME_SLIDE_EASE }}
+                      className="absolute right-0 mt-2.5 w-64 rounded-2xl bg-white/95 backdrop-blur-xl shadow-[0_20px_50px_-14px_rgba(24,26,31,0.22)] border border-[#181A1F]/10 p-3 space-y-2.5 z-50"
+                    >
+                      <div className="px-2 pt-1 pb-2 border-b border-[#181A1F]/8 flex items-center justify-between gap-2">
+                        <span className="font-mono-tabular text-xs font-bold text-[#181A1F] truncate">
+                          {user.username}
+                        </span>
+                        <span className="text-[10px] font-mono-tabular text-[#6B7280]">
+                          SparkFish
+                        </span>
+                      </div>
+
+                      {user.lichessUsername ? (
+                        <div className="rounded-xl bg-[#F2F2EF]/80 p-2.5 space-y-2">
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="inline-flex items-center gap-1.5 font-mono-tabular font-semibold text-[#181A1F] truncate">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
+                              <span className="truncate">{user.lichessUsername}</span>
+                            </span>
+                            <a
+                              href={`https://lichess.org/@/${encodeURIComponent(user.lichessUsername)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[#6B7280] hover:text-[#181A1F] shrink-0"
+                              aria-label="Open Lichess profile"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={lichessBusy}
+                            onClick={handleUnlinkLichess}
+                            className="w-full py-1.5 rounded-lg bg-white hover:bg-[#FEE2E2] text-[11px] font-medium text-[#4B5563] hover:text-[#DC2626] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-45"
+                          >
+                            <Unlink className="w-3 h-3" />
+                            <span>
+                              {t('Unlink Lichess', '解除 Lichess 关联', 'Délier Lichess')}
+                            </span>
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={lichessBusy}
+                          onClick={handleLinkLichess}
+                          className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#10B981] via-[#06B6D4] to-[#3B82F6] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all hover:opacity-95 cursor-pointer disabled:opacity-45"
+                        >
+                          <Link2 className="w-3.5 h-3.5" />
+                          <span>
+                            {t('Link Lichess Account', '关联 Lichess 账号', 'Lier un compte Lichess')}
+                          </span>
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          signOutAccount().catch(() => {});
+                        }}
+                        className="w-full py-2 px-3 rounded-xl hover:bg-[#F2F2EF] text-xs font-medium text-[#4B5563] hover:text-[#181A1F] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        <span>{t('Log out', '退出登录', 'Déconnexion')}</span>
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             ) : (
               <button
@@ -1104,6 +1271,23 @@ export default function App() {
         onClose={() => setAuthModalOpen(false)}
         onSuccess={(profile) => setUser(profile)}
       />
+
+      <AnimatePresence>
+        {oauthToast && (
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full text-xs font-semibold shadow-lg backdrop-blur-md ${
+              oauthToast.type === 'ok'
+                ? 'bg-[#181A1F] text-white'
+                : 'bg-[#D93829] text-white'
+            }`}
+          >
+            {oauthToast.text}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
