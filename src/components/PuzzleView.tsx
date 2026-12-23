@@ -12,9 +12,11 @@ import {
   RefreshCw,
   CheckCircle2,
   XCircle,
+  Sparkles,
 } from 'lucide-react';
 import { MinimalChessBoard } from './MinimalChessBoard';
 import { playChessSound } from '../utils/chessSounds';
+import { wasmEngine, WasmEngineStatus } from '../utils/wasmEngine';
 import { AppLang } from './OverviewSection';
 import { startLichessOAuth } from '../utils/lichessOAuth';
 import {
@@ -31,6 +33,62 @@ interface PuzzleViewProps {
 }
 
 type PuzzleStatus = 'loading' | 'playing' | 'wrong' | 'solved' | 'reauth' | 'error';
+
+interface PuzzleAnalysisResult {
+  bestMoveSan: string;
+  evalText: string;
+  depth: number;
+  pvSan: string[];
+}
+
+function formatWhiteEval(
+  scoreCp: number,
+  mateIn: number | null,
+  sideToMove: 'w' | 'b'
+): string {
+  const sign = sideToMove === 'w' ? 1 : -1;
+  if (mateIn !== null) {
+    const whiteMate = mateIn * sign;
+    return whiteMate > 0 ? `+M${Math.abs(whiteMate)}` : `-M${Math.abs(whiteMate)}`;
+  }
+  const whiteCp = scoreCp * sign;
+  const val = (whiteCp / 100).toFixed(2);
+  return whiteCp > 0 ? `+${val}` : val;
+}
+
+function uciToSan(fenStr: string, uci: string | null): string {
+  if (!uci || uci.length < 4) return '—';
+  try {
+    const c = new Chess(fenStr);
+    const m = c.move({
+      from: uci.slice(0, 2),
+      to: uci.slice(2, 4),
+      promotion: uci.length > 4 ? uci[4] : undefined,
+    });
+    return m ? m.san : uci;
+  } catch {
+    return uci;
+  }
+}
+
+function pvToSan(fenStr: string, pv: string[]): string[] {
+  const out: string[] = [];
+  try {
+    const c = new Chess(fenStr);
+    for (const uci of pv.slice(0, 6)) {
+      const m = c.move({
+        from: uci.slice(0, 2),
+        to: uci.slice(2, 4),
+        promotion: uci.length > 4 ? uci[4] : undefined,
+      });
+      if (!m) break;
+      out.push(m.san);
+    }
+  } catch {
+    // ignore
+  }
+  return out;
+}
 
 export const PuzzleView: React.FC<PuzzleViewProps> = ({
   lang,
@@ -54,10 +112,47 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [solvedCount, setSolvedCount] = useState<number>(0);
   const [hadMistake, setHadMistake] = useState<boolean>(false);
+  const [analyzing, setAnalyzing] = useState<boolean>(false);
+  const [analysisResult, setAnalysisResult] =
+    useState<PuzzleAnalysisResult | null>(null);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const [engineStatus, setEngineStatus] = useState<WasmEngineStatus>({
+    ready: wasmEngine.isReady(),
+    downloading: false,
+    downloadProgress: wasmEngine.isReady() ? 100 : 0,
+    cachedInBrowser: false,
+    error: null,
+  });
+  const [autoNext, setAutoNext] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('sf_puzzle_auto_next') === 'true';
+    } catch {
+      return false;
+    }
+  });
 
   const chessRef = useRef<Chess>(new Chess());
   const replyTimerRef = useRef<number | null>(null);
+  const autoNextTimerRef = useRef<number | null>(null);
+  const analyzeAbortRef = useRef<AbortController | null>(null);
+  const engineUsedRef = useRef<boolean>(false);
   const submittedIdsRef = useRef<Set<string>>(new Set());
+
+  const toggleAutoNext = () => {
+    setAutoNext((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('sf_puzzle_auto_next', String(next));
+      } catch {
+        // ignore storage errors
+      }
+      if (!next && autoNextTimerRef.current !== null) {
+        window.clearTimeout(autoNextTimerRef.current);
+        autoNextTimerRef.current = null;
+      }
+      return next;
+    });
+  };
 
   const applyPuzzle = useCallback((next: LichessPuzzle) => {
     const chess = new Chess(next.startFen);
@@ -69,6 +164,10 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
     setStepIndex(0);
     setHadMistake(false);
     setHintMove(null);
+    setAnalysisResult(null);
+    setAnalysisError(null);
+    setAnalyzing(false);
+    analyzeAbortRef.current?.abort();
     setStatus('playing');
   }, []);
 
@@ -77,6 +176,10 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
       if (replyTimerRef.current !== null) {
         window.clearTimeout(replyTimerRef.current);
         replyTimerRef.current = null;
+      }
+      if (autoNextTimerRef.current !== null) {
+        window.clearTimeout(autoNextTimerRef.current);
+        autoNextTimerRef.current = null;
       }
       setStatus('loading');
       setErrorMsg(null);
@@ -132,11 +235,67 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
     void loadNextPuzzle();
     return () => {
       controller.abort();
+      analyzeAbortRef.current?.abort();
       if (replyTimerRef.current !== null) {
         window.clearTimeout(replyTimerRef.current);
       }
+      if (autoNextTimerRef.current !== null) {
+        window.clearTimeout(autoNextTimerRef.current);
+      }
+      if (engineUsedRef.current) {
+        wasmEngine.terminate();
+      }
     };
   }, [lichessUsername, loadNextPuzzle]);
+
+  useEffect(() => {
+    const unsub = wasmEngine.subscribe(setEngineStatus);
+    return () => unsub();
+  }, []);
+
+  const handleAnalyzePosition = async () => {
+    if (analyzing) return;
+    analyzeAbortRef.current?.abort();
+    const controller = new AbortController();
+    analyzeAbortRef.current = controller;
+    engineUsedRef.current = true;
+    setAnalyzing(true);
+    setAnalysisError(null);
+    setAnalysisResult(null);
+
+    try {
+      const targetFen = fen;
+      const sideToMove: 'w' | 'b' =
+        targetFen.split(' ')[1] === 'b' ? 'b' : 'w';
+      const res = await wasmEngine.analyzePly(
+        {
+          startFen: targetFen,
+          depth: 12,
+          newGame: true,
+        },
+        controller.signal
+      );
+      if (controller.signal.aborted) return;
+      setAnalysisResult({
+        bestMoveSan: uciToSan(targetFen, res.bestMove),
+        evalText: formatWhiteEval(res.scoreCp, res.mateIn, sideToMove),
+        depth: res.depth || 12,
+        pvSan: pvToSan(targetFen, res.pv || []),
+      });
+    } catch (err) {
+      if ((err as Error)?.name !== 'AbortError') {
+        setAnalysisError(
+          err instanceof Error
+            ? err.message
+            : tr('Engine analysis failed.', '引擎分析失败。', "Échec de l'analyse.")
+        );
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        setAnalyzing(false);
+      }
+    }
+  };
 
   const handlePlayerMove = (
     from: string,
@@ -176,6 +335,14 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
       setStatus('solved');
       setSolvedCount((c) => c + 1);
       if (soundEnabled) playChessSound('end');
+      if (autoNext) {
+        const solvedPuzzle = puzzle;
+        const wonFirstTry = !hadMistake;
+        autoNextTimerRef.current = window.setTimeout(() => {
+          autoNextTimerRef.current = null;
+          void loadNextPuzzle(solvedPuzzle, wonFirstTry, true);
+        }, 900);
+      }
       return true;
     }
 
@@ -339,9 +506,23 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
                       )
                     : tr('Mixed Mode', '综合模式', 'Mode mixte')}
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#FAF9F6] text-[#4B5563]">
-                  {tr('Solved', '已解', 'Résolus')}: {solvedCount}
-                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={toggleAutoNext}
+                    aria-pressed={autoNext}
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                      autoNext
+                        ? 'bg-[#10B981] text-white'
+                        : 'bg-[#FAF9F6] text-[#6B7280] hover:text-[#181A1F]'
+                    }`}
+                  >
+                    {tr('Auto Next', '自动下一题', 'Auto')}
+                  </button>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#FAF9F6] text-[#4B5563]">
+                    {tr('Solved', '已解', 'Résolus')}: {solvedCount}
+                  </span>
+                </div>
               </div>
 
               {/* Turn / Status Pill */}
@@ -397,8 +578,63 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
                 </div>
               )}
 
+              {/* Engine Analysis Result Card */}
+              {analyzing && (
+                <div className="rounded-2xl bg-[#FAF9F6] px-4 py-3 flex items-center justify-center gap-2 text-xs font-mono-tabular text-[#4B5563]">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8B5CF6]" />
+                  <span>
+                    {engineStatus.downloading && !engineStatus.cachedInBrowser
+                      ? `${engineStatus.downloadProgress}%`
+                      : tr('Analyzing...', 'SparkFish 分析中...', 'Analyse...')}
+                  </span>
+                </div>
+              )}
+
+              {analysisError && (
+                <div className="rounded-2xl bg-[#D93829]/10 px-4 py-2.5 text-xs text-[#D93829] font-medium">
+                  {analysisError}
+                </div>
+              )}
+
+              {analysisResult && (
+                <div className="rounded-2xl bg-[#FAF9F6] p-3.5 space-y-2 border border-[#8B5CF6]/20">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-[#181A1F]">
+                      {tr('Best Move:', '最佳走法：', 'Meilleur coup :')}{' '}
+                      <strong className="font-mono-tabular text-[#6D28D9]">
+                        {analysisResult.bestMoveSan}
+                      </strong>
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#181A1F] text-[#FAF9F6] font-mono-tabular text-[11px] font-semibold">
+                      Eval: {analysisResult.evalText}
+                    </span>
+                  </div>
+                  {analysisResult.pvSan.length > 0 && (
+                    <div className="text-[11px] font-mono-tabular text-[#6B7280]">
+                      D{analysisResult.depth} · PV: {analysisResult.pvSan.join(' ')}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Actions */}
               <div className="flex flex-wrap gap-2">
+                {hadMistake && status !== 'solved' && puzzle && (
+                  <button
+                    type="button"
+                    onClick={() => void handleAnalyzePosition()}
+                    disabled={analyzing}
+                    className="flex-1 py-2.5 px-4 rounded-full bg-gradient-to-r from-[#8B5CF6] via-[#EC4899] to-[#F59E0B] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all hover:opacity-95 cursor-pointer"
+                  >
+                    {analyzing ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-3.5 h-3.5" />
+                    )}
+                    <span>{tr('Analyze', '分析', 'Analyser')}</span>
+                  </button>
+                )}
+
                 {status !== 'solved' && puzzle && (
                   <button
                     type="button"
