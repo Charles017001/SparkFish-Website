@@ -6,6 +6,8 @@ import {
   ExternalLink,
   Volume2,
   VolumeX,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { MinimalChessBoard } from './MinimalChessBoard';
 import { playChessSound } from '../utils/chessSounds';
@@ -56,6 +58,8 @@ interface LiveGameState {
   statusName: string;
   winner?: 'white' | 'black';
   timeLabel: string;
+  sanMoves: string[];
+  pgn: string;
 }
 
 interface UserStatusResponseItem {
@@ -81,6 +85,8 @@ function createEmptyGameState(botLabel: string): LiveGameState {
     isLive: false,
     statusName: 'idle',
     timeLabel: '',
+    sanMoves: [],
+    pgn: '',
   };
 }
 
@@ -94,9 +100,13 @@ function formatClock(ms: number | null): string {
 
 function parseUciMove(
   lm?: string
-): { from: string; to: string } | null {
+): { from: string; to: string; promotion?: string } | null {
   if (!lm || lm.length < 4) return null;
-  return { from: lm.slice(0, 2), to: lm.slice(2, 4) };
+  return {
+    from: lm.slice(0, 2),
+    to: lm.slice(2, 4),
+    promotion: lm.length > 4 ? lm[4] : undefined,
+  };
 }
 
 function extractTurnFromFen(fen: string): 'w' | 'b' {
@@ -111,6 +121,17 @@ function formatTimeControl(clock?: { initial?: number; increment?: number }): st
   return `${mins}+${inc}`;
 }
 
+function formatMovetext(sanMoves: string[]): string {
+  const parts: string[] = [];
+  for (let i = 0; i < sanMoves.length; i += 2) {
+    const moveNum = Math.floor(i / 2) + 1;
+    const white = sanMoves[i];
+    const black = sanMoves[i + 1];
+    parts.push(black ? `${moveNum}. ${white} ${black}` : `${moveNum}. ${white}`);
+  }
+  return parts.join(' ');
+}
+
 function mapStreamPlayer(raw: any, fallback: string): PlayerMeta {
   const name =
     raw?.user?.name ||
@@ -123,37 +144,98 @@ function mapStreamPlayer(raw: any, fallback: string): PlayerMeta {
   };
 }
 
-interface BotLiveStageProps {
-  bot: BotDescriptor;
-  activeGameId: string | null;
-  online: boolean;
-  soundEnabled: boolean;
-  onGameEnded: () => void;
-}
-
-const BotLiveStage: React.FC<BotLiveStageProps> = ({
-  bot,
-  activeGameId,
-  online,
-  soundEnabled,
-  onGameEnded,
+export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
+  lang,
+  onBack,
 }) => {
-  const [state, setState] = useState<LiveGameState>(() =>
-    createEmptyGameState(bot.label)
-  );
+  const [selectedBotId, setSelectedBotId] =
+    useState<LichessBotId>('SparkchessEngine');
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [copiedPgn, setCopiedPgn] = useState(false);
   const [manualFlip, setManualFlip] = useState(false);
+  const [botStatuses, setBotStatuses] = useState<
+    Record<LichessBotId, { online: boolean; playingId: string | null }>
+  >({
+    SparkchessEngine: { online: false, playingId: null },
+    'SparkFish-HCE': { online: false, playingId: null },
+  });
+
+  const activeBot =
+    LIVE_BOTS.find((b) => b.id === selectedBotId) || LIVE_BOTS[0];
+  const activeStatus = botStatuses[activeBot.id];
+  const activeGameId = activeStatus.playingId;
+
+  const [state, setState] = useState<LiveGameState>(() =>
+    createEmptyGameState(activeBot.label)
+  );
 
   const prevFenRef = useRef<string>(INITIAL_FEN);
+  const movesRef = useRef<string[]>([]);
   const soundEnabledRef = useRef<boolean>(soundEnabled);
   soundEnabledRef.current = soundEnabled;
+  const movesScrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Load latest finished game as fallback when idle
+  const pollStatuses = useCallback(async () => {
+    try {
+      const res = await fetch(
+        'https://lichess.org/api/users/status?ids=sparkchessengine,sparkfish-hce&withGameIds=true'
+      );
+      if (!res.ok) return;
+      const items: UserStatusResponseItem[] = await res.json();
+      if (!Array.isArray(items)) return;
+
+      setBotStatuses((prev) => {
+        const next = { ...prev };
+        for (const item of items) {
+          const idLower = (item.id || '').toLowerCase();
+          if (idLower === 'sparkchessengine') {
+            next.SparkchessEngine = {
+              online: Boolean(item.online),
+              playingId: item.playingId || null,
+            };
+          } else if (idLower === 'sparkfish-hce') {
+            next['SparkFish-HCE'] = {
+              online: Boolean(item.online),
+              playingId: item.playingId || null,
+            };
+          }
+        }
+        return next;
+      });
+    } catch {
+      // Silent retry
+    }
+  }, []);
+
+  useEffect(() => {
+    pollStatuses();
+    const timer = window.setInterval(pollStatuses, 4000);
+    return () => window.clearInterval(timer);
+  }, [pollStatuses]);
+
+  // Reset board view cleanly when switching bot
+  useEffect(() => {
+    setManualFlip(false);
+    setCopiedPgn(false);
+    movesRef.current = [];
+    prevFenRef.current = INITIAL_FEN;
+    setState(createEmptyGameState(activeBot.label));
+  }, [activeBot.id, activeBot.label]);
+
+  // Auto-scroll move list to latest move
+  useEffect(() => {
+    if (movesScrollRef.current) {
+      movesScrollRef.current.scrollTop = movesScrollRef.current.scrollHeight;
+    }
+  }, [state.sanMoves.length]);
+
+  // Load latest finished game when idle
   const loadLatestFinishedGame = useCallback(
-    async (signal: AbortSignal) => {
+    async (botId: LichessBotId, signal: AbortSignal) => {
       try {
         const res = await fetch(
           `https://lichess.org/api/games/user/${encodeURIComponent(
-            bot.id
+            botId
           )}?max=1&pgnInJson=true&moves=true`,
           {
             headers: { Accept: 'application/x-ndjson' },
@@ -172,26 +254,31 @@ const BotLiveStage: React.FC<BotLiveStageProps> = ({
         let fen = INITIAL_FEN;
         let lastMove: { from: string; to: string } | null = null;
         let turns = 0;
+        let sanMoves: string[] = [];
+        let pgn = '';
 
         if (typeof g.pgn === 'string' && g.pgn.trim()) {
+          pgn = g.pgn.trim();
           const chess = new Chess();
           try {
-            chess.loadPgn(g.pgn);
+            chess.loadPgn(pgn);
             fen = chess.fen();
             const history = chess.history({ verbose: true });
             turns = history.length;
+            sanMoves = history.map((h) => h.san);
             const last = history[history.length - 1];
             if (last) {
               lastMove = { from: last.from, to: last.to };
             }
           } catch {
-            // Keep initial FEN if PGN parse fails
+            // keep defaults
           }
         } else if (typeof g.lastFen === 'string') {
           fen = g.lastFen;
         }
 
         prevFenRef.current = fen;
+        movesRef.current = sanMoves;
         setState({
           gameId: g.id || null,
           fen,
@@ -205,22 +292,60 @@ const BotLiveStage: React.FC<BotLiveStageProps> = ({
           statusName: g.status || 'finished',
           winner: g.winner,
           timeLabel: formatTimeControl(g.clock),
+          sanMoves,
+          pgn: pgn || formatMovetext(sanMoves),
         });
       } catch {
         // Silent fallback
       }
     },
-    [bot.id]
+    []
   );
 
-  // Stream active game via Lichess public NDJSON endpoint
+  // Sync full SAN/PGN history on joining an active game, then stream moves
   useEffect(() => {
     const controller = new AbortController();
 
     if (!activeGameId) {
-      loadLatestFinishedGame(controller.signal);
+      void loadLatestFinishedGame(activeBot.id, controller.signal);
       return () => controller.abort();
     }
+
+    // Seed existing moves/PGN when joining mid-game
+    const seedExistingPgn = async () => {
+      try {
+        const res = await fetch(
+          `https://lichess.org/game/export/${encodeURIComponent(
+            activeGameId
+          )}?evals=false&clocks=false`,
+          {
+            headers: { Accept: 'application/x-chess-pgn' },
+            signal: controller.signal,
+          }
+        );
+        if (!res.ok) return;
+        const pgnText = (await res.text()).trim();
+        if (!pgnText || controller.signal.aborted) return;
+        const chess = new Chess();
+        try {
+          chess.loadPgn(pgnText);
+          const history = chess.history({ verbose: true });
+          const sanMoves = history.map((h) => h.san);
+          if (sanMoves.length >= movesRef.current.length) {
+            movesRef.current = sanMoves;
+            setState((prev) => ({
+              ...prev,
+              sanMoves,
+              pgn: pgnText,
+            }));
+          }
+        } catch {
+          // ignore parse error
+        }
+      } catch {
+        // ignore seed failure
+      }
+    };
 
     let retryTimer: number | null = null;
 
@@ -260,7 +385,6 @@ const BotLiveStage: React.FC<BotLiveStageProps> = ({
               continue;
             }
 
-            // Initial full payload has `players`
             if (msg.players) {
               const initialFen = msg.fen || INITIAL_FEN;
               prevFenRef.current = initialFen;
@@ -268,7 +392,8 @@ const BotLiveStage: React.FC<BotLiveStageProps> = ({
               const isLive =
                 statusName === 'started' || statusName === 'created';
 
-              setState({
+              setState((prev) => ({
+                ...prev,
                 gameId: msg.id || activeGameId,
                 fen: initialFen,
                 lastMove: parseUciMove(msg.lm),
@@ -283,41 +408,49 @@ const BotLiveStage: React.FC<BotLiveStageProps> = ({
                 statusName,
                 winner: msg.winner,
                 timeLabel: formatTimeControl(msg.clock),
-              });
+              }));
+              void seedExistingPgn();
               continue;
             }
 
-            // Incremental move / state update
             if (typeof msg.fen === 'string') {
               const nextFen = msg.fen as string;
-              const nextLastMove = parseUciMove(msg.lm);
+              const parsedLm = parseUciMove(msg.lm);
               const statusName = msg.status?.name || 'started';
               const isLive =
                 statusName === 'started' || statusName === 'created';
 
-              if (
-                soundEnabledRef.current &&
-                nextFen !== prevFenRef.current
-              ) {
+              let nextSanMoves = movesRef.current;
+              if (nextFen !== prevFenRef.current && parsedLm) {
                 try {
-                  const chess = new Chess(nextFen);
-                  if (chess.isGameOver()) {
-                    playChessSound('end');
-                  } else if (chess.inCheck()) {
-                    playChessSound('check');
-                  } else {
-                    playChessSound('move');
+                  const stepChess = new Chess(prevFenRef.current);
+                  const mv = stepChess.move({
+                    from: parsedLm.from,
+                    to: parsedLm.to,
+                    promotion: parsedLm.promotion,
+                  });
+                  if (mv) {
+                    nextSanMoves = [...movesRef.current, mv.san];
+                    movesRef.current = nextSanMoves;
+                  }
+                  if (soundEnabledRef.current) {
+                    if (stepChess.isGameOver()) playChessSound('end');
+                    else if (stepChess.inCheck()) playChessSound('check');
+                    else if (mv?.captured) playChessSound('capture');
+                    else playChessSound('move');
                   }
                 } catch {
-                  playChessSound('move');
+                  if (soundEnabledRef.current) playChessSound('move');
                 }
               }
               prevFenRef.current = nextFen;
 
+              const movetext = formatMovetext(nextSanMoves);
+
               setState((prev) => ({
                 ...prev,
                 fen: nextFen,
-                lastMove: nextLastMove ?? prev.lastMove,
+                lastMove: parsedLm ?? prev.lastMove,
                 wTimeMs:
                   typeof msg.wc === 'number' ? msg.wc * 1000 : prev.wTimeMs,
                 bTimeMs:
@@ -327,30 +460,32 @@ const BotLiveStage: React.FC<BotLiveStageProps> = ({
                 isLive,
                 statusName,
                 winner: msg.winner ?? prev.winner,
+                sanMoves: nextSanMoves,
+                pgn: movetext || prev.pgn,
               }));
 
               if (!isLive) {
-                onGameEnded();
+                void pollStatuses();
               }
             }
           }
         }
 
         if (!controller.signal.aborted) {
-          onGameEnded();
+          void pollStatuses();
         }
       } catch {
         if (!controller.signal.aborted) {
           retryTimer = window.setTimeout(() => {
             if (!controller.signal.aborted) {
-              connectStream();
+              void connectStream();
             }
           }, 2500);
         }
       }
     };
 
-    connectStream();
+    void connectStream();
 
     return () => {
       controller.abort();
@@ -358,7 +493,7 @@ const BotLiveStage: React.FC<BotLiveStageProps> = ({
         window.clearTimeout(retryTimer);
       }
     };
-  }, [activeGameId, loadLatestFinishedGame, onGameEnded]);
+  }, [activeGameId, activeBot.id, loadLatestFinishedGame, pollStatuses]);
 
   // Smooth 100ms clock tick for active side
   useEffect(() => {
@@ -383,9 +518,8 @@ const BotLiveStage: React.FC<BotLiveStageProps> = ({
     return () => window.clearInterval(timer);
   }, [state.isLive, state.turns]);
 
-  // Default orientation puts the watched bot at the bottom
   const isBotBlack =
-    state.black.name.toLowerCase() === bot.id.toLowerCase();
+    state.black.name.toLowerCase() === activeBot.id.toLowerCase();
   const baseOrientation: 'w' | 'b' = isBotBlack ? 'b' : 'w';
   const orientation: 'w' | 'b' = manualFlip
     ? baseOrientation === 'w'
@@ -406,246 +540,75 @@ const BotLiveStage: React.FC<BotLiveStageProps> = ({
 
   const lichessUrl = state.gameId
     ? `https://lichess.org/${state.gameId}`
-    : `https://lichess.org/@/${bot.id}`;
+    : `https://lichess.org/@/${activeBot.id}`;
 
-  return (
-    <div className="h-full min-h-0 flex flex-col items-center justify-center">
-      <div className="w-full max-w-[min(100%,calc(100dvh-13.5rem))] flex flex-col gap-2">
-        {/* Compact Bot Badge + Speed Row */}
-        <div className="flex items-center justify-between px-1 shrink-0">
-          <div className="inline-flex items-center gap-2">
-            <span
-              className={`w-2 h-2 rounded-full ${
-                state.isLive
-                  ? 'bg-[#EF4444] animate-pulse'
-                  : online
-                    ? 'bg-[#10B981]'
-                    : 'bg-[#9CA3AF]'
-              }`}
-            />
-            <span className="font-display text-sm font-bold text-[#181A1F]">
-              {bot.label}
-            </span>
-          </div>
+  const movetextDisplay = state.pgn || formatMovetext(state.sanMoves);
 
-          {state.timeLabel && (
-            <span className="font-mono-tabular text-xs font-semibold px-2 py-0.5 rounded-full bg-[#F2F2EF] text-[#4B5563]">
-              {state.timeLabel}
-            </span>
-          )}
-        </div>
-
-        {/* Top Player Bar */}
-        <div
-          className={`flex items-center justify-between px-3.5 py-2 rounded-2xl transition-colors shrink-0 ${
-            topActive
-              ? 'bg-[#F2F2EF] ring-2 ring-[#3B82F6]/45'
-              : 'bg-[#F2F2EF]'
-          }`}
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <span
-              className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                topColor === 'b'
-                  ? 'bg-[#181A1F]'
-                  : 'bg-[#FAF9F6] ring-1 ring-[#181A1F]/25'
-              }`}
-            />
-            {topPlayer.title && (
-              <span className="text-[10px] font-mono-tabular font-bold px-1.5 py-0.5 rounded bg-[#181A1F]/10 text-[#181A1F] shrink-0">
-                {topPlayer.title}
-              </span>
-            )}
-            <span className="text-xs sm:text-sm font-semibold text-[#181A1F] truncate">
-              {topPlayer.name}
-            </span>
-            {topPlayer.rating !== undefined && (
-              <span className="text-xs font-mono-tabular text-[#6B7280] shrink-0">
-                {topPlayer.rating}
-              </span>
-            )}
-          </div>
-
-          <span className="font-mono-tabular text-sm sm:text-base font-bold text-[#181A1F] shrink-0 ml-2">
-            {formatClock(topClock)}
-          </span>
-        </div>
-
-        {/* Chessboard + Side Flip Button */}
-        <div className="flex items-center gap-2">
-          <div
-            className={`flex-1 min-w-0 p-[2px] rounded-[18px] bg-gradient-to-br ${bot.accentGradient} shadow-sm`}
-          >
-            <div className="rounded-[16px] overflow-hidden bg-[#FAF9F6]">
-              <MinimalChessBoard
-                fen={state.fen}
-                orientation={orientation}
-                interactive={false}
-                lastMove={state.lastMove}
-                onAttemptMove={() => false}
-              />
-            </div>
-          </div>
-
-          {/* Side Icon Controls (No Text) */}
-          <div className="flex flex-col items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setManualFlip((prev) => !prev)}
-              aria-label="Flip board"
-              className="w-8 h-8 rounded-full bg-[#F2F2EF] hover:bg-[#181A1F] text-[#181A1F] hover:text-[#FAF9F6] flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <ArrowUpDown className="w-3.5 h-3.5" />
-            </button>
-            <a
-              href={lichessUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Open on Lichess"
-              className="w-8 h-8 rounded-full bg-[#F2F2EF] hover:bg-[#181A1F] text-[#4B5563] hover:text-[#FAF9F6] flex items-center justify-center transition-colors"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          </div>
-        </div>
-
-        {/* Bottom Player Bar */}
-        <div
-          className={`flex items-center justify-between px-3.5 py-2 rounded-2xl transition-colors shrink-0 ${
-            bottomActive
-              ? 'bg-[#181A1F] text-[#FAF9F6] ring-2 ring-[#10B981]/60'
-              : 'bg-[#181A1F] text-[#FAF9F6]'
-          }`}
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <span
-              className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                bottomColor === 'w'
-                  ? 'bg-[#FAF9F6]'
-                  : 'bg-[#181A1F] ring-1 ring-[#FAF9F6]/40'
-              }`}
-            />
-            {bottomPlayer.title && (
-              <span className="text-[10px] font-mono-tabular font-bold px-1.5 py-0.5 rounded bg-white/15 text-[#FAF9F6] shrink-0">
-                {bottomPlayer.title}
-              </span>
-            )}
-            <span className="text-xs sm:text-sm font-semibold truncate">
-              {bottomPlayer.name}
-            </span>
-            {bottomPlayer.rating !== undefined && (
-              <span className="text-xs font-mono-tabular text-white/65 shrink-0">
-                {bottomPlayer.rating}
-              </span>
-            )}
-          </div>
-
-          <span className="font-mono-tabular text-sm sm:text-base font-bold shrink-0 ml-2">
-            {formatClock(bottomClock)}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
-  lang,
-  onBack,
-}) => {
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [mobileBot, setMobileBot] = useState<LichessBotId>('SparkchessEngine');
-  const [botStatuses, setBotStatuses] = useState<
-    Record<LichessBotId, { online: boolean; playingId: string | null }>
-  >({
-    SparkchessEngine: { online: false, playingId: null },
-    'SparkFish-HCE': { online: false, playingId: null },
-  });
-
-  const pollStatuses = useCallback(async () => {
+  const handleCopyPgn = async () => {
+    if (!movetextDisplay) return;
     try {
-      const res = await fetch(
-        'https://lichess.org/api/users/status?ids=sparkchessengine,sparkfish-hce&withGameIds=true'
-      );
-      if (!res.ok) return;
-      const items: UserStatusResponseItem[] = await res.json();
-      if (!Array.isArray(items)) return;
-
-      setBotStatuses((prev) => {
-        const next = { ...prev };
-        for (const item of items) {
-          const idLower = (item.id || '').toLowerCase();
-          if (idLower === 'sparkchessengine') {
-            next.SparkchessEngine = {
-              online: Boolean(item.online),
-              playingId: item.playingId || null,
-            };
-          } else if (idLower === 'sparkfish-hce') {
-            next['SparkFish-HCE'] = {
-              online: Boolean(item.online),
-              playingId: item.playingId || null,
-            };
-          }
-        }
-        return next;
-      });
+      await navigator.clipboard.writeText(movetextDisplay);
+      setCopiedPgn(true);
+      window.setTimeout(() => setCopiedPgn(false), 1600);
     } catch {
-      // Silent retry on next interval
+      // ignore
     }
-  }, []);
-
-  useEffect(() => {
-    pollStatuses();
-    const timer = window.setInterval(pollStatuses, 4000);
-    return () => window.clearInterval(timer);
-  }, [pollStatuses]);
+  };
 
   return (
     <div className="h-dvh overflow-hidden bg-[#FAF9F6] text-[#181A1F] flex flex-col">
-      {/* Minimal Header */}
+      {/* Minimal Header: Back + Top-Left Bot Switcher + Sound */}
       <header className="shrink-0 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-[#181A1F]/8">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#4B5563] hover:text-[#181A1F] transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>{lang === 'en' ? 'Back' : lang === 'fr' ? 'Retour' : '返回'}</span>
-          </button>
+        <div className="max-w-[1280px] mx-auto px-3 sm:px-8 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4B5563] hover:text-[#181A1F] transition-colors cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span className="hidden sm:inline">
+                {lang === 'en' ? 'Back' : lang === 'fr' ? 'Retour' : '返回'}
+              </span>
+            </button>
 
-          {/* Mobile Bot Switcher (<lg) */}
-          <div className="flex lg:hidden items-center gap-1.5 bg-[#F2F2EF] p-1 rounded-full">
-            {LIVE_BOTS.map((bot) => {
-              const active = mobileBot === bot.id;
-              const isPlaying = Boolean(botStatuses[bot.id].playingId);
-              return (
-                <button
-                  key={bot.id}
-                  type="button"
-                  onClick={() => setMobileBot(bot.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                    active
-                      ? 'bg-[#181A1F] text-[#FAF9F6]'
-                      : 'text-[#4B5563] hover:text-[#181A1F]'
-                  }`}
-                >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      isPlaying ? 'bg-[#EF4444] animate-pulse' : 'bg-[#9CA3AF]'
+            {/* Top-Left Compact Bot Account Switcher */}
+            <div className="inline-flex items-center gap-1 bg-[#F2F2EF] p-1 rounded-full shrink-0">
+              {LIVE_BOTS.map((bot) => {
+                const active = selectedBotId === bot.id;
+                const isPlaying = Boolean(botStatuses[bot.id].playingId);
+                return (
+                  <button
+                    key={bot.id}
+                    type="button"
+                    onClick={() => setSelectedBotId(bot.id)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'bg-[#181A1F] text-[#FAF9F6]'
+                        : 'text-[#4B5563] hover:text-[#181A1F]'
                     }`}
-                  />
-                  <span>{bot.label}</span>
-                </button>
-              );
-            })}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                        isPlaying
+                          ? 'bg-[#EF4444] animate-pulse'
+                          : botStatuses[bot.id].online
+                          ? 'bg-[#10B981]'
+                          : 'bg-[#9CA3AF]'
+                      }`}
+                    />
+                    <span>{bot.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <button
             type="button"
             onClick={() => setSoundEnabled((prev) => !prev)}
             aria-label="Toggle sound"
-            className="w-8 h-8 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] flex items-center justify-center text-[#181A1F] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] flex items-center justify-center text-[#181A1F] transition-colors cursor-pointer shrink-0"
           >
             {soundEnabled ? (
               <Volume2 className="w-4 h-4" />
@@ -656,23 +619,227 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
         </div>
       </header>
 
-      {/* Dual Live Broadcast Stage */}
-      <main className="flex-1 min-h-0 overflow-hidden max-w-[1360px] w-full mx-auto px-4 sm:px-8 py-3 sm:py-4 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 items-center">
-        {LIVE_BOTS.map((bot) => {
-          const status = botStatuses[bot.id];
-          const hiddenOnMobile = mobileBot !== bot.id ? 'hidden lg:flex' : 'flex';
-          return (
-            <div key={bot.id} className={`${hiddenOnMobile} h-full min-h-0 flex-col`}>
-              <BotLiveStage
-                bot={bot}
-                activeGameId={status.playingId}
-                online={status.online}
-                soundEnabled={soundEnabled}
-                onGameEnded={pollStatuses}
-              />
+      {/* Main Split Stage: Left Board | Right Synced Moves & PGN */}
+      <main className="flex-1 min-h-0 overflow-hidden max-w-[1280px] w-full mx-auto px-3 sm:px-8 py-3 sm:py-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-5 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-center">
+        {/* Left: Chessboard + Player Bars */}
+        <div className="lg:col-span-7 h-full min-h-0 flex flex-col items-center justify-center">
+          <div className="w-full max-w-[min(100%,calc(100dvh-13rem))] flex flex-col gap-2">
+            {/* Top Player Bar */}
+            <div
+              className={`flex items-center justify-between px-3.5 py-2 rounded-2xl transition-colors shrink-0 ${
+                topActive
+                  ? 'bg-[#F2F2EF] ring-2 ring-[#3B82F6]/45'
+                  : 'bg-[#F2F2EF]'
+              }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                    topColor === 'b'
+                      ? 'bg-[#181A1F]'
+                      : 'bg-[#FAF9F6] ring-1 ring-[#181A1F]/25'
+                  }`}
+                />
+                {topPlayer.title && (
+                  <span className="text-[10px] font-mono-tabular font-bold px-1.5 py-0.5 rounded bg-[#181A1F]/10 text-[#181A1F] shrink-0">
+                    {topPlayer.title}
+                  </span>
+                )}
+                <span className="text-xs sm:text-sm font-semibold text-[#181A1F] truncate">
+                  {topPlayer.name}
+                </span>
+                {topPlayer.rating !== undefined && (
+                  <span className="text-xs font-mono-tabular text-[#6B7280] shrink-0">
+                    {topPlayer.rating}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0 ml-2">
+                {state.timeLabel && (
+                  <span className="font-mono-tabular text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/70 text-[#4B5563]">
+                    {state.timeLabel}
+                  </span>
+                )}
+                <span className="font-mono-tabular text-sm sm:text-base font-bold text-[#181A1F]">
+                  {formatClock(topClock)}
+                </span>
+              </div>
             </div>
-          );
-        })}
+
+            {/* Board + Side Flip Icon Controls (No Text) */}
+            <div className="flex items-center gap-2">
+              <div
+                className={`flex-1 min-w-0 p-[2px] rounded-[18px] bg-gradient-to-br ${activeBot.accentGradient} shadow-sm`}
+              >
+                <div className="rounded-[16px] overflow-hidden bg-[#FAF9F6]">
+                  <MinimalChessBoard
+                    fen={state.fen}
+                    orientation={orientation}
+                    interactive={false}
+                    lastMove={state.lastMove}
+                    onAttemptMove={() => false}
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setManualFlip((prev) => !prev)}
+                  aria-label="Flip board"
+                  className="w-8 h-8 rounded-full bg-[#F2F2EF] hover:bg-[#181A1F] text-[#181A1F] hover:text-[#FAF9F6] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ArrowUpDown className="w-3.5 h-3.5" />
+                </button>
+                <a
+                  href={lichessUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Open on Lichess"
+                  className="w-8 h-8 rounded-full bg-[#F2F2EF] hover:bg-[#181A1F] text-[#4B5563] hover:text-[#FAF9F6] flex items-center justify-center transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+
+            {/* Bottom Player Bar */}
+            <div
+              className={`flex items-center justify-between px-3.5 py-2 rounded-2xl transition-colors shrink-0 ${
+                bottomActive
+                  ? 'bg-[#181A1F] text-[#FAF9F6] ring-2 ring-[#10B981]/60'
+                  : 'bg-[#181A1F] text-[#FAF9F6]'
+              }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                    bottomColor === 'w'
+                      ? 'bg-[#FAF9F6]'
+                      : 'bg-[#181A1F] ring-1 ring-[#FAF9F6]/40'
+                  }`}
+                />
+                {bottomPlayer.title && (
+                  <span className="text-[10px] font-mono-tabular font-bold px-1.5 py-0.5 rounded bg-white/15 text-[#FAF9F6] shrink-0">
+                    {bottomPlayer.title}
+                  </span>
+                )}
+                <span className="text-xs sm:text-sm font-semibold truncate">
+                  {bottomPlayer.name}
+                </span>
+                {bottomPlayer.rating !== undefined && (
+                  <span className="text-xs font-mono-tabular text-white/65 shrink-0">
+                    {bottomPlayer.rating}
+                  </span>
+                )}
+              </div>
+
+              <span className="font-mono-tabular text-sm sm:text-base font-bold shrink-0 ml-2">
+                {formatClock(bottomClock)}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Synced Moves Table & Live PGN */}
+        <div className="lg:col-span-5 h-full min-h-0 flex flex-col gap-3 max-h-[calc(100dvh-7rem)] overflow-hidden">
+          {/* Paired Moves List */}
+          <div className="flex-1 min-h-0 rounded-3xl bg-[#F2F2EF] p-4 flex flex-col gap-2.5 overflow-hidden">
+            <div className="flex items-center justify-between shrink-0">
+              <span className="inline-flex items-center gap-2 font-mono-tabular text-xs font-bold text-[#181A1F]">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    state.isLive
+                      ? 'bg-[#EF4444] animate-pulse'
+                      : activeStatus.online
+                      ? 'bg-[#10B981]'
+                      : 'bg-[#9CA3AF]'
+                  }`}
+                />
+                <span>{state.sanMoves.length}</span>
+              </span>
+              <a
+                href={lichessUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono-tabular text-[11px] text-[#6B7280] hover:text-[#181A1F] inline-flex items-center gap-1 transition-colors"
+              >
+                <span>{state.gameId || activeBot.id}</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+
+            <div
+              ref={movesScrollRef}
+              className="flex-1 min-h-0 overflow-y-auto rounded-2xl bg-[#FAF9F6] p-3 text-xs font-mono-tabular"
+            >
+              {state.sanMoves.length === 0 ? (
+                <div className="h-full flex items-center justify-center text-[#9CA3AF]">
+                  —
+                </div>
+              ) : (
+                <div className="grid grid-cols-[2.2rem_1fr_1fr] gap-x-2 gap-y-1">
+                  {Array.from({
+                    length: Math.ceil(state.sanMoves.length / 2),
+                  }).map((_, idx) => (
+                    <React.Fragment key={idx}>
+                      <span className="text-[#9CA3AF] select-none">
+                        {idx + 1}.
+                      </span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded ${
+                          idx * 2 === state.sanMoves.length - 1
+                            ? 'bg-[#181A1F] text-[#FAF9F6] font-semibold'
+                            : 'text-[#181A1F]'
+                        }`}
+                      >
+                        {state.sanMoves[idx * 2]}
+                      </span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded ${
+                          idx * 2 + 1 === state.sanMoves.length - 1
+                            ? 'bg-[#181A1F] text-[#FAF9F6] font-semibold'
+                            : 'text-[#181A1F]'
+                        }`}
+                      >
+                        {state.sanMoves[idx * 2 + 1] || ''}
+                      </span>
+                    </React.Fragment>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Synced PGN Box */}
+          <div className="shrink-0 rounded-3xl bg-[#F2F2EF] p-4 flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <span className="font-mono-tabular text-xs font-bold text-[#181A1F]">
+                PGN
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyPgn}
+                disabled={!movetextDisplay}
+                aria-label="Copy PGN"
+                className="w-7 h-7 rounded-full bg-[#FAF9F6] hover:bg-[#181A1F] text-[#181A1F] hover:text-[#FAF9F6] disabled:opacity-40 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                {copiedPgn ? (
+                  <Check className="w-3.5 h-3.5" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+              </button>
+            </div>
+            <textarea
+              readOnly
+              value={movetextDisplay}
+              rows={3}
+              className="w-full resize-none rounded-2xl bg-[#FAF9F6] p-3 text-[11px] font-mono-tabular text-[#4B5563] focus:outline-none"
+            />
+          </div>
+        </div>
       </main>
     </div>
   );
