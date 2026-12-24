@@ -3,12 +3,12 @@
  * SparkFish LiteFishnet NNUE weights (LiteFishnet-121426.bin, ~24 MB).
  */
 
-export const SPARKFISH_NNUE_RAW_BYTES = 25_200_656;
-export const SPARKFISH_NNUE_PADDED_BYTES = 25_200_704;
-const NNUE_ENDPOINT = `${import.meta.env.BASE_URL}nnue/LiteFishnet-121426.bin`;
-const DB_NAME = 'sparkfish_nnue_db_v2';
+export const SPARKFISH_NNUE_RAW_BYTES = 72_910_864;
+export const SPARKFISH_NNUE_PADDED_BYTES = 72_910_912;
+const NNUE_ENDPOINT = `${import.meta.env.BASE_URL}nnue/LiteFish-net-v6-threats.bin`;
+const DB_NAME = 'sparkfish_nnue_db_v3';
 const STORE_NAME = 'weights';
-const CACHE_KEY = 'LiteFishnet-121426.bin:v8';
+const CACHE_KEY = 'LiteFish-net-v6-threats.bin:v1';
 
 function isValidNnueBuffer(buf: ArrayBuffer | null | undefined): buf is ArrayBuffer {
   if (!buf) return false;

@@ -35,7 +35,7 @@ jobs:
             engine/src/wasm_api.cpp /tmp/tbprobe.o -o public/wasm/sparkfish.js \
             -sMODULARIZE=1 -sEXPORT_NAME=createSparkFishModule \
             -sENVIRONMENT=worker \
-            -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=67108864 -sMAXIMUM_MEMORY=536870912 \
+            -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=134217728 -sMAXIMUM_MEMORY=536870912 \
             -sSTACK_SIZE=8388608 \
             -sEXPORTED_FUNCTIONS='["_malloc","_free","_sf_init","_sf_load_nnue","_sf_is_nnue_loaded","_sf_uci_command"]' \
             -sEXPORTED_RUNTIME_METHODS='["UTF8ToString","stringToUTF8","lengthBytesUTF8","HEAPU8"]'
@@ -62,13 +62,13 @@ jobs:
             echo "Warning: Failed to fetch releases snapshot; skipping dist/releases.json."
           fi
 
-      - name: Download and verify LiteFishnet-121426.bin
+      - name: Download and verify LiteFish-net-v6-threats.bin
         run: |
           mkdir -p dist/nnue
-          curl -fL "https://github.com/Charles017001/Sparkfish-NNUE-Pack/releases/download/v8/LiteFishnet-121426.bin" -o dist/nnue/LiteFishnet-121426.bin
-          actual_bytes=$(wc -c < dist/nnue/LiteFishnet-121426.bin)
-          if [ "$actual_bytes" -ne 25200656 ] && [ "$actual_bytes" -ne 25200704 ]; then
-            echo "Unexpected LiteFishnet-121426.bin size: $actual_bytes bytes (expected 25200656 or 25200704)" >&2
+          curl -fL "https://huggingface.co/datasets/Charles102221/SparkFish-network/resolve/main/sparkfish_threats_v1_sb600.bin" -o dist/nnue/LiteFish-net-v6-threats.bin
+          actual_bytes=$(wc -c < dist/nnue/LiteFish-net-v6-threats.bin)
+          if [ "$actual_bytes" -ne 72910864 ] && [ "$actual_bytes" -ne 72910912 ]; then
+            echo "Unexpected LiteFish-net-v6-threats.bin size: $actual_bytes bytes (expected 72910864 or 72910912)" >&2
             exit 1
           fi
 

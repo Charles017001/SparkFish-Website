@@ -1,24 +1,43 @@
-# Contributors & Acknowledgements
+# Contributing to SparkFish
 
-## Acknowledgements
+Thank you for your interest in contributing to **SparkFish**! Contributions — including bug reports, performance optimizations, search/evaluation improvements, build fixes, and documentation updates — are welcome.
 
-### Stockfish Hugging Face Binpack Datasets
-Thank you to the maintainers and uploaders of the Stockfish binpack datasets on Hugging Face, as well as the Stockfish and Fishtest community members who generated the underlying training data:
-- **official-stockfish** (`official-stockfish/master-binpacks`, `official-stockfish/master-smallnet-binpacks`): `Disservin`, `vondele` (and `robertnurnberg` on the `official-stockfish` Hugging Face team)
-- Related Stockfish binpack contributors on Hugging Face: `xushawn`, `adamtwiss`, `jshriver`, `zhoudoe23`
+---
 
-### nnue-pytorch Contributors
-Thank you to all 28 contributors of [`official-stockfish/nnue-pytorch`](https://github.com/official-stockfish/nnue-pytorch) for building and maintaining the NNUE training toolchain:
-`Sopel97`, `vondele`, `Disservin`, `glinscott`, `xu-shawn`, `TonyCongqianWang`, `linrock`, `ddobbelaere`, `TomAlard`, `sscg13`, `FauziAkram`, `UniQP`, `sergiovieri`, `dotb1ue`, `CGLemon`, `cakiki`, `daniel-monroe`, `dav1312`, `jszczerbinsky`, `Naphthalin`, `niklasf`, `Nomoras`, `MinetaS`, `anematode`, `buddit1`, `cj5716`, `kennyfrc`, `nodchip`
+## 1. Reporting Issues
 
-### DataGen-contributors:
--**Charles Everett**,-**Harrys**
+Before opening a new issue, please check existing issues to avoid duplicates. When reporting a bug, please include:
+- **Engine version & build target** (e.g., `SparkFish 4.1 Alpha`, `linux-avx2-bmi2`, `android-arm64`)
+- **Compiler & OS** (e.g., Clang 23 / GCC 13, Ubuntu 24.04 / Windows 11)
+- **Exact reproduction steps**: FEN / move sequence, UCI options (`Hash`, `Threads`, `UCI_Chess960`, `SyzygyPath`, etc.), and expected vs. actual output
 
-### Community Feedback
-- **SilvianR (sylwy)** — Thank you for the helpful feedback and suggestions on TalkChess.
+---
 
-## Author
+## 2. Pull Request Guidelines
 
-- **Charles Everett** — Sole author and developer of SparkFish.
+### Code Style & Standards
+- **Language**: Standard **C++20** (`-std=c++20`) with zero warnings under `-Wall -Wextra`.
+- **Modularity**: Keep changes focused and minimal; avoid unrelated refactoring in the same PR.
+- **Originality**: All contributed code must be original work or properly licensed and compatible with **GNU AGPLv3**. Do not copy code from other chess engines.
+- **No large binaries**: Never commit compiled executables, object files, PGO profiles, or `.bin`/`.nnue` weight files to the repository.
 
-All engine source code is written independently by the author without referencing or copying code from any other chess engine.
+### Required Verification Before Submitting
+1. **Build cleanly** on your target platform (e.g., `make native` or `make avx2-bmi2`).
+2. **Run the built-in self-test suite** and verify all checks pass:
+   ```bash
+   ./SparkFish --self-test
+   ```
+3. **Record the deterministic benchmark signature**:
+   ```bash
+   ./SparkFish bench 12
+   ```
+   - For **non-functional** changes (refactoring, SIMD/speedups, build fixes): `bench 12` node count must remain identical to the baseline.
+   - For **functional** search or evaluation changes: include SPRT test results (e.g., via `cutechess-cli` or `fastchess` at STC `10+0.1` and/or LTC `30+0.3` with a standard opening book such as UHO) demonstrating a measurable Elo gain or simplification.
+
+---
+
+## 3. Licensing
+
+By submitting a pull request or patch to SparkFish, you agree that your contributions will be licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** (see [LICENSE](LICENSE)).
+
+For project credits, dataset attributions, and acknowledgements, see [CREDITS.md](CREDITS.md).
