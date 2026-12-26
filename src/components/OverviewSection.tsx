@@ -1075,9 +1075,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           {/* Engine Description */}
           <p className="mt-7 sm:mt-8 text-sm sm:text-base text-[#4B5563] leading-[1.8] max-w-2xl whitespace-pre-line">
             {tr(
-              'SparkFish is a powerful, free, and open-source chess engine written from scratch in C++20. Ready for GUI interfaces—configure it in seconds, whether you are analyzing your games, exploring different playing styles, or setting up opening books and endgame tablebases, SparkFish delivers an outstanding experience.\nSparkFish 4.0 now supports Linux and MacOS builds.',
-              'SparkFish是使用C++20从0开始编写的强大且免费开源的国际象棋引擎。可用于GUI图形界面。即刻配置，无论是分析您的棋局，或是探索不同风格的下棋方式，亦或者想配置使用开局库与残局库，SparkFish都将能够带来出色的体验。\nSparkfish 4.0现已支持Linux和MacOS版本。',
-              "SparkFish est un moteur d'échecs puissant, gratuit et open-source écrit de zéro en C++20. Prêt pour les interfaces graphiques : configurez-le en un instant pour analyser vos parties, explorer différents styles de jeu ou utiliser des livres d'ouvertures et tables de finales, SparkFish offre une expérience remarquable.\nSparkFish 4.0 prend désormais en charge Linux et MacOS."
+              'SparkFish is a powerful, free, and open-source chess engine written from scratch in C++20. Ready for GUI interfaces—configure it in seconds, whether you are analyzing your games, exploring different playing styles, or setting up opening books and endgame tablebases, SparkFish delivers an outstanding experience.\nSparkFish 4.1 Alpha now supports Linux and MacOS builds.',
+              'SparkFish是使用C++20从0开始编写的强大且免费开源的国际象棋引擎。可用于GUI图形界面。即刻配置，无论是分析您的棋局，或是探索不同风格的下棋方式，亦或者想配置使用开局库与残局库，SparkFish都将能够带来出色的体验。\nSparkfish 4.1 Alpha现已支持Linux和MacOS版本。',
+              "SparkFish est un moteur d'échecs puissant, gratuit et open-source écrit de zéro en C++20. Prêt pour les interfaces graphiques : configurez-le en un instant pour analyser vos parties, explorer différents styles de jeu ou utiliser des livres d'ouvertures et tables de finales, SparkFish offre une expérience remarquable.\nSparkFish 4.1 Alpha prend désormais en charge Linux et MacOS."
             )}
           </p>
 
@@ -1267,7 +1267,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               {latestVersionTag.replace(/^v/i, '')}
             </div>
             <div className="text-xs font-mono-tabular text-[#6B7280] tracking-widest">
-              NNUE · UCI · C++ · GPLv3
+              NNUE · UCI · C++ · AGPL 3.0
             </div>
             <p className="pt-2 text-xs sm:text-sm text-[#4B5563] max-w-xs leading-relaxed">
               {tr(
@@ -2155,9 +2155,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                 'Ce projet est-il entièrement gratuit et open-source de façon permanente ?'
               ),
               a: tr(
-                'Absolutely. The GitHub repository is licensed under the GPLv3 protocol, and we welcome fellow developers to exchange ideas and improve the engine together.',
-                '这是必然的，GitHub 仓库已写入 GPLv3 开源协议；同时我们希望与更多开发者交流探讨，共同完善这款国际象棋引擎。',
-                'Absolument. Le dépôt GitHub est distribué sous licence GPLv3, et nous invitons les autres développeurs à échanger et à faire évoluer le moteur ensemble.'
+                'Absolutely. The GitHub repository is licensed under the AGPL 3.0 protocol, and we welcome fellow developers to exchange ideas and improve the engine together.',
+                '这是必然的，GitHub 仓库已写入 AGPL 3.0 开源协议；同时我们希望与更多开发者交流探讨，共同完善这款国际象棋引擎。',
+                'Absolument. Le dépôt GitHub est distribué sous licence AGPL 3.0, et nous invitons les autres développeurs à échanger et à faire évoluer le moteur ensemble.'
               ),
             },
           ].map((qa, idx) => (

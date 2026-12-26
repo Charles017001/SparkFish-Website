@@ -47,13 +47,13 @@ const RELEASES_SNAPSHOT_URL = `${import.meta.env.BASE_URL}releases.json`;
 const INITIAL_RELEASES: GitHubReleaseItem[] = [
   {
     id: 451209801,
-    tag_name: '4.0',
-    name: 'SparkFish 4.0',
+    tag_name: '4.1-Alpha',
+    name: 'SparkFish 4.1 Alpha',
     prerelease: false,
-    published_at: '2026-11-26T00:00:00Z',
+    published_at: '2026-12-25T00:00:00Z',
     html_url:
-      'https://github.com/Charles017001/SparkFish/releases/tag/4.0',
-    body: `SparkFish 4.0 release.`,
+      'https://github.com/Charles017001/SparkFish/releases/tag/4.1-Alpha',
+    body: `SparkFish 4.1 Alpha release.`,
     assets: [],
   },
   {
@@ -853,6 +853,19 @@ export default function App() {
 
       {/* Top Navigation Bar — Minimalist Borderless Light Header */}
       <header className="shrink-0 z-30 bg-[#FAF9F6]/85 backdrop-blur-md">
+        {/* Compact Soft Pastel-Rainbow Release Announcement Banner */}
+        <a
+          href="https://github.com/Charles017001/SparkFish/releases/tag/4.1-Alpha"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block w-full px-3 py-1 text-center text-[11px] sm:text-xs font-medium text-[#181A1F] hover:opacity-90 transition-opacity"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(244,63,94,0.16), rgba(245,158,11,0.16), rgba(16,185,129,0.16), rgba(6,182,212,0.16), rgba(59,130,246,0.16), rgba(139,92,246,0.16))',
+          }}
+        >
+          SparkFish 4.1 Alpha available now!Get it from Github,and start play!
+        </a>
         <div className="max-w-[1240px] mx-auto px-3.5 sm:px-8 lg:px-12 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-8">
           {/* Zone 1: Brand Logo & Wordmark */}
           <a
@@ -1199,9 +1212,9 @@ export default function App() {
                         <span aria-hidden="true">·</span>
                         <span>
                           {t(
-                            `Open-Source NNUE Chess Engine · GPLv3 · ${latestReleaseName}`,
-                            `开源 NNUE 国际象棋引擎 · GPLv3 · ${latestReleaseName}`,
-                            `Moteur d'échecs NNUE Open-Source · GPLv3 · ${latestReleaseName}`
+                            `Open-Source NNUE Chess Engine · AGPL 3.0 · ${latestReleaseName}`,
+                            `开源 NNUE 国际象棋引擎 · AGPL 3.0 · ${latestReleaseName}`,
+                            `Moteur d'échecs NNUE Open-Source · AGPL 3.0 · ${latestReleaseName}`
                           )}
                         </span>
                       </div>

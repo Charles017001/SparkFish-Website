@@ -84,15 +84,33 @@ const PLATFORM_DOWNLOADS: PlatformDownloadColumn[] = [
     options: [
       {
         label: 'AVX2',
-        fileHint: 'SparkFish_AVX2.exe',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.0/SparkFish_AVX2.exe',
+        fileHint: 'SparkFish.4.1.Alpha_avx2.exe',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/SparkFish.4.1.Alpha_avx2.exe',
         matchAsset: (n) => (n.endsWith('.exe') || n.includes('win')) && n.includes('avx2'),
       },
       {
+        label: 'BMI2',
+        fileHint: 'SparkFish.4.1.Alpha_bmi2.exe',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/SparkFish.4.1.Alpha_bmi2.exe',
+        matchAsset: (n) => (n.endsWith('.exe') || n.includes('win')) && n.includes('bmi2'),
+      },
+      {
         label: 'AVX512',
-        fileHint: 'SparkFish_AVX512.exe',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.0/SparkFish_AVX512.exe',
+        fileHint: 'SparkFish.4.1.Alpha_avx512.exe',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/SparkFish.4.1.Alpha_avx512.exe',
         matchAsset: (n) => (n.endsWith('.exe') || n.includes('win')) && n.includes('avx512'),
+      },
+      {
+        label: 'Generic',
+        fileHint: 'SparkFish.4.1.Alpha_generic.exe',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/SparkFish.4.1.Alpha_generic.exe',
+        matchAsset: (n) => (n.endsWith('.exe') || n.includes('win')) && n.includes('generic'),
+      },
+      {
+        label: '32-bit',
+        fileHint: 'SparkFish.4.1.Alpha_32bit.exe',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/SparkFish.4.1.Alpha_32bit.exe',
+        matchAsset: (n) => (n.endsWith('.exe') || n.includes('win')) && (n.includes('32bit') || n.includes('x86')),
       },
     ],
   },
@@ -111,16 +129,28 @@ const PLATFORM_DOWNLOADS: PlatformDownloadColumn[] = [
     ),
     options: [
       {
+        label: 'AVX2-BMI2',
+        fileHint: 'sparkfish-4.1-linux-avx2-bmi2.zip',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/sparkfish-4.1-linux-avx2-bmi2.zip',
+        matchAsset: (n) => n.includes('linux') && n.includes('avx2') && n.includes('bmi2'),
+      },
+      {
         label: 'AVX2',
-        fileHint: 'Sparkfish-4.0-linux-avx2',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.0/Sparkfish-4.0-linux-avx2',
-        matchAsset: (n) => n.includes('linux') && n.includes('avx2'),
+        fileHint: 'sparkfish-4.1-linux-avx2.zip',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/sparkfish-4.1-linux-avx2.zip',
+        matchAsset: (n) => n.includes('linux') && n.includes('avx2') && !n.includes('bmi2'),
       },
       {
         label: 'AVX512',
-        fileHint: 'Sparkfish-4.0-linux-avx512',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.0/Sparkfish-4.0-linux-avx512',
+        fileHint: 'sparkfish-4.1-linux-avx512.zip',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/sparkfish-4.1-linux-avx512.zip',
         matchAsset: (n) => n.includes('linux') && n.includes('avx512'),
+      },
+      {
+        label: 'SSE4.1',
+        fileHint: 'sparkfish-4.1-linux-sse41.zip',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/sparkfish-4.1-linux-sse41.zip',
+        matchAsset: (n) => n.includes('linux') && n.includes('sse41'),
       },
     ],
   },
@@ -139,10 +169,10 @@ const PLATFORM_DOWNLOADS: PlatformDownloadColumn[] = [
     ),
     options: [
       {
-        label: 'ARM64 OEX (.apk)',
-        fileHint: 'SparkFish-4.0-arm64-OEX.apk',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.0/SparkFish-4.0-arm64-OEX.apk',
-        matchAsset: (n) => n.endsWith('.apk'),
+        label: 'Android (.zip)',
+        fileHint: 'SparkFish-4.1-Android.zip',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/SparkFish-4.1-Android.zip',
+        matchAsset: (n) => n.includes('android') || n.endsWith('.apk'),
       },
     ],
   },
@@ -162,14 +192,14 @@ const PLATFORM_DOWNLOADS: PlatformDownloadColumn[] = [
     options: [
       {
         label: 'ARM64',
-        fileHint: 'Sparkfish-4.0-macos-arm64',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.0/Sparkfish-4.0-macos-arm64',
+        fileHint: 'sparkfish-4.1-macos-arm64.zip',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/sparkfish-4.1-macos-arm64.zip',
         matchAsset: (n) => (n.includes('mac') || n.includes('darwin')) && n.includes('arm64'),
       },
       {
         label: 'X86_64-avx2',
-        fileHint: 'Sparkfish-4.0-macos-x86_64-avx2',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.0/Sparkfish-4.0-macos-x86_64-avx2',
+        fileHint: 'sparkfish-4.1-macos-x86_64-avx2.zip',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/sparkfish-4.1-macos-x86_64-avx2.zip',
         matchAsset: (n) => (n.includes('mac') || n.includes('darwin')) && (n.includes('x86_64') || n.includes('avx2')),
       },
     ],
@@ -409,7 +439,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                 <span className="w-2 h-2 rounded-full bg-[#D93829]/75" aria-hidden="true" />
               </div>
 
-              <div className="space-y-2.5 flex-1">
+              <div className="space-y-2 flex-1">
                 {platform.options.map((rawOpt) => {
                   const opt = resolveOption(rawOpt);
                   return (
@@ -418,7 +448,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                       href={opt.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#FAF9F6] hover:bg-[#181A1F] text-[#181A1F] hover:text-[#FAF9F6] transition-all duration-200"
+                      className="group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-[#FAF9F6] hover:bg-[#181A1F] text-[#181A1F] hover:text-[#FAF9F6] transition-all duration-200"
                       title={opt.fileHint}
                     >
                       <div className="min-w-0">
