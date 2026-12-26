@@ -1478,6 +1478,157 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       )}
 
       {/* =====================================================================
+          CORE NNUE ARCHITECTURE & TRAINING
+         ===================================================================== */}
+      {showSlide('nnue-architecture-section') && (
+      <section
+        id="nnue-architecture-section"
+        style={{ animationDelay: '130ms' }}
+        className="spark-reveal-item scroll-mt-24 space-y-5 sm:space-y-6"
+      >
+        <div className="ink-rule" />
+
+        <div className="text-center pt-1">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#181A1F] tracking-tight">
+            {tr(
+              'Core Evaluation Network & Training',
+              '该引擎使用的核心评估网络及其训练',
+              "Réseau d'évaluation central et entraînement"
+            )}
+          </h2>
+        </div>
+
+        <div className="rounded-2xl p-[1px] bg-gradient-to-r from-[#F43F5E]/35 via-[#06B6D4]/35 to-[#8B5CF6]/35">
+          <div className="rounded-2xl bg-white/85 backdrop-blur-md px-5 py-4 sm:px-7 sm:py-5 space-y-3 text-[13px] sm:text-[14px] leading-relaxed text-[#2D3139]">
+            <p>
+              {tr(
+                'SparkFish currently runs on NNUE (Efficiently Updatable Neural Network), enabling ultra-fast inference and computation on CPU. It is trained with the open-source GitHub project Bullet using a custom network architecture:',
+                'SparkFish 目前搭载的是NNUE（高效可更新神经网络），可以在CPU上进行极快的推理和运算，该引擎使用Github的开源项目Bullet进行训练，我们采用的是自定义的架构的网络，如下所示：',
+                "SparkFish repose actuellement sur un NNUE (Efficiently Updatable Neural Network), offrant une inférence et des calculs ultra-rapides sur CPU. Il est entraîné avec le projet open source Bullet sur GitHub selon une architecture personnalisée :"
+              )}
+            </p>
+            <div className="overflow-x-auto rounded-xl bg-[#181A1F] px-4 py-2.5 text-center shadow-sm">
+              <code className="font-mono-tabular text-[11px] sm:text-[13px] font-semibold tracking-wide text-[#F9FAFB] whitespace-nowrap">
+                (35,584 -&gt; 1024) x 2 --[Pairwise CReLU]--&gt; 1024 -&gt; (16 [SCReLU] -&gt; 32 [SCReLU] -&gt; Concat(48) -&gt; 1) x 8
+              </code>
+            </div>
+            <p>
+              {tr(
+                'We train on the Leela Chess Zero dataset distributed on Hugging Face under ODbL 1.0. For the architecture, we added Slider Threats (attacks and vulnerabilities involving sliding pieces). Unlike most engines such as Stockfish that use Full Threats, we restrict the attacking pieces to rook/queen/bishop, while extending the attacked targets to rook/queen/bishop and knight. We believe the primary tactical threats in real games come from sliding pieces, so we focused our network upgrade here while balancing the extra NPS overhead introduced by threat features.',
+                '.我们采用的是在Huggingface上以ODbL 1.0分发的Leela Chess Zero的数据集进行训练。对于网络架构的选择：我们为该网络添加了滑动子力的进攻和受攻威胁(Slider Threats)。不同于类似Stockfish的大多数引擎采用的全量威胁特征(Full Threats)，我们将进攻方棋子限定为城堡/皇后/主教。而被攻击的对象则扩展到城堡/皇后/主教 以及骑士。我们相信实际对弈中的主要威胁来源于滑动子力产生的威胁，而我们则将网络升级的重点放在此处，同时综合考虑了威胁特征产生的额外NPS开销，并做了平衡。',
+                "L'entraînement s'appuie sur le jeu de données Leela Chess Zero distribué sur Hugging Face sous licence ODbL 1.0. Concernant l'architecture, nous avons ajouté des menaces de pièces glissantes (Slider Threats). Contrairement à la plupart des moteurs comme Stockfish qui utilisent des menaces complètes (Full Threats), nous limitons les pièces attaquantes aux tours, dames et fous, tout en étendant les cibles attaquées aux tours, dames, fous et cavaliers. Nous estimons que les principales menaces en partie réelle proviennent des pièces glissantes, et avons ainsi concentré la mise à niveau du réseau sur cet aspect tout en équilibrant le surcoût NPS lié aux caractéristiques de menace."
+              )}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+          <div className="md:col-span-7 rounded-2xl bg-[#F2F2EF]/90 border border-[#181A1F]/8 px-5 py-4 sm:px-6 sm:py-5 text-[13px] sm:text-[13.5px] leading-relaxed text-[#2D3139] flex items-center">
+            <p>
+              {lang === 'zh' ? (
+                <>
+                  训练器与具体推荐要求：对于当前网络，我们推荐使用Leela Chess Zero T80（经过强大的BT4 Transformer网络进行重新打分）的数据包进行训练，同时我们建议您在下载数据集时采用Histfix后缀的训练包，同时避免下载带有q后缀名的Binpack文件。Histfix的打分数据考虑了棋局进行的过程和历史，在某些局面下，他与不包含histfix的打分可能存在些许偏差。同时，我们强烈建议您同时采用{' '}
+                  <a
+                    href="https://hf-mirror.com/datasets/vondele/master-binpacks_relabel"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#0284C7] hover:text-[#0369A1] underline underline-offset-2 break-all"
+                  >
+                    https://hf-mirror.com/datasets/vondele/master-binpacks_relabel
+                  </a>{' '}
+                  链接当中的DFRC数据包和UHO数据包，来提供更丰富和多样的局面泛化能力。注意，DFRC和UHO的训练我们建议您过滤掉其处于2-6个子力区间的局面分布，转而采用T80数据集来补齐这一分布局面 。
+                </>
+              ) : lang === 'fr' ? (
+                <>
+                  Entraîneur et recommandations : pour ce réseau, nous recommandons les paquets Leela Chess Zero T80 (réévalués par le puissant réseau Transformer BT4), en choisissant les paquets avec le suffixe Histfix et en évitant les fichiers Binpack portant le suffixe q. Les scores Histfix tiennent compte du déroulement et de l&apos;historique de la partie, ce qui peut légèrement différer des scores sans histfix dans certaines positions. Nous recommandons également fortement d&apos;inclure les paquets DFRC et UHO disponibles sur{' '}
+                  <a
+                    href="https://hf-mirror.com/datasets/vondele/master-binpacks_relabel"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#0284C7] hover:text-[#0369A1] underline underline-offset-2 break-all"
+                  >
+                    https://hf-mirror.com/datasets/vondele/master-binpacks_relabel
+                  </a>{' '}
+                  afin d&apos;enrichir la diversité et la généralisation. Remarque : pour DFRC et UHO, nous conseillons de filtrer les positions comportant entre 2 et 6 pièces et d&apos;utiliser le jeu de données T80 pour couvrir cette tranche.
+                </>
+              ) : (
+                <>
+                  Trainer &amp; recommendations: for the current network, we recommend training with Leela Chess Zero T80 data packs (re-scored by the strong BT4 Transformer network). When downloading datasets, use packs with the Histfix suffix and avoid Binpack files with a q suffix. Histfix scores account for game progression and history, which can differ slightly from non-histfix evaluations in certain positions. We also strongly recommend combining DFRC and UHO data packs from{' '}
+                  <a
+                    href="https://hf-mirror.com/datasets/vondele/master-binpacks_relabel"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#0284C7] hover:text-[#0369A1] underline underline-offset-2 break-all"
+                  >
+                    https://hf-mirror.com/datasets/vondele/master-binpacks_relabel
+                  </a>{' '}
+                  for richer, more diverse position generalization. Note: for DFRC and UHO training, we recommend filtering out positions with 2–6 pieces and using the T80 dataset to fill that distribution instead.
+                </>
+              )}
+            </p>
+          </div>
+
+          <div className="md:col-span-5 flex flex-col gap-4">
+            <div className="flex-1 rounded-2xl bg-gradient-to-br from-[#F5F3FF]/90 to-[#ECFEFF]/90 border border-[#8B5CF6]/15 px-5 py-4 text-[13px] sm:text-[13.5px] leading-relaxed text-[#2D3139] flex items-center">
+              <p>
+                {tr(
+                  'Hardware recommendations: unless you are training a GPU-inference Transformer network like Leela, we strongly advise against Nvidia V100/A10 GPUs—they are expensive and very inefficient for NNUE training, sometimes even slower than mid-to-high-end laptop GPUs. We recommend Bullet with an RTX 4090 or better, at least 32 GB RAM, around 400 GB of storage, and more than 8 GB of VRAM.',
+                  '训练配置选择：若您并非在训练类似于Leela的基于GPU推理的TransFormer网络，我们强烈不建议您选择Nvidia V100/A10等GPU进行训练，其价格昂贵且对于NNUE训练来说效率极低，甚至未必强于少数笔记本的中高端显卡。我们建议您选择Bullet和RTX4090及以上的配置，搭配至少32GB内存和400G左右的存储空间，显存至少大于8GB。',
+                  "Choix matériel : sauf si vous entraînez un réseau Transformer sur GPU comme Leela, nous déconseillons fortement les GPU Nvidia V100/A10, coûteux et très peu efficaces pour l'entraînement NNUE (parfois moins rapides que certaines cartes graphiques d'ordinateurs portables). Nous recommandons Bullet avec une RTX 4090 ou supérieure, au moins 32 Go de RAM, environ 400 Go de stockage et plus de 8 Go de VRAM."
+                )}
+              </p>
+            </div>
+
+            <div className="flex-1 rounded-2xl bg-gradient-to-br from-[#FFFBEB]/90 to-[#FDF2F8]/90 border border-[#F59E0B]/20 px-5 py-4 text-[13px] sm:text-[13.5px] leading-relaxed text-[#2D3139] flex items-center">
+              <p>
+                {lang === 'zh' ? (
+                  <>
+                    对于SparkFish的训练脚本，详情参考{' '}
+                    <a
+                      href="https://github.com/Charles017001/Sparkfish-Net"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#7C3AED] hover:text-[#6D28D9] underline underline-offset-2 break-all"
+                    >
+                      https://github.com/Charles017001/Sparkfish-Net
+                    </a>
+                    仓库内的内容。当前网络训练时间和参考规模:使用RTX4090，总训练轮次为1000个SuperBatch。每个SuperBatch吞吐量为1亿局面。搭配32GB内存和12核心CPU的情况下，总用时在12小时左右。
+                  </>
+                ) : lang === 'fr' ? (
+                  <>
+                    Pour les scripts d&apos;entraînement de SparkFish, consultez le dépôt{' '}
+                    <a
+                      href="https://github.com/Charles017001/Sparkfish-Net"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#7C3AED] hover:text-[#6D28D9] underline underline-offset-2 break-all"
+                    >
+                      https://github.com/Charles017001/Sparkfish-Net
+                    </a>
+                    . Durée et échelle de référence : sur une RTX 4090, pour 1 000 SuperBatches (100 millions de positions par SuperBatch), avec 32 Go de RAM et un CPU 12 cœurs, l&apos;entraînement total prend environ 12 heures.
+                  </>
+                ) : (
+                  <>
+                    For SparkFish training scripts, see{' '}
+                    <a
+                      href="https://github.com/Charles017001/Sparkfish-Net"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#7C3AED] hover:text-[#6D28D9] underline underline-offset-2 break-all"
+                    >
+                      https://github.com/Charles017001/Sparkfish-Net
+                    </a>
+                    . Reference training time and scale: on an RTX 4090 over 1,000 SuperBatches (100 million positions per SuperBatch) with 32 GB RAM and a 12-core CPU, total training time is around 12 hours.
+                  </>
+                )}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      )}
+
+      {/* =====================================================================
           ONLINE WASM PLAY + PGN MISTAKE ANALYSIS (Combined Slide)
          ===================================================================== */}
       {showSlide('play-and-analyze') && (

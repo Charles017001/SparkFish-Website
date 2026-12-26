@@ -617,6 +617,7 @@ export default function App() {
   const HOME_SLIDES = [
     { id: 'hero', dotColor: '#F43F5E' },
     { id: 'how-and-history', dotColor: '#F59E0B' },
+    { id: 'nnue-architecture-section', dotColor: '#06B6D4' },
     { id: 'play-and-analyze', dotColor: '#10B981' },
     { id: 'dual-engines-section', dotColor: '#06B6D4' },
     { id: 'support-section', dotColor: '#F59E0B' },
