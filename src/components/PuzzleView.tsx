@@ -270,7 +270,7 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
       const res = await wasmEngine.analyzePly(
         {
           startFen: targetFen,
-          depth: 12,
+          depth: 20,
           newGame: true,
         },
         controller.signal
@@ -279,7 +279,7 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
       setAnalysisResult({
         bestMoveSan: uciToSan(targetFen, res.bestMove),
         evalText: formatWhiteEval(res.scoreCp, res.mateIn, sideToMove),
-        depth: res.depth || 12,
+        depth: res.depth || 20,
         pvSan: pvToSan(targetFen, res.pv || []),
       });
     } catch (err) {
