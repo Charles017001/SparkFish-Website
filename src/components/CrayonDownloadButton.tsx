@@ -9,8 +9,7 @@ interface CrayonDownloadButtonProps {
 }
 
 /**
- * Laboratory tech CTA capsule with tech-blue to indigo hairline border.
- * Transitions cleanly to a solid tech gradient with subtle glow on hover.
+ * Editorial hardcover button styled for the SparkFish field journal.
  */
 export const CrayonDownloadButton: React.FC<CrayonDownloadButtonProps> = ({
   onClick,
@@ -22,9 +21,7 @@ export const CrayonDownloadButton: React.FC<CrayonDownloadButtonProps> = ({
   const padClasses =
     size === 'sm' ? 'px-4 py-1.5 text-xs font-semibold' : 'px-6 py-3 text-sm font-semibold';
 
-  const wrapperClasses = `group relative inline-flex rounded-xl p-[1px] bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#4F46E5] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-8px_rgba(2,132,199,0.42)] active:translate-y-0 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7]/40 ${className}`;
-
-  const innerClasses = `relative inline-flex items-center justify-center gap-2 rounded-[11px] backdrop-blur-md bg-white/88 text-[#0F172A] group-hover:bg-transparent group-hover:text-white transition-all duration-300 ${padClasses}`;
+  const classes = `group inline-flex items-center justify-center gap-2 rounded-full bg-[#161616] hover:bg-[#1E3A8A] text-white border border-[#161616] hover:border-[#1E3A8A] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_22px_-8px_rgba(30,58,138,0.45)] active:translate-y-0 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A]/40 ${padClasses} ${className}`;
 
   if (href) {
     return (
@@ -32,16 +29,16 @@ export const CrayonDownloadButton: React.FC<CrayonDownloadButtonProps> = ({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className={wrapperClasses}
+        className={classes}
       >
-        <span className={innerClasses}>{children}</span>
+        {children}
       </a>
     );
   }
 
   return (
-    <button type="button" onClick={onClick} className={wrapperClasses}>
-      <span className={innerClasses}>{children}</span>
+    <button type="button" onClick={onClick} className={classes}>
+      {children}
     </button>
   );
 };

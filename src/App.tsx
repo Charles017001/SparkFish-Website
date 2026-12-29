@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { OverviewSection, AppLang } from './components/OverviewSection';
 import { LichessSection } from './components/LichessSection';
 import {
@@ -14,6 +14,7 @@ import {
 } from './components/DownloadSection';
 import { NnueNeuralBackground } from './components/NnueNeuralBackground';
 import { CrayonDownloadButton } from './components/CrayonDownloadButton';
+import { BookSticker, BookStickerKind } from './components/BookStickers';
 import { CloudPlayView } from './components/CloudPlayView';
 import { PgnAnalysisView } from './components/PgnAnalysisView';
 import { LichessLiveView } from './components/LichessLiveView';
@@ -615,16 +616,16 @@ export default function App() {
   const latestReleaseName = (latestRelease.name || `Spark ${latestVersionTag}`).trim();
 
   const HOME_SLIDES = [
-    { id: 'hero', dotColor: '#0284C7' },
-    { id: 'how-and-history', dotColor: '#4F46E5' },
-    { id: 'play-and-analyze', dotColor: '#0EA5E9' },
-    { id: 'dual-engines-section', dotColor: '#0284C7' },
-    { id: 'support-section', dotColor: '#4F46E5' },
-    { id: 'qa-section', dotColor: '#0EA5E9' },
-    { id: 'roadmap-section', dotColor: '#4F46E5' },
-    { id: 'lichess-section', dotColor: '#0284C7' },
-    { id: 'download-section', dotColor: '#0EA5E9' },
-    { id: 'changelog-section', dotColor: '#4F46E5' },
+    { id: 'hero', dotColor: '#2F54EB', tab: '01', sticker: 'king-spark' as BookStickerKind, cornerSticker: 'mountain-sun' as BookStickerKind },
+    { id: 'how-and-history', dotColor: '#FFD43B', tab: '02', raster: 'sticker-v1.png', cornerSticker: 'coffee-book' as BookStickerKind },
+    { id: 'play-and-analyze', dotColor: '#FF5B5B', tab: '03', sticker: 'crossed-knights' as BookStickerKind, cornerSticker: 'city-skyline' as BookStickerKind },
+    { id: 'dual-engines-section', dotColor: '#0F766E', tab: '04', sticker: 'neural-chip' as BookStickerKind, cornerSticker: 'lighthouse' as BookStickerKind },
+    { id: 'support-section', dotColor: '#FF5B5B', tab: '05', sticker: 'gpu-heart' as BookStickerKind, cornerSticker: 'sakura-cloud' as BookStickerKind },
+    { id: 'qa-section', dotColor: '#2F54EB', tab: '06', raster: 'sticker-v3.png', cornerSticker: 'tram-ticket' as BookStickerKind },
+    { id: 'roadmap-section', dotColor: '#0284C7', tab: '07', sticker: 'paper-plane' as BookStickerKind, cornerSticker: 'postage-compass' as BookStickerKind },
+    { id: 'lichess-section', dotColor: '#1E3A8A', tab: '08', sticker: 'trophy-star' as BookStickerKind, cornerSticker: 'camera-snap' as BookStickerKind },
+    { id: 'download-section', dotColor: '#D97706', tab: '09', sticker: 'treasure-crate' as BookStickerKind, cornerSticker: 'mountain-sun' as BookStickerKind },
+    { id: 'changelog-section', dotColor: '#2F54EB', tab: '10', raster: 'sticker-v4.png', cornerSticker: 'coffee-book' as BookStickerKind },
   ] as const;
 
   const activeSlide = HOME_SLIDES[homeSlideIdx] || HOME_SLIDES[0];
@@ -825,22 +826,18 @@ export default function App() {
       {/* Cool-white laboratory grid with real-time neural network canvas */}
       <NnueNeuralBackground pulseKey={activeSlide.id} />
 
-      {/* Top Navigation Bar */}
-      <header className="shrink-0 z-30 bg-[#F4F7FB]/80 backdrop-blur-md border-b border-[#0F172A]/8">
-        {/* Compact Release Announcement Banner */}
+      {/* Top Navigation Bar — Slim Bookmark Strip */}
+      <header className="shrink-0 z-30 bg-[#F4F0E6]/92 backdrop-blur-md border-b border-[#161616]/12">
+        {/* Compact Release Announcement Ribbon */}
         <a
           href="https://github.com/Charles017001/SparkFish/releases/tag/4.1-Alpha"
           target="_blank"
           rel="noopener noreferrer"
-          className="block w-full px-3 py-1 text-center text-[11px] sm:text-xs font-mono-tabular font-medium text-[#0F172A] border-b border-[#0284C7]/12 hover:text-[#0284C7] transition-colors"
-          style={{
-            background:
-              'linear-gradient(90deg, rgba(2,132,199,0.09), rgba(79,70,229,0.08), rgba(2,132,199,0.09))',
-          }}
+          className="block w-full px-3 py-1 text-center text-[11px] sm:text-xs font-mono-tabular font-semibold text-white hover:opacity-95 transition-opacity bg-[#1E3A8A]"
         >
           SparkFish 4.1 Alpha available now!Get it from Github,and start play!
         </a>
-        <div className="max-w-[1240px] mx-auto px-3.5 sm:px-8 lg:px-12 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-8">
+        <div className="max-w-[1260px] mx-auto px-3.5 sm:px-8 lg:px-10 h-12 sm:h-14 flex items-center justify-between gap-2 sm:gap-8">
           {/* Zone 1: Brand Logo & Wordmark */}
           <a
             href="#top"
@@ -1103,51 +1100,81 @@ export default function App() {
         </div>
       </header>
 
-      {/* Right-side Vertical Tech Progress Rail */}
-      <div className="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 hidden sm:flex flex-col items-center gap-2">
-        <span className="font-mono-tabular text-[10px] font-semibold text-[#0284C7] tracking-wider mb-1">
-          {String(homeSlideIdx + 1).padStart(2, '0')}
-        </span>
-        {HOME_SLIDES.map((slide, idx) => {
-          const isActive = idx === homeSlideIdx;
-          return (
-            <button
-              key={slide.id}
-              type="button"
-              onClick={() => goToHomeSlide(idx)}
-              aria-label={`Slide ${idx + 1}`}
-              className="group p-0.5 cursor-pointer focus:outline-none"
-            >
-              <motion.span
-                layout
-                animate={{
-                  height: isActive ? 22 : 6,
-                  opacity: isActive ? 1 : 0.25,
-                  backgroundColor: isActive ? slide.dotColor : '#0F172A',
-                }}
-                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                className="block w-[3px] rounded-full group-hover:opacity-70"
-                style={
-                  isActive
-                    ? { boxShadow: `0 0 10px ${slide.dotColor}80` }
-                    : undefined
-                }
-              />
-            </button>
-          );
-        })}
-        <span className="font-mono-tabular text-[10px] text-[#64748B] tracking-wider mt-1">
-          {String(HOME_SLIDES.length).padStart(2, '0')}
-        </span>
-      </div>
+      {/* Left / Right Circular Flip Buttons on Desk Margin */}
+      <button
+        type="button"
+        onClick={() => stepHomeSlide(-1)}
+        disabled={homeSlideIdx === 0}
+        aria-label="Previous spread"
+        className="fixed left-1.5 sm:left-2.5 top-1/2 -translate-y-1/2 z-30 hidden sm:flex w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-[#161616] border border-[#161616]/12 shadow-md hover:scale-105 disabled:opacity-25 disabled:hover:scale-100 transition-all items-center justify-center cursor-pointer"
+      >
+        <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+      </button>
+      <button
+        type="button"
+        onClick={() => stepHomeSlide(1)}
+        disabled={homeSlideIdx === HOME_SLIDES.length - 1}
+        aria-label="Next spread"
+        className="fixed right-1.5 sm:right-2.5 top-1/2 -translate-y-1/2 z-30 hidden sm:flex w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-[#161616] border border-[#161616]/12 shadow-md hover:scale-105 disabled:opacity-25 disabled:hover:scale-100 transition-all items-center justify-center cursor-pointer"
+      >
+        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+      </button>
 
-      {/* Main Fullpage Slide Container */}
+      {/* Main Fullpage Open-Book Spread Container */}
       <main
         id="top"
         ref={slideScrollRef}
-        className="relative z-10 flex-1 min-h-0 overflow-hidden flex flex-col"
+        className="relative z-10 flex-1 min-h-0 overflow-hidden flex items-center justify-center px-2 sm:px-11 lg:px-12 py-2 sm:py-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
       >
-        <div className="flex-1 min-h-0 w-full max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12 py-3 sm:py-6 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 flex flex-col justify-center">
+        <div className="relative w-full max-w-[1440px] h-full flex items-center justify-center">
+          {/* Peeking right-edge colored index tabs (desktop) */}
+          <div
+            aria-label="Book chapter tabs"
+            className="hidden lg:flex flex-col gap-1 absolute -right-5 top-1/2 -translate-y-1/2 z-10"
+          >
+            {HOME_SLIDES.map((slide, idx) => {
+              const isActive = idx === homeSlideIdx;
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => goToHomeSlide(idx)}
+                  aria-label={`Page ${slide.tab}`}
+                  style={{ backgroundColor: slide.dotColor }}
+                  className={`h-5 rounded-r-md font-mono-tabular text-[9px] font-bold flex items-center justify-end pr-1 transition-all duration-200 cursor-pointer shadow-xs ${
+                    slide.dotColor === '#FFD43B' ? 'text-[#161616]' : 'text-white'
+                  } ${
+                    isActive
+                      ? 'w-7 translate-x-1 shadow-md'
+                      : 'w-5 opacity-75 hover:opacity-100 hover:translate-x-0.5'
+                  }`}
+                >
+                  {slide.tab}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Open Stitched Hardcover Book Shell */}
+          <div className="relative z-20 sf-book-shell w-full h-full flex flex-col">
+            <div className="relative sf-book-page rounded-[20px] flex-1 min-h-0 overflow-hidden flex flex-col">
+              {/* Subtle center spine shadow (desktop) */}
+              <div
+                aria-hidden="true"
+                className="hidden lg:block pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-8 z-0 opacity-50"
+                style={{
+                  background:
+                    'linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,0.055) 49%, rgba(255,255,255,0.28) 51%, rgba(0,0,0,0))',
+                }}
+              />
+
+              {/* Compact top stamp bar inside book */}
+              <div className="relative z-10 shrink-0 px-4 sm:px-7 pt-2.5 pb-1 flex items-center justify-between text-[10px] font-mono-tabular tracking-[0.14em] text-[#64748B]">
+                <span>SPARKFISH JOURNAL · {activeSlide.tab} / {String(HOME_SLIDES.length).padStart(2, '0')}</span>
+                <span className="hidden sm:inline uppercase">{activeSlide.id.replace('-section', '').replace(/-/g, ' ')}</span>
+              </div>
+
+              <div className="relative z-10 flex-1 min-h-0 px-4 sm:px-7 lg:px-9 pb-3 sm:pb-4 overflow-y-auto overflow-x-hidden flex flex-col justify-start">
           <AnimatePresence mode="wait" custom={homeSlideDir}>
             <motion.div
               key={activeSlide.id}
@@ -1156,7 +1183,7 @@ export default function App() {
               initial="enter"
               animate="center"
               exit="exit"
-              className="w-full"
+              className="w-full my-auto"
             >
               {activeSlide.id === 'lichess-section' ? (
                 <LichessSection
@@ -1266,10 +1293,43 @@ export default function App() {
               )}
             </motion.div>
           </AnimatePresence>
+              </div>
+            </div>
+          </div>
+
+          {/* Subtle secondary city/culture/nature sticker on top-left corner (desktop) */}
+          <motion.div
+            key={`tl-stk-${activeSlide.id}`}
+            initial={{ opacity: 0, scale: 0.78, rotate: 8 }}
+            animate={{ opacity: 1, scale: 1, rotate: homeSlideIdx % 2 === 0 ? -8 : 6 }}
+            transition={{ type: 'spring', stiffness: 240, damping: 20, delay: 0.08 }}
+            className="hidden xl:block pointer-events-none select-none absolute -top-4 -left-7 z-30"
+          >
+            <BookSticker kind={activeSlide.cornerSticker} className="w-[72px] h-[72px]" />
+          </motion.div>
+
+          {/* Contextual Die-Cut Sticker Perched on Book Corner (desktop) */}
+          <motion.div
+            key={`corner-stk-${activeSlide.id}`}
+            initial={{ opacity: 0, scale: 0.78, rotate: -10 }}
+            animate={{ opacity: 1, scale: 1, rotate: homeSlideIdx % 2 === 0 ? 7 : -6 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+            className="hidden xl:block pointer-events-none select-none absolute -bottom-5 -right-8 z-30"
+          >
+            {'raster' in activeSlide && activeSlide.raster ? (
+              <img
+                src={`${import.meta.env.BASE_URL}assets/${activeSlide.raster}`}
+                alt=""
+                className="w-28 h-28 object-contain drop-shadow-[0_12px_22px_rgba(15,23,42,0.28)]"
+              />
+            ) : 'sticker' in activeSlide ? (
+              <BookSticker kind={activeSlide.sticker} className="w-24 h-24" />
+            ) : null}
+          </motion.div>
         </div>
       </main>
 
-      {/* Subtle Scroll Next Cue */}
+      {/* Subtle Mobile Scroll Next Cue */}
       {homeSlideIdx < HOME_SLIDES.length - 1 && (
         <motion.button
           type="button"
@@ -1281,7 +1341,7 @@ export default function App() {
             opacity: { duration: 0.6, delay: 0.6 },
             y: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' },
           }}
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 p-1.5 rounded-full text-[#181A1F] hover:opacity-100 transition-opacity cursor-pointer"
+          className="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 sm:hidden p-1.5 rounded-full text-[#161616] hover:opacity-100 transition-opacity cursor-pointer"
         >
           <ChevronDown className="w-5 h-5" />
         </motion.button>

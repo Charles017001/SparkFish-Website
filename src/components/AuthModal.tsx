@@ -128,43 +128,41 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           transition={{ duration: 0.28, ease: MODAL_EASE }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/28 backdrop-blur-[10px] p-4 sm:p-6"
         >
-          {/* Crisp 1px Tech-Blue to Indigo Edge Shell */}
+          {/* Cobalt-Navy Hardcover Card Shell */}
           <motion.div
             onClick={(e) => e.stopPropagation()}
             initial={{ opacity: 0, y: 24, scale: 0.96, filter: 'blur(10px)' }}
             animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
             exit={{ opacity: 0, y: 16, scale: 0.97, filter: 'blur(8px)' }}
             transition={{ duration: 0.52, ease: MODAL_EASE }}
-            className="relative w-full max-w-[820px] p-[1px] rounded-[24px] spark-rainbow-border shadow-[0_32px_80px_-20px_rgba(15,23,42,0.28),0_0_50px_-20px_rgba(2,132,199,0.28)]"
+            className="relative w-full max-w-[820px] p-[5px] rounded-[24px] bg-[#1E3A8A] shadow-[0_32px_74px_-20px_rgba(15,23,42,0.42)]"
           >
-            {/* Floating Frosted Close Button */}
+            {/* Floating Close Button */}
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="absolute top-4 right-4 z-30 w-9 h-9 rounded-xl bg-white/80 hover:bg-[#0F172A] text-[#475569] hover:text-white border border-[#0F172A]/10 backdrop-blur-md flex items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer"
+              className="absolute top-4 right-4 z-30 w-9 h-9 rounded-full bg-white hover:bg-[#161616] text-[#161616] hover:text-white border border-[#161616]/12 flex items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
-            <div className="rounded-[23px] max-h-[90dvh] overflow-y-auto md:overflow-hidden bg-white/94 backdrop-blur-2xl grid grid-cols-1 md:grid-cols-12">
-              {/* LEFT: Cool-White Neural Lab Stage */}
+            <div className="rounded-[19px] max-h-[90dvh] overflow-y-auto md:overflow-hidden bg-[#F4F0E6] grid grid-cols-1 md:grid-cols-12">
+              {/* LEFT: Cobalt Library Passport Cover Stage */}
               <div
                 onMouseMove={handlePanelMove}
                 onMouseLeave={() => setParallax({ x: 0, y: 0 })}
-                className="relative md:col-span-5 min-h-[156px] md:min-h-[460px] overflow-hidden flex flex-col justify-between p-6 sm:p-7 select-none border-b md:border-b-0 md:border-r border-[#0F172A]/8"
-                style={{
-                  background: [
-                    'radial-gradient(75% 65% at 18% 18%, rgba(2, 132, 199, 0.14), transparent 70%)',
-                    'radial-gradient(75% 68% at 85% 86%, rgba(79, 70, 229, 0.16), transparent 72%)',
-                    'linear-gradient(155deg, #F8FAFC 0%, #EEF2FF 100%)',
-                  ].join(', '),
-                }}
+                className="relative md:col-span-5 min-h-[156px] md:min-h-[460px] overflow-hidden flex flex-col justify-between p-6 sm:p-7 select-none bg-[#2F54EB] text-white"
               >
-                {/* Engineering grid overlay */}
+                {/* Faint stitched grid */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 sf-tech-grid opacity-90"
+                  className="pointer-events-none absolute inset-0 opacity-15"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(to right, #FFFFFF 1px, transparent 1px), linear-gradient(to bottom, #FFFFFF 1px, transparent 1px)',
+                    backgroundSize: '28px 28px',
+                  }}
                 />
 
                 {/* Top Wordmark */}
@@ -172,72 +170,33 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <img
                     src={`${import.meta.env.BASE_URL}assets/Logo.png`}
                     alt="SparkFish"
-                    className="w-7 h-7 rounded-lg object-cover border border-[#0F172A]/10 shadow-xs"
+                    className="w-7 h-7 rounded-lg object-cover border border-white/30 shadow-xs"
                   />
-                  <span className="font-display text-lg font-bold tracking-tight text-[#0F172A]">
+                  <span className="font-editorial italic text-lg font-bold tracking-tight text-white">
                     SparkFish
                   </span>
                 </div>
 
-                {/* Center Floating Glass Logo Sculpture (desktop) */}
+                {/* Center Floating Sticker / Emblem */}
                 <div className="relative z-10 hidden md:flex items-center justify-center my-auto py-4">
                   <motion.div
                     animate={{ x: parallax.x, y: parallax.y }}
                     transition={{ type: 'spring', stiffness: 120, damping: 18 }}
                     className="relative w-44 h-44 flex items-center justify-center"
                   >
-                    <svg
-                      viewBox="0 0 200 200"
-                      className="absolute inset-0 w-full h-full opacity-60"
-                      aria-hidden="true"
-                    >
-                      <ellipse
-                        cx="100"
-                        cy="100"
-                        rx="82"
-                        ry="34"
-                        transform="rotate(-24 100 100)"
-                        fill="none"
-                        stroke="url(#sfOrbitGrad)"
-                        strokeWidth="1.2"
-                      />
-                      <ellipse
-                        cx="100"
-                        cy="100"
-                        rx="72"
-                        ry="26"
-                        transform="rotate(32 100 100)"
-                        fill="none"
-                        stroke="url(#sfOrbitGrad)"
-                        strokeWidth="1"
-                        opacity="0.75"
-                      />
-                      <defs>
-                        <linearGradient id="sfOrbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#0284C7" />
-                          <stop offset="50%" stopColor="#0EA5E9" />
-                          <stop offset="100%" stopColor="#4F46E5" />
-                        </linearGradient>
-                      </defs>
-                    </svg>
-
-                    <motion.div
+                    <motion.img
                       animate={{ y: [0, -6, 0] }}
-                      transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut' }}
-                      className="relative w-28 h-28 rounded-2xl bg-white/75 backdrop-blur-xl border border-[#0284C7]/20 shadow-[0_20px_50px_-14px_rgba(2,132,199,0.28),inset_0_1px_1px_rgba(255,255,255,0.95)] flex items-center justify-center p-3"
-                    >
-                      <img
-                        src={`${import.meta.env.BASE_URL}assets/Logo.png`}
-                        alt="SparkFish"
-                        className="w-full h-full object-contain rounded-xl"
-                      />
-                    </motion.div>
+                      transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
+                      src={`${import.meta.env.BASE_URL}assets/sticker-v4.png`}
+                      alt="SparkFish"
+                      className="w-40 h-40 object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.28)]"
+                    />
                   </motion.div>
                 </div>
 
                 {/* Bottom Compact Badge */}
                 <div className="relative z-10 pt-3 md:pt-0">
-                  <div className="inline-flex px-3.5 py-1.5 rounded-lg bg-white/80 backdrop-blur-md border border-[#0F172A]/10 text-[11px] font-mono-tabular font-medium text-[#334155]">
+                  <div className="inline-flex px-3.5 py-1.5 rounded-full bg-white/18 border border-white/30 text-[11px] font-mono-tabular font-medium text-white">
                     Sync PGN files and analysis result
                   </div>
                 </div>

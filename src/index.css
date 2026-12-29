@@ -58,15 +58,36 @@
   background-size: 40px 40px;
 }
 
-/* Crisp frosted laboratory panel */
+/* Crisp frosted laboratory panel — adapted to warm matte journal card */
 .sf-tech-panel {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(15, 23, 42, 0.085);
+  background: #F4F0E6;
+  border: 1px solid rgba(22, 22, 22, 0.12);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 10px 30px -18px rgba(15, 23, 42, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 10px 24px -16px rgba(15, 23, 42, 0.22);
+}
+
+/* Open stitched book surface helpers */
+.sf-book-shell {
+  background: #1E3A8A;
+  border-radius: 26px;
+  padding: 6px;
+  box-shadow:
+    0 28px 64px -20px rgba(15, 23, 42, 0.34),
+    0 6px 18px -6px rgba(15, 23, 42, 0.18);
+}
+
+.sf-book-page {
+  background-color: #F4F0E6;
+  color: #161616;
+}
+
+.sf-paper-sheet {
+  background-color: #F4F0E6;
+  border: 1px solid rgba(22, 22, 22, 0.14);
+  box-shadow:
+    0 18px 42px -18px rgba(15, 23, 42, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 /* Soft radial fade mask for the faint hero chessboard backdrop */

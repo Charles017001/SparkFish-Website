@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, ChevronDown } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  BookOpen,
+  X,
+} from 'lucide-react';
 import { AppLang } from './OverviewSection';
 
 interface HistoryCanvasViewProps {
@@ -17,33 +23,55 @@ interface ChapterDetail {
   closingParagraph?: string;
 }
 
+interface ChapterStamp {
+  code: string;
+  label: string;
+  color: string;
+  rotate: number;
+}
+
 interface HistoryChapter {
   id: string;
+  pageTag: string;
   version: string;
   subtitle: string;
-  fullTitle: string;
-  accentGradient: string;
-  dotColor: string;
-  washBackground: string;
-  detail?: ChapterDetail;
+  heroMetric: string;
+  heroUnit: string;
+  subMetric: string;
+  subUnit: string;
+  leftBg: string;
+  leftText: string;
+  leftMuted: string;
+  accentColor: string;
+  stickerSrc: string;
+  stickerAlt: string;
+  stamps: ChapterStamp[];
+  detail: ChapterDetail;
 }
 
 const CHAPTERS: HistoryChapter[] = [
   {
     id: 'v1',
+    pageTag: 'Nº 01 · ORIGIN',
     version: '1.x versions',
     subtitle: 'Start of the chess engine dev',
-    fullTitle: '1.x versions-Start of the chess engine dev',
-    accentGradient: 'from-[#F43F5E] via-[#F59E0B] to-[#FBBF24]',
-    dotColor: '#F43F5E',
-    washBackground: [
-      'radial-gradient(50% 40% at 0% 0%, rgba(244, 63, 94, 0.16), transparent 72%)',
-      'radial-gradient(48% 36% at 100% 0%, rgba(245, 158, 11, 0.15), transparent 72%)',
-      'radial-gradient(44% 36% at 0% 100%, rgba(251, 191, 36, 0.12), transparent 72%)',
-      'radial-gradient(46% 38% at 100% 100%, rgba(16, 185, 129, 0.11), transparent 72%)',
-      'radial-gradient(40% 22% at 50% 0%, rgba(244, 63, 94, 0.08), transparent 75%)',
-      'radial-gradient(40% 22% at 50% 100%, rgba(245, 158, 11, 0.08), transparent 75%)',
-    ].join(', '),
+    heroMetric: '1.x',
+    heroUnit: 'from sparring idea to SPRT-tested engine',
+    subMetric: '+100',
+    subUnit: 'Elo gained via Texel tuning in 1.4.1',
+    leftBg: '#FF5B5B',
+    leftText: '#161616',
+    leftMuted: 'rgba(22, 22, 22, 0.72)',
+    accentColor: '#FF5B5B',
+    stickerSrc: `${import.meta.env.BASE_URL}assets/sticker-v1.png`,
+    stickerAlt: 'SparkFish 1.x explorer sticker',
+    stamps: [
+      { code: '1.0', label: '1800–1900', color: '#1E3A8A', rotate: -6 },
+      { code: '1.3', label: 'FIRST NNUE', color: '#B91C1C', rotate: 4 },
+      { code: 'HCE', label: 'CLASSICAL', color: '#0F766E', rotate: -3 },
+      { code: '1.4', label: 'TEXEL +100', color: '#1E40AF', rotate: 5 },
+      { code: 'SPRT', label: 'H1 PASSED', color: '#161616', rotate: -4 },
+    ],
     detail: {
       line1: '1.0-1.4.1',
       line2: 'The discovery between NNUE and Classical eval',
@@ -60,19 +88,26 @@ const CHAPTERS: HistoryChapter[] = [
   },
   {
     id: 'v3',
+    pageTag: 'Nº 02 · REWRITE',
     version: '3.x versions',
     subtitle: 'NNUE series and search improvements',
-    fullTitle: '3.x versions-NNUE series and search improvements',
-    accentGradient: 'from-[#10B981] via-[#06B6D4] to-[#3B82F6]',
-    dotColor: '#06B6D4',
-    washBackground: [
-      'radial-gradient(50% 40% at 0% 0%, rgba(16, 185, 129, 0.15), transparent 72%)',
-      'radial-gradient(48% 36% at 100% 0%, rgba(6, 182, 212, 0.16), transparent 72%)',
-      'radial-gradient(46% 38% at 0% 100%, rgba(59, 130, 246, 0.12), transparent 72%)',
-      'radial-gradient(46% 38% at 100% 100%, rgba(16, 185, 129, 0.13), transparent 72%)',
-      'radial-gradient(42% 20% at 50% 0%, rgba(6, 182, 212, 0.09), transparent 75%)',
-      'radial-gradient(42% 20% at 50% 100%, rgba(59, 130, 246, 0.08), transparent 75%)',
-    ].join(', '),
+    heroMetric: '+400',
+    heroUnit: 'Elo leap over 1.4.1 with modern pruning',
+    subMetric: '6',
+    subUnit: 'streamlined core source files in pure rewrite',
+    leftBg: '#FFD43B',
+    leftText: '#161616',
+    leftMuted: 'rgba(22, 22, 22, 0.72)',
+    accentColor: '#D97706',
+    stickerSrc: `${import.meta.env.BASE_URL}assets/sticker-v3.png`,
+    stickerAlt: 'SparkFish 3.x NNUE engineer sticker',
+    stamps: [
+      { code: '3.0', label: 'HALFKAV2', color: '#0F766E', rotate: 4 },
+      { code: '1024', label: 'L1 LAYER', color: '#1E3A8A', rotate: -5 },
+      { code: '3.1', label: 'PRUNING', color: '#B45309', rotate: 3 },
+      { code: '3.2.1', label: 'SPSA +20', color: '#161616', rotate: -4 },
+      { code: 'LC0', label: 'DATASET', color: '#0369A1', rotate: 5 },
+    ],
     detail: {
       line1: '3.0-3.2.1',
       line2: 'Pure rewrite and the NNUE eval',
@@ -86,19 +121,26 @@ const CHAPTERS: HistoryChapter[] = [
   },
   {
     id: 'v4',
+    pageTag: 'Nº 03 · NEXT GEN',
     version: '4.x versions',
     subtitle: 'Custom options,and elite performance',
-    fullTitle: '4.x versions-Custom options,and elite performance',
-    accentGradient: 'from-[#3B82F6] via-[#8B5CF6] to-[#F43F5E]',
-    dotColor: '#8B5CF6',
-    washBackground: [
-      'radial-gradient(50% 40% at 0% 0%, rgba(59, 130, 246, 0.15), transparent 72%)',
-      'radial-gradient(48% 36% at 100% 0%, rgba(139, 92, 246, 0.16), transparent 72%)',
-      'radial-gradient(46% 38% at 0% 100%, rgba(244, 63, 94, 0.12), transparent 72%)',
-      'radial-gradient(48% 38% at 100% 100%, rgba(139, 92, 246, 0.14), transparent 72%)',
-      'radial-gradient(42% 20% at 50% 0%, rgba(59, 130, 246, 0.09), transparent 75%)',
-      'radial-gradient(42% 20% at 50% 100%, rgba(244, 63, 94, 0.08), transparent 75%)',
-    ].join(', '),
+    heroMetric: '4.x',
+    heroUnit: 'dual-track release strategy: 4.0 & 4.1',
+    subMetric: 'CCRL',
+    subUnit: 'cloud-trained networks & human-style options',
+    leftBg: '#2F54EB',
+    leftText: '#F8FAFC',
+    leftMuted: 'rgba(248, 250, 252, 0.78)',
+    accentColor: '#2F54EB',
+    stickerSrc: `${import.meta.env.BASE_URL}assets/sticker-v4.png`,
+    stickerAlt: 'SparkFish 4.x crowned fish sticker',
+    stamps: [
+      { code: '4.0', label: 'K32H3 NET', color: '#1E3A8A', rotate: -4 },
+      { code: 'GPU', label: 'CLOUD TRAIN', color: '#B45309', rotate: 5 },
+      { code: '4.1', label: 'BULLET NET', color: '#0F766E', rotate: -3 },
+      { code: '960', label: 'CHESS960', color: '#B91C1C', rotate: 4 },
+      { code: 'TB', label: 'TABLEBASE', color: '#161616', rotate: -5 },
+    ],
     detail: {
       line1: '4.0 to 4.x',
       line2: 'Elite performance,and custom options and ideas',
@@ -112,36 +154,33 @@ const CHAPTERS: HistoryChapter[] = [
   },
 ];
 
-const SLIDE_EASE = [0.22, 1, 0.36, 1] as const;
+const SPREAD_EASE = [0.22, 1, 0.36, 1] as const;
 
-const slideVariants = {
-  enter: (direction: number) => ({
-    y: direction > 0 ? '14vh' : '-14vh',
-    opacity: 0,
-    scale: 0.965,
-    filter: 'blur(12px)',
-  }),
-  center: {
-    y: 0,
-    opacity: 1,
-    scale: 1,
-    filter: 'blur(0px)',
-    transition: {
-      duration: 0.85,
-      ease: SLIDE_EASE,
-    },
-  },
-  exit: (direction: number) => ({
-    y: direction > 0 ? '-12vh' : '12vh',
+const spreadVariants = {
+  enter: (dir: number) => ({
+    x: dir > 0 ? 48 : -48,
     opacity: 0,
     scale: 0.975,
-    filter: 'blur(10px)',
-    transition: {
-      duration: 0.65,
-      ease: SLIDE_EASE,
-    },
+    rotateY: dir > 0 ? -4 : 4,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    scale: 1,
+    rotateY: 0,
+    transition: { duration: 0.5, ease: SPREAD_EASE },
+  },
+  exit: (dir: number) => ({
+    x: dir > 0 ? -44 : 44,
+    opacity: 0,
+    scale: 0.975,
+    rotateY: dir > 0 ? 4 : -4,
+    transition: { duration: 0.34, ease: SPREAD_EASE },
   }),
 };
+
+const H_TICKS = Array.from({ length: 22 }, (_, i) => i + 1);
+const V_TICKS = Array.from({ length: 10 }, (_, i) => i + 1);
 
 export const HistoryCanvasView: React.FC<HistoryCanvasViewProps> = ({
   lang,
@@ -152,16 +191,17 @@ export const HistoryCanvasView: React.FC<HistoryCanvasViewProps> = ({
 
   const [[activeIndex, direction], setSlide] = useState<[number, number]>([0, 1]);
   const [openDetailId, setOpenDetailId] = useState<string | null>(null);
-  const lockUntilRef = useRef<number>(0);
-  const touchStartYRef = useRef<number | null>(null);
+  const lockRef = useRef(0);
+  const touchXRef = useRef<number | null>(null);
 
+  const chapter = CHAPTERS[activeIndex];
   const openDetailChapter = openDetailId
-    ? CHAPTERS.find((c) => c.id === openDetailId && c.detail) || null
+    ? CHAPTERS.find((c) => c.id === openDetailId) || null
     : null;
 
   const goToIndex = useCallback((nextIdx: number) => {
+    const clamped = Math.max(0, Math.min(CHAPTERS.length - 1, nextIdx));
     setSlide(([curr]) => {
-      const clamped = Math.max(0, Math.min(CHAPTERS.length - 1, nextIdx));
       if (clamped === curr) return [curr, 0];
       return [clamped, clamped > curr ? 1 : -1];
     });
@@ -169,365 +209,422 @@ export const HistoryCanvasView: React.FC<HistoryCanvasViewProps> = ({
 
   const stepSlide = useCallback(
     (delta: number) => {
+      if (openDetailId) return;
       const now = Date.now();
-      if (now < lockUntilRef.current) return;
-      lockUntilRef.current = now + 780;
+      if (now < lockRef.current) return;
+      lockRef.current = now + 420;
       setSlide(([curr]) => {
-        const next = Math.max(0, Math.min(CHAPTERS.length - 1, curr + delta));
-        if (next === curr) return [curr, 0];
-        return [next, delta > 0 ? 1 : -1];
+        const next = (curr + delta + CHAPTERS.length) % CHAPTERS.length;
+        return [next, delta >= 0 ? 1 : -1];
       });
     },
-    []
+    [openDetailId]
   );
 
-  // Wheel gesture switching (disabled while reading detail article)
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    if (openDetailChapter) return;
-    if (Math.abs(e.deltaY) < 18) return;
-    stepSlide(e.deltaY > 0 ? 1 : -1);
-  };
-
-  // Touch swipe switching (disabled while reading detail article)
-  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (openDetailChapter) return;
-    touchStartYRef.current = e.touches[0]?.clientY ?? null;
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (openDetailChapter) return;
-    const startY = touchStartYRef.current;
-    touchStartYRef.current = null;
-    if (startY === null) return;
-    const endY = e.changedTouches[0]?.clientY ?? startY;
-    const diff = startY - endY;
-    if (Math.abs(diff) < 42) return;
-    stepSlide(diff > 0 ? 1 : -1);
-  };
-
-  // Keyboard navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (openDetailChapter) {
-          setOpenDetailId(null);
-        } else {
-          onBack();
-        }
-        return;
-      }
-      if (openDetailChapter) return;
-      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
-        e.preventDefault();
+        if (openDetailId) setOpenDetailId(null);
+        else onBack();
+      } else if (!openDetailId && e.key === 'ArrowRight') {
         stepSlide(1);
-      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-        e.preventDefault();
+      } else if (!openDetailId && e.key === 'ArrowLeft') {
         stepSlide(-1);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [stepSlide, onBack, openDetailChapter]);
+  }, [openDetailId, onBack, stepSlide]);
 
-  const chapter = CHAPTERS[activeIndex];
-  const subtitleWords = chapter.subtitle.split(/\s+/);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (openDetailId || touchXRef.current === null) return;
+    const dx = touchXRef.current - (e.changedTouches[0]?.clientX ?? touchXRef.current);
+    touchXRef.current = null;
+    if (Math.abs(dx) > 48) {
+      stepSlide(dx > 0 ? 1 : -1);
+    }
+  };
 
   return (
     <div
-      className="relative h-dvh w-screen overflow-hidden bg-white text-[#181A1F] select-none"
-      onWheel={handleWheel}
+      className="relative h-dvh w-full overflow-hidden select-none flex flex-col justify-between"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
+      style={{
+        backgroundColor: '#EEF2F7',
+        backgroundImage: [
+          'radial-gradient(circle at 14% 18%, rgba(255, 182, 182, 0.24), transparent 44%)',
+          'radial-gradient(circle at 86% 20%, rgba(186, 230, 253, 0.34), transparent 46%)',
+          'radial-gradient(circle at 78% 84%, rgba(253, 230, 138, 0.26), transparent 48%)',
+          'radial-gradient(circle at 22% 82%, rgba(199, 210, 254, 0.28), transparent 46%)',
+          'radial-gradient(rgba(100, 116, 139, 0.18) 1px, transparent 1px)',
+        ].join(', '),
+        backgroundSize: '100% 100%, 100% 100%, 100% 100%, 100% 100%, 28px 28px',
+      }}
     >
-      {/* Animated Soft Pastel Multicolor Edge Wash */}
-      <motion.div
-        aria-hidden="true"
-        key={`wash-${chapter.id}`}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 1.0, ease: SLIDE_EASE }}
-        className="pointer-events-none absolute inset-0"
-        style={{ background: chapter.washBackground }}
-      />
-
-      {/* Base subtle pastel corner wash so transitions stay seamless */}
+      {/* Subtle light studio frame and index numbers */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: [
-            'radial-gradient(46% 36% at 0% 0%, rgba(244, 63, 94, 0.08), transparent 72%)',
-            'radial-gradient(46% 36% at 100% 0%, rgba(245, 158, 11, 0.08), transparent 72%)',
-            'radial-gradient(46% 38% at 0% 100%, rgba(16, 185, 129, 0.08), transparent 72%)',
-            'radial-gradient(46% 38% at 100% 100%, rgba(139, 92, 246, 0.09), transparent 72%)',
-          ].join(', '),
-        }}
-      />
-
-      {/* Delicate Pastel Gradient Hairline Frame */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 p-[3px]"
-        style={{
-          background:
-            'linear-gradient(135deg, rgba(244,63,94,0.38), rgba(245,158,11,0.32), rgba(16,185,129,0.32), rgba(6,182,212,0.34), rgba(59,130,246,0.34), rgba(139,92,246,0.38))',
-          WebkitMask:
-            'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-          WebkitMaskComposite: 'xor',
-          maskComposite: 'exclude',
-        }}
-      />
-
-      {/* Subtle Soft Inner Border Vignette */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          boxShadow:
-            'inset 0 0 90px -28px rgba(139, 92, 246, 0.14), inset 0 0 110px -36px rgba(6, 182, 212, 0.12)',
-        }}
-      />
-
-      {/* Floating Back Button */}
-      <motion.button
-        type="button"
-        onClick={() => {
-          if (openDetailChapter) {
-            setOpenDetailId(null);
-          } else {
-            onBack();
-          }
-        }}
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: SLIDE_EASE }}
-        className="fixed top-5 left-5 z-40 px-4 py-2 rounded-full bg-white/85 hover:bg-[#181A1F] text-[#181A1F] hover:text-white border border-[#181A1F]/10 text-xs font-medium inline-flex items-center gap-2 backdrop-blur-md shadow-xs transition-colors cursor-pointer"
+        className="pointer-events-none fixed inset-3 sm:inset-5 border border-[#64748B]/20 rounded-xl hidden sm:block"
       >
-        <ArrowLeft className="w-3.5 h-3.5" />
-        <span>{tr('Back', '返回', 'Retour')}</span>
-      </motion.button>
-
-      {/* Right-side Vertical Pagination Dots (hidden while reading detail article) */}
-      {!openDetailChapter && (
-        <div className="fixed right-5 sm:right-8 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-3">
-          {CHAPTERS.map((item, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => goToIndex(idx)}
-                aria-label={item.fullTitle}
-                className="group p-1 cursor-pointer focus:outline-none"
-              >
-                <motion.span
-                  layout
-                  animate={{
-                    height: isActive ? 28 : 8,
-                    opacity: isActive ? 1 : 0.3,
-                    backgroundColor: isActive ? item.dotColor : '#181A1F',
-                  }}
-                  transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                  className="block w-2 rounded-full group-hover:opacity-80"
-                />
-              </button>
-            );
-          })}
+        <div className="absolute -top-3.5 left-4 right-4 flex justify-between text-[9px] font-mono-tabular text-[#64748B]/65">
+          {H_TICKS.map((n) => (
+            <span key={`t-${n}`}>{n}</span>
+          ))}
         </div>
+        <div className="absolute -bottom-3.5 left-4 right-4 flex justify-between text-[9px] font-mono-tabular text-[#64748B]/65">
+          {H_TICKS.map((n) => (
+            <span key={`b-${n}`}>{n}</span>
+          ))}
+        </div>
+        <div className="absolute top-4 bottom-4 -left-3.5 flex flex-col justify-between text-[9px] font-mono-tabular text-[#64748B]/65">
+          {V_TICKS.map((n) => (
+            <span key={`l-${n}`}>{n}</span>
+          ))}
+        </div>
+        <div className="absolute top-4 bottom-4 -right-3.5 flex flex-col justify-between text-[9px] font-mono-tabular text-[#64748B]/65">
+          {V_TICKS.map((n) => (
+            <span key={`r-${n}`}>{n}</span>
+          ))}
+        </div>
+      </div>
+
+      {/* Top Controls */}
+      <header className="relative z-30 shrink-0 px-4 sm:px-8 pt-4 sm:pt-7 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => {
+            if (openDetailId) setOpenDetailId(null);
+            else onBack();
+          }}
+          aria-label="Back"
+          className="w-10 h-10 rounded-full bg-white text-[#161616] shadow-md hover:scale-105 transition-transform flex items-center justify-center cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+        </button>
+
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 text-[#161616] text-xs font-mono-tabular font-semibold shadow-md">
+          <span>SPARKFISH LOG</span>
+          <span className="opacity-35">·</span>
+          <span>
+            {String(activeIndex + 1).padStart(2, '0')} / {String(CHAPTERS.length).padStart(2, '0')}
+          </span>
+        </div>
+      </header>
+
+      {/* Left / Right Circular Flip Buttons */}
+      {!openDetailChapter && (
+        <>
+          <button
+            type="button"
+            onClick={() => stepSlide(-1)}
+            aria-label="Previous chapter"
+            className="fixed left-3 sm:left-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white text-[#161616] shadow-lg hover:scale-105 transition-transform flex items-center justify-center cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => stepSlide(1)}
+            aria-label="Next chapter"
+            className="fixed right-3 sm:right-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white text-[#161616] shadow-lg hover:scale-105 transition-transform flex items-center justify-center cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </>
       )}
 
-      {/* Fullscreen Animated Stage: Slide Overview vs. Editorial Detail View */}
-      <AnimatePresence mode="wait">
-        {openDetailChapter && openDetailChapter.detail ? (
-          <motion.article
-            key={`detail-${openDetailChapter.id}`}
-            initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: -16, filter: 'blur(8px)' }}
-            transition={{ duration: 0.7, ease: SLIDE_EASE }}
-            className="relative z-10 h-full w-full overflow-y-auto select-text px-5 sm:px-12 lg:px-16 pt-20 sm:pt-24 pb-16 sm:pb-20"
-          >
-            <div className="max-w-3xl mx-auto space-y-12">
-              {/* Centered Staggered Two-Line Italic Heading */}
-              <header className="flex flex-col items-center text-center gap-3 sm:gap-4 pt-4">
-                <motion.div
-                  initial={{ opacity: 0, y: 22, filter: 'blur(8px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{ duration: 0.75, delay: 0.08, ease: SLIDE_EASE }}
-                  className={`font-display italic font-bold text-5xl sm:text-6xl lg:text-7xl bg-gradient-to-r ${openDetailChapter.accentGradient} bg-clip-text text-transparent sm:-translate-x-8 leading-tight`}
-                >
-                  {openDetailChapter.detail.line1}
-                </motion.div>
+      {/* Main Notebook Spread Stage */}
+      <main className="relative z-20 flex-1 min-h-0 flex items-center justify-center px-4 sm:px-20 py-3 sm:py-6 overflow-hidden">
+        <AnimatePresence mode="wait" custom={direction}>
+          {openDetailChapter ? (
+            /* Open Detail Reading Spread */
+            <motion.div
+              key={`detail-${openDetailChapter.id}`}
+              initial={{ opacity: 0, scale: 0.96, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 12 }}
+              transition={{ duration: 0.42, ease: SPREAD_EASE }}
+              className="relative w-full max-w-[940px] max-h-full flex flex-col"
+            >
+              {/* Die-cut sticker perched on top-right corner */}
+              <img
+                src={openDetailChapter.stickerSrc}
+                alt={openDetailChapter.stickerAlt}
+                className="hidden md:block pointer-events-none select-none absolute -top-9 -right-10 w-24 h-24 object-contain z-30 rotate-6 drop-shadow-[0_10px_18px_rgba(0,0,0,0.28)]"
+              />
 
-                <motion.h1
-                  initial={{ opacity: 0, y: 22, filter: 'blur(8px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{ duration: 0.8, delay: 0.2, ease: SLIDE_EASE }}
-                  className="font-display italic font-semibold text-2xl sm:text-3xl lg:text-4xl text-[#181A1F]/90 sm:translate-x-6 leading-snug max-w-2xl"
-                >
-                  {openDetailChapter.detail.line2}
-                </motion.h1>
+              {/* Stitched Notebook Hard-Cover Frame */}
+              <div className="rounded-[24px] p-[6px] bg-[#1E3A8A] shadow-[0_30px_70px_-16px_rgba(0,0,0,0.48)] flex flex-col max-h-[calc(100dvh-8.5rem)] overflow-hidden">
+                <div className="rounded-[18px] bg-[#F4F0E6] text-[#1E1E1E] overflow-y-auto px-6 py-7 sm:px-11 sm:py-9 space-y-6 select-text">
+                  {/* Top Bar inside Detail Spread */}
+                  <div className="flex items-start justify-between gap-4 border-b border-[#1E1E1E]/12 pb-5">
+                    <div className="space-y-1">
+                      <span
+                        className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono-tabular font-bold tracking-wider text-white"
+                        style={{ backgroundColor: openDetailChapter.accentColor }}
+                      >
+                        {openDetailChapter.pageTag}
+                      </span>
+                      <h2 className="font-editorial italic text-3xl sm:text-4xl font-bold text-[#161616] leading-tight">
+                        {openDetailChapter.detail.line1}
+                      </h2>
+                      <p className="font-editorial italic text-base sm:text-lg text-[#4B5563]">
+                        {openDetailChapter.detail.line2}
+                      </p>
+                    </div>
 
-                <motion.span
-                  aria-hidden="true"
-                  initial={{ scaleX: 0, opacity: 0 }}
-                  animate={{ scaleX: 1, opacity: 1 }}
-                  transition={{ duration: 0.8, delay: 0.34, ease: SLIDE_EASE }}
-                  className={`mt-4 block h-[1.5px] w-32 sm:w-44 rounded-full origin-center bg-gradient-to-r ${openDetailChapter.accentGradient} opacity-65`}
-                />
-              </header>
+                    <button
+                      type="button"
+                      onClick={() => setOpenDetailId(null)}
+                      aria-label="Close detail"
+                      className="shrink-0 w-9 h-9 rounded-full bg-[#161616]/8 hover:bg-[#161616] text-[#161616] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
 
-              {/* Editorial Newspaper Body (Italic + Oversized Drop Cap) */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.38, ease: SLIDE_EASE }}
-                className="font-display italic text-[15.5px] sm:text-[18.5px] leading-[1.82] sm:leading-[1.95] text-[#181A1F]/88 space-y-6 sm:space-y-7 text-justify"
-              >
-                <p
-                  className={`first-letter:float-left first-letter:font-display first-letter:italic first-letter:font-bold first-letter:text-6xl sm:first-letter:text-7xl first-letter:leading-[0.82] first-letter:mr-3 first-letter:mt-1.5 ${
-                    openDetailChapter.id === 'v3'
-                      ? 'first-letter:text-[#06B6D4]'
-                      : openDetailChapter.id === 'v4'
-                      ? 'first-letter:text-[#8B5CF6]'
-                      : 'first-letter:text-[#F43F5E]'
-                  }`}
-                >
-                  {openDetailChapter.detail.leadParagraph}
-                </p>
+                  {/* Editorial Newspaper Copy (verbatim English) */}
+                  <div className="space-y-5 text-[15px] sm:text-[15.5px] leading-[1.82] text-[#262626] font-editorial italic">
+                    <p className="first-letter:float-left first-letter:text-5xl sm:first-letter:text-6xl first-letter:font-bold first-letter:leading-[0.82] first-letter:mr-2.5 first-letter:mt-1 first-letter:text-[#161616]">
+                      {openDetailChapter.detail.leadParagraph}
+                    </p>
 
-                {openDetailChapter.detail.paragraphs.map((para, pIdx) => (
-                  <p key={pIdx}>{para}</p>
-                ))}
+                    {openDetailChapter.detail.paragraphs.map((para, idx) => (
+                      <p key={idx}>{para}</p>
+                    ))}
 
-                {openDetailChapter.detail.subheading && (
-                  <div className="pt-4 space-y-4">
-                    <h2 className="font-display italic font-bold text-xl sm:text-2xl text-[#181A1F] text-left">
-                      {openDetailChapter.detail.subheading}
-                    </h2>
+                    {openDetailChapter.detail.subheading && (
+                      <h3
+                        className="pt-2 text-lg sm:text-xl font-bold"
+                        style={{ color: openDetailChapter.accentColor }}
+                      >
+                        {openDetailChapter.detail.subheading}
+                      </h3>
+                    )}
+
                     {openDetailChapter.detail.closingParagraph && (
                       <p>{openDetailChapter.detail.closingParagraph}</p>
                     )}
                   </div>
-                )}
-              </motion.div>
-            </div>
-          </motion.article>
-        ) : (
-          <motion.div
-            key="slide-overview"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.35, ease: SLIDE_EASE }}
-            className="relative z-10 h-full w-full flex items-center justify-center px-5 sm:px-14 lg:px-20"
-          >
-            <AnimatePresence mode="wait" custom={direction}>
-              <motion.section
-                key={chapter.id}
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                className="w-full max-w-4xl flex flex-col items-center text-center gap-6"
+
+                  <div className="pt-4 border-t border-[#1E1E1E]/10 flex justify-between items-center text-xs font-mono-tabular">
+                    <span className="text-[#6B7280]">SPARKFISH ARCHIVE</span>
+                    <button
+                      type="button"
+                      onClick={() => setOpenDetailId(null)}
+                      className="px-4 py-1.5 rounded-full bg-[#161616] text-white font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                    >
+                      {tr('Back to spread', '返回跨页', 'Retour')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          ) : (
+            /* Two-Page Open Field Notebook Spread */
+            <motion.div
+              key={chapter.id}
+              custom={direction}
+              variants={spreadVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              className="relative w-full max-w-[900px]"
+            >
+              {/* Decorative peeking ticket stub on top edge */}
+              <div
+                aria-hidden="true"
+                className="hidden sm:block absolute -top-5 right-[24%] bg-[#1E3A5F] text-white/90 text-[10px] font-mono-tabular px-3.5 py-1.5 rounded-t-md shadow-md rotate-[-2deg] z-0"
               >
-                {/* Subtle Chapter Index */}
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 0.55, y: 0 }}
-                  transition={{ duration: 0.65, delay: 0.12, ease: SLIDE_EASE }}
-                  className="font-mono-tabular italic text-xs tracking-[0.28em] text-[#181A1F]"
-                >
-                  {String(activeIndex + 1).padStart(2, '0')} /{' '}
-                  {String(CHAPTERS.length).padStart(2, '0')}
-                </motion.div>
+                Greetings from SparkFish
+              </div>
 
-                {/* Primary Italic Version Title */}
-                <h1 className="font-display italic font-bold tracking-tight leading-[1.12] flex flex-col items-center gap-3 sm:gap-4">
-                  <motion.span
-                    initial={{ opacity: 0, y: 26, filter: 'blur(8px)' }}
-                    animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                    transition={{ duration: 0.85, delay: 0.08, ease: SLIDE_EASE }}
-                    className={`text-4xl sm:text-6xl lg:text-7xl bg-gradient-to-r ${chapter.accentGradient} bg-clip-text text-transparent pb-1`}
-                  >
-                    {chapter.version}
-                  </motion.span>
-
-                  {/* Animated Expanding Pastel Hairline Divider */}
-                  <motion.span
-                    aria-hidden="true"
-                    initial={{ scaleX: 0, opacity: 0 }}
-                    animate={{ scaleX: 1, opacity: 1 }}
-                    transition={{ duration: 0.8, delay: 0.24, ease: SLIDE_EASE }}
-                    className={`block h-[2px] w-24 sm:w-36 rounded-full origin-center bg-gradient-to-r ${chapter.accentGradient} opacity-75`}
+              {/* Decorative peeking barcode stub on bottom edge */}
+              <div
+                aria-hidden="true"
+                className="hidden sm:flex items-center gap-1 absolute -bottom-5 right-[14%] bg-[#F4F0E6] border border-[#D4CFC2] px-3 py-1.5 rounded-b-md shadow-md rotate-[2deg] z-0"
+              >
+                {[3, 1, 2, 1, 4, 1, 2, 2, 1, 3, 1, 2, 1, 3, 1, 1, 2].map((w, i) => (
+                  <span
+                    key={i}
+                    className="h-4 bg-[#2C2C2C]"
+                    style={{ width: `${w}px` }}
                   />
+                ))}
+              </div>
 
-                  {/* Staggered Natural Fade-in Italic Subtitle */}
-                  <span className="text-xl sm:text-3xl lg:text-4xl font-semibold text-[#181A1F]/90 flex flex-wrap items-center justify-center gap-x-[0.32em] gap-y-1 max-w-3xl">
-                    {subtitleWords.map((word, wIdx) => (
-                      <motion.span
-                        key={`${chapter.id}-${wIdx}`}
-                        initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
-                        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                        transition={{
-                          duration: 0.72,
-                          delay: 0.26 + wIdx * 0.055,
-                          ease: SLIDE_EASE,
-                        }}
-                        className="inline-block"
-                      >
-                        {word}
-                      </motion.span>
+              {/* Hard-Cover Notebook Rim */}
+              <div className="relative z-10 rounded-[24px] p-[5px] sm:p-[6px] bg-[#1E3A8A] shadow-[0_32px_70px_-18px_rgba(0,0,0,0.52)]">
+                <div className="relative rounded-[18px] overflow-hidden grid grid-cols-1 md:grid-cols-2 min-h-[420px] sm:min-h-[470px]">
+                  {/* Center spine shadow & stitch dashes (desktop) */}
+                  <div
+                    aria-hidden="true"
+                    className="hidden md:block pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-10 z-20"
+                    style={{
+                      background:
+                        'linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,0.16) 49%, rgba(255,255,255,0.22) 51%, rgba(0,0,0,0))',
+                    }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="hidden md:flex flex-col justify-evenly pointer-events-none absolute top-6 bottom-6 left-1/2 -translate-x-1/2 z-30"
+                  >
+                    {Array.from({ length: 5 }).map((_, idx) => (
+                      <span
+                        key={idx}
+                        className="w-[3px] h-4 rounded-full bg-white/75 shadow-xs"
+                      />
                     ))}
-                  </span>
-                </h1>
+                  </div>
 
-                {/* Compact Multicolored See details Button */}
-                <motion.button
-                  type="button"
-                  onClick={() => {
-                    if (chapter.detail) {
-                      setOpenDetailId(chapter.id);
-                    }
-                  }}
-                  initial={{ opacity: 0, y: 16, filter: 'blur(4px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{
-                    duration: 0.7,
-                    delay: 0.28 + subtitleWords.length * 0.055 + 0.08,
-                    ease: SLIDE_EASE,
-                  }}
-                  className="group mt-2 relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#F43F5E] via-[#F59E0B] via-[#10B981] via-[#3B82F6] to-[#8B5CF6] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(139,92,246,0.45)] cursor-pointer"
-                >
-                  <span className="px-5 py-2 rounded-full backdrop-blur-md bg-white/90 group-hover:bg-transparent text-xs font-semibold tracking-wide text-[#181A1F] group-hover:text-white inline-flex items-center transition-all duration-300">
-                    See details
-                  </span>
-                </motion.button>
-              </motion.section>
-            </AnimatePresence>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                  {/* Left Solid-Color Statement Page */}
+                  <div
+                    className="relative p-7 sm:p-10 flex flex-col justify-between"
+                    style={{
+                      backgroundColor: chapter.leftBg,
+                      color: chapter.leftText,
+                    }}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#161616] text-white text-[10px] font-mono-tabular font-bold tracking-wider">
+                        {chapter.pageTag}
+                      </span>
+                    </div>
 
-      {/* Subtle Scroll Next Cue */}
-      {!openDetailChapter && activeIndex < CHAPTERS.length - 1 && (
-        <motion.button
-          type="button"
-          onClick={() => stepSlide(1)}
-          aria-label="Next slide"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.55, y: [0, 6, 0] }}
-          transition={{
-            opacity: { duration: 0.6, delay: 0.8 },
-            y: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' },
-          }}
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 p-2 rounded-full text-[#181A1F] hover:opacity-100 transition-opacity cursor-pointer"
-        >
-          <ChevronDown className="w-5 h-5" />
-        </motion.button>
-      )}
+                    <div className="my-5 sm:my-7 space-y-2">
+                      <div className="font-display font-bold tracking-tighter text-[4.5rem] sm:text-[6.25rem] leading-[0.9]">
+                        {chapter.heroMetric}
+                      </div>
+                      <p
+                        className="font-editorial italic text-base sm:text-lg leading-snug max-w-xs"
+                        style={{ color: chapter.leftMuted }}
+                      >
+                        {chapter.subtitle}
+                      </p>
+                      <p
+                        className="text-xs font-mono-tabular uppercase tracking-wide pt-1"
+                        style={{ color: chapter.leftMuted }}
+                      >
+                        {chapter.heroUnit}
+                      </p>
+                    </div>
+
+                    <div
+                      className="pt-4 border-t flex items-baseline gap-3"
+                      style={{
+                        borderColor:
+                          chapter.leftText === '#161616'
+                            ? 'rgba(22,22,22,0.22)'
+                            : 'rgba(248,250,252,0.25)',
+                      }}
+                    >
+                      <span className="font-display font-bold text-3xl sm:text-4xl leading-none">
+                        {chapter.subMetric}
+                      </span>
+                      <span
+                        className="text-xs leading-snug max-w-[180px]"
+                        style={{ color: chapter.leftMuted }}
+                      >
+                        {chapter.subUnit}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Right Cream Paper Stamp Page */}
+                  <div className="relative bg-[#F4F0E6] text-[#161616] p-7 sm:p-10 flex flex-col justify-between">
+                    <div className="space-y-1 pr-4">
+                      <h2 className="font-editorial text-2xl sm:text-[26px] font-bold tracking-tight text-[#161616]">
+                        {chapter.version}
+                      </h2>
+                      <p className="text-[11px] font-mono-tabular uppercase tracking-[0.14em] text-[#6B7280]">
+                        {tr('KEY MILESTONES, STAMPED', '关键里程碑印记', 'ÉTAPES CLÉS')}
+                      </p>
+                    </div>
+
+                    {/* Vintage Ink Stamps Grid */}
+                    <div className="grid grid-cols-3 gap-3 my-6 max-w-[280px]">
+                      {chapter.stamps.map((st) => (
+                        <div
+                          key={st.code}
+                          style={{
+                            borderColor: st.color,
+                            color: st.color,
+                            transform: `rotate(${st.rotate}deg)`,
+                          }}
+                          className="aspect-square rounded-full border-2 border-dashed flex flex-col items-center justify-center text-center p-1 bg-white/45"
+                        >
+                          <span className="font-display font-bold text-sm leading-none">
+                            {st.code}
+                          </span>
+                          <span className="text-[8px] font-mono-tabular font-semibold tracking-tight mt-0.5 leading-none">
+                            {st.label}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Bottom Action: See details */}
+                    <div className="flex items-center justify-between gap-4 pt-3 border-t border-[#161616]/12">
+                      <span className="text-[10px] font-mono-tabular text-[#6B7280] tracking-wider">
+                        {chapter.detail.line1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setOpenDetailId(chapter.id)}
+                        className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#161616] hover:bg-[#1E3A8A] text-white text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 shadow-sm cursor-pointer"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        <span>{tr('See details', 'See details', 'See details')}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Die-Cut Cartoon Sticker Overlapping the Right Edge */}
+              <motion.img
+                key={`stk-${chapter.id}`}
+                src={chapter.stickerSrc}
+                alt={chapter.stickerAlt}
+                initial={{ opacity: 0, scale: 0.78, rotate: -10 }}
+                animate={{ opacity: 1, scale: 1, rotate: activeIndex % 2 === 0 ? 6 : -5 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.14 }}
+                className="pointer-events-none select-none hidden md:block absolute -right-14 top-[18%] w-36 h-36 lg:w-40 lg:h-40 object-contain z-30 drop-shadow-[0_14px_24px_rgba(0,0,0,0.34)]"
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </main>
+
+      {/* Bottom Chapter Dots */}
+      <footer className="relative z-30 shrink-0 pb-4 sm:pb-6 flex items-center justify-center gap-2.5">
+        {CHAPTERS.map((c, idx) => {
+          const active = idx === activeIndex && !openDetailId;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => {
+                setOpenDetailId(null);
+                goToIndex(idx);
+              }}
+              aria-label={`Chapter ${c.version}`}
+              className="p-1 cursor-pointer"
+            >
+              <span
+                className={`block h-2 rounded-full transition-all duration-300 ${
+                  active ? 'w-7 bg-[#0F172A] shadow-xs' : 'w-2 bg-[#64748B]/35 hover:bg-[#64748B]/65'
+                }`}
+              />
+            </button>
+          );
+        })}
+      </footer>
     </div>
   );
 };

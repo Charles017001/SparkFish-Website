@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
 interface NnueNeuralBackgroundProps {
-  /** Change this value to trigger a forward-propagation wave across the network. */
+  /** Change this value to trigger a gentle forward-propagation wave across the desk. */
   pulseKey?: string | number;
   /** Lower density and gentler motion for board-focused sub-views. */
   subtle?: boolean;
@@ -26,8 +26,7 @@ interface SignalPulse {
 }
 
 /**
- * Laboratory cool-white engineering grid with a real-time neural network canvas.
- * Supports subtle pointer interaction and forward-propagation waves on slide change.
+ * Light pastel studio dot-grid desk with very faint neural-network lines and pulses.
  */
 export const NnueNeuralBackground: React.FC<NnueNeuralBackgroundProps> = ({
   pulseKey,
@@ -63,13 +62,13 @@ export const NnueNeuralBackground: React.FC<NnueNeuralBackgroundProps> = ({
 
     const getNeuronCount = (w: number, h: number) => {
       const area = w * h;
-      const base = Math.round(area / (subtle ? 34000 : 22000));
-      const minCount = subtle ? 18 : 28;
-      const maxCount = subtle ? 36 : w < 640 ? 34 : 68;
+      const base = Math.round(area / (subtle ? 38000 : 28000));
+      const minCount = subtle ? 16 : 24;
+      const maxCount = subtle ? 30 : w < 640 ? 28 : 54;
       return Math.max(minCount, Math.min(maxCount, base));
     };
 
-    const maxDist = subtle ? 150 : 175;
+    const maxDist = subtle ? 150 : 170;
     let neurons: Neuron[] = [];
     let pulses: SignalPulse[] = [];
 
@@ -78,9 +77,9 @@ export const NnueNeuralBackground: React.FC<NnueNeuralBackgroundProps> = ({
       neurons = Array.from({ length: count }, (_, idx) => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * (subtle ? 0.16 : 0.28),
-        vy: (Math.random() - 0.5) * (subtle ? 0.16 : 0.28),
-        radius: 1.8 + Math.random() * (subtle ? 1.4 : 2.1),
+        vx: (Math.random() - 0.5) * (subtle ? 0.14 : 0.22),
+        vy: (Math.random() - 0.5) * (subtle ? 0.14 : 0.22),
+        radius: 1.5 + Math.random() * 1.4,
         activation: 0,
         hueType: idx % 3 === 0 ? 1 : 0,
       }));
@@ -138,7 +137,7 @@ export const NnueNeuralBackground: React.FC<NnueNeuralBackgroundProps> = ({
           from,
           to: bestTo,
           progress: 0,
-          speed: 0.012 + Math.random() * 0.016,
+          speed: 0.01 + Math.random() * 0.012,
           hueType: a.hueType,
         });
       }
@@ -149,9 +148,9 @@ export const NnueNeuralBackground: React.FC<NnueNeuralBackgroundProps> = ({
       ctx.clearRect(0, 0, width, height);
 
       const waveActive = waveRef.current >= 0;
-      const waveX = waveRef.current * (width + 260) - 130;
+      const waveX = waveRef.current * (width + 240) - 120;
       if (waveActive && !staticOnly) {
-        waveRef.current += 0.016;
+        waveRef.current += 0.015;
         if (waveRef.current > 1.05) {
           waveRef.current = -1;
         }
@@ -159,7 +158,6 @@ export const NnueNeuralBackground: React.FC<NnueNeuralBackgroundProps> = ({
 
       const pointer = pointerRef.current;
 
-      // Update neuron positions and activation levels
       for (let i = 0; i < neurons.length; i++) {
         const n = neurons[i];
         if (!staticOnly) {
@@ -171,58 +169,43 @@ export const NnueNeuralBackground: React.FC<NnueNeuralBackgroundProps> = ({
           if (n.y > height + 20) n.y = -20;
         }
 
-        // Decay activation smoothly
-        n.activation = Math.max(0, n.activation - 0.018);
+        n.activation = Math.max(0, n.activation - 0.016);
 
-        // Forward-propagation wave excitation
         if (waveActive) {
           const distToWave = Math.abs(n.x - waveX);
           if (distToWave < 95) {
-            const strength = 1 - distToWave / 95;
+            const strength = (1 - distToWave / 95) * 0.7;
             if (strength > n.activation) n.activation = strength;
           }
         }
 
-        // Pointer proximity excitation
         if (pointer.active && !subtle) {
           const pd = Math.hypot(n.x - pointer.x, n.y - pointer.y);
-          if (pd < 150) {
-            const boost = (1 - pd / 150) * 0.85;
+          if (pd < 140) {
+            const boost = (1 - pd / 140) * 0.55;
             if (boost > n.activation) n.activation = boost;
           }
         }
       }
 
-      // Draw forward-propagation subtle light band
-      if (waveActive && !staticOnly) {
-        const grad = ctx.createLinearGradient(waveX - 120, 0, waveX + 120, 0);
-        grad.addColorStop(0, 'rgba(2, 132, 199, 0)');
-        grad.addColorStop(0.5, 'rgba(2, 132, 199, 0.055)');
-        grad.addColorStop(1, 'rgba(79, 70, 229, 0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(waveX - 120, 0, 240, height);
-      }
-
-      // Draw synaptic edges
-      const baseEdgeAlpha = subtle ? 0.08 : 0.14;
+      // Very faint synaptic lines
+      const baseEdgeAlpha = subtle ? 0.055 : 0.085;
       for (let i = 0; i < neurons.length; i++) {
         const a = neurons[i];
         for (let j = i + 1; j < neurons.length; j++) {
           const b = neurons[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          const dist = Math.hypot(dx, dy);
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
           if (dist > maxDist) continue;
 
           const falloff = 1 - dist / maxDist;
           const activeBoost = Math.max(a.activation, b.activation);
-          const alpha = falloff * (baseEdgeAlpha + activeBoost * (subtle ? 0.1 : 0.24));
+          const alpha = falloff * (baseEdgeAlpha + activeBoost * (subtle ? 0.06 : 0.14));
 
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
-          ctx.lineWidth = activeBoost > 0.35 ? 1.15 : 0.75;
-          if (activeBoost > 0.28) {
+          ctx.lineWidth = 0.75;
+          if (activeBoost > 0.25) {
             ctx.strokeStyle =
               a.hueType === 1 || b.hueType === 1
                 ? `rgba(79, 70, 229, ${alpha.toFixed(3)})`
@@ -234,10 +217,10 @@ export const NnueNeuralBackground: React.FC<NnueNeuralBackgroundProps> = ({
         }
       }
 
-      // Spawn and render traveling signal pulses
+      // Subtle traveling signal pulses
       if (!staticOnly) {
-        const spawnEvery = subtle ? 28 : 11;
-        const maxPulses = subtle ? 5 : 16;
+        const spawnEvery = subtle ? 34 : 16;
+        const maxPulses = subtle ? 4 : 10;
         if (frameCount % spawnEvery === 0 && pulses.length < maxPulses) {
           spawnRandomPulse();
         }
@@ -253,55 +236,55 @@ export const NnueNeuralBackground: React.FC<NnueNeuralBackgroundProps> = ({
 
           p.progress += p.speed;
           if (p.progress >= 1) {
-            b.activation = Math.min(1, b.activation + 0.78);
+            b.activation = Math.min(1, b.activation + 0.55);
             pulses.splice(i, 1);
             continue;
           }
 
           const headX = a.x + (b.x - a.x) * p.progress;
           const headY = a.y + (b.y - a.y) * p.progress;
-          const tailProg = Math.max(0, p.progress - 0.22);
+          const tailProg = Math.max(0, p.progress - 0.2);
           const tailX = a.x + (b.x - a.x) * tailProg;
           const tailY = a.y + (b.y - a.y) * tailProg;
 
           const rgb = p.hueType === 1 ? '79, 70, 229' : '2, 132, 199';
           const tailGrad = ctx.createLinearGradient(tailX, tailY, headX, headY);
           tailGrad.addColorStop(0, `rgba(${rgb}, 0)`);
-          tailGrad.addColorStop(1, `rgba(${rgb}, ${subtle ? 0.45 : 0.78})`);
+          tailGrad.addColorStop(1, `rgba(${rgb}, ${subtle ? 0.25 : 0.42})`);
 
           ctx.beginPath();
           ctx.moveTo(tailX, tailY);
           ctx.lineTo(headX, headY);
           ctx.strokeStyle = tailGrad;
-          ctx.lineWidth = subtle ? 1.4 : 2;
+          ctx.lineWidth = 1.4;
           ctx.stroke();
 
           ctx.beginPath();
-          ctx.arc(headX, headY, subtle ? 1.8 : 2.5, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${rgb}, ${subtle ? 0.5 : 0.85})`;
+          ctx.arc(headX, headY, 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb}, ${subtle ? 0.32 : 0.48})`;
           ctx.fill();
         }
       }
 
-      // Draw neurons and activation halos
+      // Faint neuron dots
       for (let i = 0; i < neurons.length; i++) {
         const n = neurons[i];
         const rgb = n.hueType === 1 ? '79, 70, 229' : '2, 132, 199';
 
-        if (n.activation > 0.08) {
+        if (n.activation > 0.1) {
           ctx.beginPath();
-          ctx.arc(n.x, n.y, n.radius + 3 + n.activation * 6, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${rgb}, ${(n.activation * (subtle ? 0.1 : 0.18)).toFixed(3)})`;
+          ctx.arc(n.x, n.y, n.radius + 2 + n.activation * 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb}, ${(n.activation * 0.11).toFixed(3)})`;
           ctx.fill();
         }
 
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.radius + n.activation * 0.9, 0, Math.PI * 2);
-        const coreAlpha = subtle ? 0.25 + n.activation * 0.35 : 0.36 + n.activation * 0.55;
+        ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+        const coreAlpha = subtle ? 0.16 + n.activation * 0.2 : 0.22 + n.activation * 0.32;
         ctx.fillStyle =
-          n.activation > 0.18
-            ? `rgba(${rgb}, ${Math.min(0.95, coreAlpha).toFixed(3)})`
-            : `rgba(71, 85, 105, ${coreAlpha.toFixed(3)})`;
+          n.activation > 0.2
+            ? `rgba(${rgb}, ${coreAlpha.toFixed(3)})`
+            : `rgba(100, 116, 139, ${coreAlpha.toFixed(3)})`;
         ctx.fill();
       }
     };
@@ -327,18 +310,19 @@ export const NnueNeuralBackground: React.FC<NnueNeuralBackgroundProps> = ({
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#F4F7FB]"
+      className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
+      style={{
+        backgroundColor: '#EEF2F7',
+        backgroundImage: [
+          'radial-gradient(circle at 14% 18%, rgba(255, 182, 182, 0.22), transparent 44%)',
+          'radial-gradient(circle at 86% 20%, rgba(186, 230, 253, 0.32), transparent 46%)',
+          'radial-gradient(circle at 78% 84%, rgba(253, 230, 138, 0.24), transparent 48%)',
+          'radial-gradient(circle at 22% 82%, rgba(199, 210, 254, 0.26), transparent 46%)',
+          'radial-gradient(rgba(100, 116, 139, 0.16) 1px, transparent 1px)',
+        ].join(', '),
+        backgroundSize: '100% 100%, 100% 100%, 100% 100%, 100% 100%, 28px 28px',
+      }}
     >
-      {/* Subtle laboratory engineering grid */}
-      <div className="absolute inset-0 sf-tech-grid opacity-80" />
-      {/* Soft top cool radial vignette to keep focus centered */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 72% 55% at 50% 0%, rgba(2, 132, 199, 0.065), transparent 72%), radial-gradient(ellipse 55% 45% at 88% 92%, rgba(79, 70, 229, 0.055), transparent 72%)',
-        }}
-      />
       <canvas ref={canvasRef} className="absolute inset-0 block w-full h-full" />
     </div>
   );

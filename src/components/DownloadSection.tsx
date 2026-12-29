@@ -423,7 +423,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
           {PLATFORM_DOWNLOADS.map((platform, idx) => (
             <div
               key={platform.id}
-              className={`spark-sheen p-6 flex flex-col justify-between space-y-5 transition-all duration-300 ease-out hover:-translate-y-1 bg-[#E9EFF6] hover:bg-[#DCE5F0] ${
+              className={`spark-sheen p-6 flex flex-col justify-between space-y-5 transition-all duration-300 ease-out hover:-translate-y-1 bg-[#F4F0E6] hover:bg-[#EAE4D5] ${
                 idx % 2 === 0
                   ? 'rounded-[2rem] rounded-tl-lg'
                   : 'rounded-[2rem] rounded-br-lg'
@@ -594,7 +594,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
             return (
               <div
                 key={rel.id || rel.tag_name}
-                className="rounded-3xl bg-[#E9EFF6]/80 hover:bg-[#DCE5F0] p-6 space-y-3 transition-colors duration-200"
+                className="rounded-3xl bg-[#F4F0E6]/80 hover:bg-[#EAE4D5] p-6 space-y-3 transition-colors duration-200"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-3">

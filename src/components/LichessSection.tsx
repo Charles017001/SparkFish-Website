@@ -744,7 +744,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                     className={`text-xs font-mono-tabular px-3 py-1 rounded-full transition-all duration-200 cursor-pointer ${
                       isSelected
                         ? 'bg-[#0F172A] text-[#F4F7FB] font-semibold'
-                        : 'bg-[#E9EFF6] text-[#475569] hover:bg-[#DCE5F0] hover:text-[#0F172A]'
+                        : 'bg-[#F4F0E6] text-[#475569] hover:bg-[#EAE4D5] hover:text-[#0F172A]'
                     }`}
                   >
                     {botOpt.label}
@@ -758,7 +758,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
               className={`px-2.5 py-0.5 rounded-full text-xs font-mono-tabular inline-flex items-center gap-1.5 ${
                 isOnline
                   ? 'bg-[#059669]/10 text-[#059669]'
-                  : 'bg-[#E9EFF6] text-[#64748B]'
+                  : 'bg-[#F4F0E6] text-[#64748B]'
               }`}
             >
               {isOnline && (
@@ -885,7 +885,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                   href={`https://lichess.org/${g.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#E9EFF6]/80 text-[11px]"
+                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F4F0E6]/80 text-[11px]"
                 >
                   <div className="min-w-0 flex items-center gap-1.5">
                     <span
@@ -985,7 +985,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                   return (
                     <tr
                       key={g.id}
-                      className="bg-[#E9EFF6]/75 hover:bg-[#DCE5F0] transition-colors duration-200"
+                      className="bg-[#F4F0E6]/75 hover:bg-[#EAE4D5] transition-colors duration-200"
                     >
                       <td className="py-1.5 px-2.5 rounded-l-lg font-mono-tabular whitespace-nowrap">
                         <div className="flex items-center gap-1.5">

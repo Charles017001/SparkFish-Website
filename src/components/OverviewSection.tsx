@@ -1038,8 +1038,8 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       <section
         style={{ animationDelay: '60ms' }}
         className={`spark-reveal-item ${
-          activeSlideId ? 'py-4 sm:py-8' : 'pt-12 sm:pt-20 lg:pt-24 pb-8 sm:pb-12'
-        } grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center`}
+          activeSlideId ? 'py-2 sm:py-3' : 'pt-12 sm:pt-20 lg:pt-24 pb-8 sm:pb-12'
+        } grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center`}
       >
         {/* Left Column: SparkFish -> Subtitle -> Multicolor Free Accurate Powerful -> Description & Crayon Download CTA -> OS Icons */}
         <div className="lg:col-span-7 relative z-10">
@@ -1283,7 +1283,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           HOW SPARKFISH WORKS + HISTORY & IDEAS CANVAS ENTRY (Combined Slide)
          ===================================================================== */}
       {showSlide('how-and-history') && (
-      <div className="space-y-8 sm:space-y-10">
+      <div className="space-y-4 sm:space-y-6">
       <section
         id="how-it-works-section"
         style={{ animationDelay: '90ms' }}
@@ -1291,7 +1291,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       >
         <div className="ink-rule" />
 
-        <div className="py-10 sm:py-14 space-y-10">
+        <div className="py-4 sm:py-6 space-y-6">
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#181A1F] text-center tracking-tight">
             {tr(
               'How Does SparkFish Work?',
@@ -1479,13 +1479,13 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           ONLINE WASM PLAY + PGN MISTAKE ANALYSIS (Combined Slide)
          ===================================================================== */}
       {showSlide('play-and-analyze') && (
-      <div className="space-y-6 sm:space-y-8">
+      <div className="space-y-3.5 sm:space-y-4">
       <section
         id="cloud-play-section"
         style={{ animationDelay: '140ms' }}
         className="spark-reveal-item scroll-mt-24"
       >
-        <div className="spark-sheen rounded-2xl bg-[#0F172A] bg-[radial-gradient(circle_at_85%_20%,rgba(2,132,199,0.28),transparent_58%)] border border-[#0284C7]/25 text-[#F8FAFC] px-7 py-9 sm:px-11 sm:py-11 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-[0_20px_48px_-20px_rgba(15,23,42,0.45)]">
+        <div className="spark-sheen rounded-2xl bg-[#0F172A] bg-[radial-gradient(circle_at_85%_20%,rgba(2,132,199,0.28),transparent_58%)] border border-[#0284C7]/25 text-[#F8FAFC] px-6 py-6 sm:px-9 sm:py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-[0_20px_48px_-20px_rgba(15,23,42,0.45)]">
           <div className="space-y-2 max-w-xl">
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
               {tr(
@@ -1525,7 +1525,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         style={{ animationDelay: '160ms' }}
         className="spark-reveal-item scroll-mt-24"
       >
-        <div className="spark-sheen sf-tech-panel rounded-2xl text-[#0F172A] px-7 py-8 sm:px-11 sm:py-9 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="spark-sheen sf-tech-panel rounded-2xl text-[#0F172A] px-6 py-5 sm:px-9 sm:py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
           <div className="space-y-2 max-w-xl">
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
               {tr(
@@ -1558,7 +1558,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         style={{ animationDelay: '180ms' }}
         className="spark-reveal-item scroll-mt-24"
       >
-        <div className="spark-sheen rounded-2xl bg-gradient-to-br from-[#EFF6FF]/90 via-white/85 to-[#EEF2FF]/90 backdrop-blur-md text-[#0F172A] px-7 py-8 sm:px-11 sm:py-9 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border border-[#4F46E5]/18">
+        <div className="spark-sheen rounded-2xl bg-gradient-to-br from-[#EFF6FF]/90 via-white/85 to-[#EEF2FF]/90 backdrop-blur-md text-[#0F172A] px-6 py-5 sm:px-9 sm:py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 border border-[#4F46E5]/18">
           <div className="space-y-1.5 max-w-xl">
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
               {tr(

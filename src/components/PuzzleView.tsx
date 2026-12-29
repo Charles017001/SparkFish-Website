@@ -406,7 +406,7 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
     <div className="relative h-dvh overflow-hidden bg-transparent text-[#0F172A] flex flex-col">
       <NnueNeuralBackground subtle />
       {/* Minimal Header */}
-      <header className="relative z-10 shrink-0 bg-[#F4F7FB]/85 backdrop-blur-md border-b border-[#0F172A]/8">
+      <header className="relative z-10 shrink-0 bg-[#F4F0E6]/92 backdrop-blur-md border-b border-[#0F172A]/8">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
           <button
             type="button"
