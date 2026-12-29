@@ -70,11 +70,21 @@
 /* Open stitched book surface helpers */
 .sf-book-shell {
   background: #1E3A8A;
-  border-radius: 26px;
-  padding: 6px;
+  border-radius: 18px;
+  padding: 3px;
   box-shadow:
-    0 28px 64px -20px rgba(15, 23, 42, 0.34),
-    0 6px 18px -6px rgba(15, 23, 42, 0.18);
+    0 20px 44px -18px rgba(15, 23, 42, 0.28),
+    0 4px 14px -6px rgba(15, 23, 42, 0.14);
+}
+
+@media (min-width: 640px) {
+  .sf-book-shell {
+    border-radius: 26px;
+    padding: 6px;
+    box-shadow:
+      0 28px 64px -20px rgba(15, 23, 42, 0.34),
+      0 6px 18px -6px rgba(15, 23, 42, 0.18);
+  }
 }
 
 .sf-book-page {

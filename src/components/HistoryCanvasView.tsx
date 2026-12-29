@@ -316,14 +316,14 @@ export const HistoryCanvasView: React.FC<HistoryCanvasViewProps> = ({
         </div>
       </header>
 
-      {/* Left / Right Circular Flip Buttons */}
+      {/* Left / Right Circular Flip Buttons (desktop) */}
       {!openDetailChapter && (
         <>
           <button
             type="button"
             onClick={() => stepSlide(-1)}
             aria-label="Previous chapter"
-            className="fixed left-3 sm:left-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white text-[#161616] shadow-lg hover:scale-105 transition-transform flex items-center justify-center cursor-pointer"
+            className="hidden sm:flex fixed left-3 sm:left-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white text-[#161616] shadow-lg hover:scale-105 transition-transform items-center justify-center cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -331,7 +331,7 @@ export const HistoryCanvasView: React.FC<HistoryCanvasViewProps> = ({
             type="button"
             onClick={() => stepSlide(1)}
             aria-label="Next chapter"
-            className="fixed right-3 sm:right-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white text-[#161616] shadow-lg hover:scale-105 transition-transform flex items-center justify-center cursor-pointer"
+            className="hidden sm:flex fixed right-3 sm:right-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white text-[#161616] shadow-lg hover:scale-105 transition-transform items-center justify-center cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -339,7 +339,7 @@ export const HistoryCanvasView: React.FC<HistoryCanvasViewProps> = ({
       )}
 
       {/* Main Notebook Spread Stage */}
-      <main className="relative z-20 flex-1 min-h-0 flex items-center justify-center px-4 sm:px-20 py-3 sm:py-6 overflow-hidden">
+      <main className="relative z-20 flex-1 min-h-0 flex items-start sm:items-center justify-center px-2.5 sm:px-20 py-2 sm:py-6 overflow-y-auto sm:overflow-hidden">
         <AnimatePresence mode="wait" custom={direction}>
           {openDetailChapter ? (
             /* Open Detail Reading Spread */
@@ -496,8 +496,8 @@ export const HistoryCanvasView: React.FC<HistoryCanvasViewProps> = ({
                       </span>
                     </div>
 
-                    <div className="my-5 sm:my-7 space-y-2">
-                      <div className="font-display font-bold tracking-tighter text-[4.5rem] sm:text-[6.25rem] leading-[0.9]">
+                    <div className="my-3 sm:my-7 space-y-2">
+                      <div className="font-display font-bold tracking-tighter text-[3.4rem] sm:text-[6.25rem] leading-[0.9]">
                         {chapter.heroMetric}
                       </div>
                       <p
@@ -601,29 +601,51 @@ export const HistoryCanvasView: React.FC<HistoryCanvasViewProps> = ({
         </AnimatePresence>
       </main>
 
-      {/* Bottom Chapter Dots */}
-      <footer className="relative z-30 shrink-0 pb-4 sm:pb-6 flex items-center justify-center gap-2.5">
-        {CHAPTERS.map((c, idx) => {
-          const active = idx === activeIndex && !openDetailId;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => {
-                setOpenDetailId(null);
-                goToIndex(idx);
-              }}
-              aria-label={`Chapter ${c.version}`}
-              className="p-1 cursor-pointer"
-            >
-              <span
-                className={`block h-2 rounded-full transition-all duration-300 ${
-                  active ? 'w-7 bg-[#0F172A] shadow-xs' : 'w-2 bg-[#64748B]/35 hover:bg-[#64748B]/65'
-                }`}
-              />
-            </button>
-          );
-        })}
+      {/* Bottom Chapter Dots + Mobile Prev/Next Buttons */}
+      <footer className="relative z-30 shrink-0 px-4 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-6 flex items-center justify-center gap-3 sm:gap-2.5">
+        {!openDetailChapter && (
+          <button
+            type="button"
+            onClick={() => stepSlide(-1)}
+            aria-label="Previous chapter"
+            className="sm:hidden w-8 h-8 rounded-full bg-white text-[#161616] shadow-sm border border-[#161616]/10 flex items-center justify-center cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+        )}
+        <div className="flex items-center gap-2.5">
+          {CHAPTERS.map((c, idx) => {
+            const active = idx === activeIndex && !openDetailId;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => {
+                  setOpenDetailId(null);
+                  goToIndex(idx);
+                }}
+                aria-label={`Chapter ${c.version}`}
+                className="p-1 cursor-pointer"
+              >
+                <span
+                  className={`block h-2 rounded-full transition-all duration-300 ${
+                    active ? 'w-7 bg-[#0F172A] shadow-xs' : 'w-2 bg-[#64748B]/35 hover:bg-[#64748B]/65'
+                  }`}
+                />
+              </button>
+            );
+          })}
+        </div>
+        {!openDetailChapter && (
+          <button
+            type="button"
+            onClick={() => stepSlide(1)}
+            aria-label="Next chapter"
+            className="sm:hidden w-8 h-8 rounded-full bg-white text-[#161616] shadow-sm border border-[#161616]/10 flex items-center justify-center cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        )}
       </footer>
     </div>
   );

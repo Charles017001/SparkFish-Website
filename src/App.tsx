@@ -1124,7 +1124,7 @@ export default function App() {
       <main
         id="top"
         ref={slideScrollRef}
-        className="relative z-10 flex-1 min-h-0 overflow-hidden flex items-center justify-center px-2 sm:px-11 lg:px-12 py-2 sm:py-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+        className="relative z-10 flex-1 min-h-0 overflow-hidden flex items-center justify-center px-1.5 sm:px-11 lg:px-12 pt-1.5 pb-1 sm:py-3"
       >
         <div className="relative w-full max-w-[1440px] h-full flex items-center justify-center">
           {/* Peeking right-edge colored index tabs (desktop) */}
@@ -1329,23 +1329,34 @@ export default function App() {
         </div>
       </main>
 
-      {/* Subtle Mobile Scroll Next Cue */}
-      {homeSlideIdx < HOME_SLIDES.length - 1 && (
-        <motion.button
+      {/* Mobile Bottom Book Page Bar (hidden on sm+ desktop) */}
+      <div className="relative z-30 shrink-0 sm:hidden px-3 pt-1 pb-[max(0.6rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => stepHomeSlide(-1)}
+          disabled={homeSlideIdx === 0}
+          aria-label="Previous spread"
+          className="h-9 px-3 rounded-full bg-white/95 border border-[#161616]/12 text-[#161616] shadow-xs inline-flex items-center gap-1 text-xs font-medium disabled:opacity-35 cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span>{t('Prev', '上一页', 'Préc.')}</span>
+        </button>
+
+        <span className="font-mono-tabular text-[11px] font-semibold text-[#1E3A8A] bg-white/85 px-3 py-1 rounded-full border border-[#161616]/10">
+          {activeSlide.tab} / {String(HOME_SLIDES.length).padStart(2, '0')}
+        </span>
+
+        <button
           type="button"
           onClick={() => stepHomeSlide(1)}
-          aria-label="Next section"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.45, y: [0, 5, 0] }}
-          transition={{
-            opacity: { duration: 0.6, delay: 0.6 },
-            y: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' },
-          }}
-          className="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 sm:hidden p-1.5 rounded-full text-[#161616] hover:opacity-100 transition-opacity cursor-pointer"
+          disabled={homeSlideIdx === HOME_SLIDES.length - 1}
+          aria-label="Next spread"
+          className="h-9 px-3 rounded-full bg-[#1E3A8A] text-white shadow-xs inline-flex items-center gap-1 text-xs font-medium disabled:opacity-35 cursor-pointer"
         >
-          <ChevronDown className="w-5 h-5" />
-        </motion.button>
-      )}
+          <span>{t('Next', '下一页', 'Suiv.')}</span>
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
 
       <AuthModal
         open={authModalOpen}

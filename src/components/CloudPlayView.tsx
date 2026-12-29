@@ -405,17 +405,17 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
   };
 
   return (
-    <div className="relative h-dvh overflow-hidden bg-transparent text-[#0F172A] flex flex-col">
+    <div className="relative min-h-dvh lg:h-dvh lg:overflow-hidden bg-transparent text-[#0F172A] flex flex-col">
       <NnueNeuralBackground subtle />
       <header className="relative z-30 shrink-0 bg-[#F4F0E6]/92 backdrop-blur-md border-b border-[#0F172A]/8">
-        <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-12 h-14 flex items-center justify-between gap-4">
+        <div className="max-w-[1240px] mx-auto px-3.5 sm:px-8 lg:px-12 h-14 flex items-center justify-between gap-2 sm:gap-4">
           <button
             type="button"
             onClick={onBack}
-            className="px-4 py-2 rounded-full bg-[#F4F0E6] hover:bg-[#EAE4D5] text-xs font-medium text-[#0F172A] inline-flex items-center gap-2 transition-colors cursor-pointer"
+            className="px-3 sm:px-4 py-2 rounded-full bg-[#F4F0E6] hover:bg-[#EAE4D5] text-xs font-medium text-[#0F172A] inline-flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{tr('Back to Home', '返回首页', "Retour à l'accueil")}</span>
+            <span className="hidden sm:inline">{tr('Back to Home', '返回首页', "Retour à l'accueil")}</span>
           </button>
 
           <img
@@ -439,7 +439,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
         </div>
       </header>
 
-      <main className="relative z-10 flex-1 min-h-0 overflow-hidden max-w-[1240px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-3 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-center">
+      <main className="relative z-10 flex-1 min-h-0 lg:overflow-hidden max-w-[1240px] w-full mx-auto px-3 sm:px-8 lg:px-12 py-3 sm:py-5 pb-[max(1rem,env(safe-area-inset-bottom))] lg:pb-5 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-start lg:items-center">
         {/* Left: Chessboard & Clocks — strictly fits one viewport without vertical scroll */}
         <div className="lg:col-span-7 h-full min-h-0 flex flex-col items-center justify-center gap-2.5">
           <div className="w-full max-w-[min(100%,calc(100dvh-13.5rem))] flex flex-col gap-2.5">

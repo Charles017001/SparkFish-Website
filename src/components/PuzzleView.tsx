@@ -403,7 +403,7 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
   };
 
   return (
-    <div className="relative h-dvh overflow-hidden bg-transparent text-[#0F172A] flex flex-col">
+    <div className="relative min-h-dvh lg:h-dvh lg:overflow-hidden bg-transparent text-[#0F172A] flex flex-col">
       <NnueNeuralBackground subtle />
       {/* Minimal Header */}
       <header className="relative z-10 shrink-0 bg-[#F4F0E6]/92 backdrop-blur-md border-b border-[#0F172A]/8">
@@ -446,10 +446,10 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
       </header>
 
       {/* Main Single-Viewport Stage */}
-      <main className="relative z-10 flex-1 min-h-0 overflow-hidden max-w-[1160px] w-full mx-auto px-3 sm:px-8 py-3 sm:py-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-4 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-center">
+      <main className="relative z-10 flex-1 min-h-0 lg:overflow-hidden max-w-[1160px] w-full mx-auto px-3 sm:px-8 py-3 sm:py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-start lg:items-center">
         {/* Left: Board */}
         <div className="lg:col-span-7 h-full min-h-0 flex items-center justify-center">
-          <div className="w-full max-w-[min(100%,calc(100dvh-9rem))] flex items-center gap-2.5">
+          <div className="w-full max-w-[min(100%,calc(100vw-2rem))] lg:max-w-[min(100%,calc(100dvh-9rem))] flex items-center gap-2.5">
             <div className="flex-1 min-w-0 p-[1px] rounded-[18px] bg-gradient-to-br from-[#0284C7] to-[#4F46E5] shadow-[0_18px_42px_-16px_rgba(15,23,42,0.22)]">
               <div className="rounded-[17px] overflow-hidden bg-white">
                 <MinimalChessBoard

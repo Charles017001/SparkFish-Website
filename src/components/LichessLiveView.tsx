@@ -557,7 +557,7 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
   };
 
   return (
-    <div className="relative h-dvh overflow-hidden bg-transparent text-[#0F172A] flex flex-col">
+    <div className="relative min-h-dvh lg:h-dvh lg:overflow-hidden bg-transparent text-[#0F172A] flex flex-col">
       <NnueNeuralBackground subtle />
       {/* Minimal Header: Back + Top-Left Bot Switcher + Sound */}
       <header className="relative z-10 shrink-0 bg-[#F4F0E6]/92 backdrop-blur-md border-b border-[#0F172A]/8">
@@ -622,7 +622,7 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
       </header>
 
       {/* Main Split Stage: Left Board | Right Synced Moves & PGN */}
-      <main className="relative z-10 flex-1 min-h-0 overflow-hidden max-w-[1280px] w-full mx-auto px-3 sm:px-8 py-3 sm:py-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-5 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-center">
+      <main className="relative z-10 flex-1 min-h-0 lg:overflow-hidden max-w-[1280px] w-full mx-auto px-3 sm:px-8 py-3 sm:py-5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-5 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start lg:items-center">
         {/* Left: Chessboard + Player Bars */}
         <div className="lg:col-span-7 h-full min-h-0 flex flex-col items-center justify-center">
           <div className="w-full max-w-[min(100%,calc(100dvh-13rem))] flex flex-col gap-2">

@@ -744,14 +744,14 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
     <div className="relative min-h-screen bg-transparent text-[#0F172A] flex flex-col">
       <NnueNeuralBackground subtle />
       <header className="sticky top-0 z-30 bg-[#F4F0E6]/92 backdrop-blur-md border-b border-[#0F172A]/8">
-        <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-[1240px] mx-auto px-3.5 sm:px-8 lg:px-12 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
           <button
             type="button"
             onClick={onBack}
-            className="px-4 py-2 rounded-full bg-[#F4F0E6] hover:bg-[#EAE4D5] text-xs font-medium text-[#0F172A] inline-flex items-center gap-2 transition-colors cursor-pointer"
+            className="px-3 sm:px-4 py-2 rounded-full bg-[#F4F0E6] hover:bg-[#EAE4D5] text-xs font-medium text-[#0F172A] inline-flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{tr('Back to Home', '返回首页', "Retour à l'accueil")}</span>
+            <span className="hidden sm:inline">{tr('Back to Home', '返回首页', "Retour à l'accueil")}</span>
           </button>
 
           <img
@@ -793,16 +793,16 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
             <button
               type="button"
               onClick={() => setOrientation((o) => (o === 'w' ? 'b' : 'w'))}
-              className="px-4 py-2 rounded-full bg-[#F4F0E6] hover:bg-[#EAE4D5] text-xs font-medium text-[#0F172A] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3 sm:px-4 py-2 rounded-full bg-[#F4F0E6] hover:bg-[#EAE4D5] text-xs font-medium text-[#0F172A] inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
             >
               <ArrowUpDown className="w-3.5 h-3.5" />
-              <span>{tr('Flip', '翻转棋盘', 'Inverser')}</span>
+              <span className="hidden sm:inline">{tr('Flip', '翻转棋盘', 'Inverser')}</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="relative z-10 flex-1 max-w-[1240px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <main className="relative z-10 flex-1 max-w-[1240px] w-full mx-auto px-3.5 sm:px-8 lg:px-12 py-4 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
         {/* Left: Board + Vertical Eval Bar & Selected Move Evaluation */}
         <div className="lg:col-span-6 space-y-4 max-w-[580px] w-full mx-auto">
           <div className="flex items-stretch gap-2.5">
