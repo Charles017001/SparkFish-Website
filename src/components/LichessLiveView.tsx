@@ -10,6 +10,7 @@ import {
   Check,
 } from 'lucide-react';
 import { MinimalChessBoard } from './MinimalChessBoard';
+import { NnueNeuralBackground } from './NnueNeuralBackground';
 import { playChessSound } from '../utils/chessSounds';
 import { AppLang } from './OverviewSection';
 
@@ -556,15 +557,16 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
   };
 
   return (
-    <div className="h-dvh overflow-hidden bg-[#FAF9F6] text-[#181A1F] flex flex-col">
+    <div className="relative h-dvh overflow-hidden bg-transparent text-[#0F172A] flex flex-col">
+      <NnueNeuralBackground subtle />
       {/* Minimal Header: Back + Top-Left Bot Switcher + Sound */}
-      <header className="shrink-0 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-[#181A1F]/8">
+      <header className="relative z-10 shrink-0 bg-[#F4F7FB]/85 backdrop-blur-md border-b border-[#0F172A]/8">
         <div className="max-w-[1280px] mx-auto px-3 sm:px-8 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4B5563] hover:text-[#181A1F] transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] hover:text-[#0F172A] transition-colors cursor-pointer shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
               <span className="hidden sm:inline">
@@ -573,7 +575,7 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
             </button>
 
             {/* Top-Left Compact Bot Account Switcher */}
-            <div className="inline-flex items-center gap-1 bg-[#F2F2EF] p-1 rounded-full shrink-0">
+            <div className="inline-flex items-center gap-1 bg-[#E9EFF6] p-1 rounded-full shrink-0">
               {LIVE_BOTS.map((bot) => {
                 const active = selectedBotId === bot.id;
                 const isPlaying = Boolean(botStatuses[bot.id].playingId);
@@ -584,8 +586,8 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
                     onClick={() => setSelectedBotId(bot.id)}
                     className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                       active
-                        ? 'bg-[#181A1F] text-[#FAF9F6]'
-                        : 'text-[#4B5563] hover:text-[#181A1F]'
+                        ? 'bg-[#0F172A] text-[#F4F7FB]'
+                        : 'text-[#475569] hover:text-[#0F172A]'
                     }`}
                   >
                     <span
@@ -608,7 +610,7 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
             type="button"
             onClick={() => setSoundEnabled((prev) => !prev)}
             aria-label="Toggle sound"
-            className="w-8 h-8 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] flex items-center justify-center text-[#181A1F] transition-colors cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-full bg-[#E9EFF6] hover:bg-[#DCE5F0] flex items-center justify-center text-[#0F172A] transition-colors cursor-pointer shrink-0"
           >
             {soundEnabled ? (
               <Volume2 className="w-4 h-4" />
@@ -620,7 +622,7 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
       </header>
 
       {/* Main Split Stage: Left Board | Right Synced Moves & PGN */}
-      <main className="flex-1 min-h-0 overflow-hidden max-w-[1280px] w-full mx-auto px-3 sm:px-8 py-3 sm:py-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-5 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-center">
+      <main className="relative z-10 flex-1 min-h-0 overflow-hidden max-w-[1280px] w-full mx-auto px-3 sm:px-8 py-3 sm:py-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-5 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-center">
         {/* Left: Chessboard + Player Bars */}
         <div className="lg:col-span-7 h-full min-h-0 flex flex-col items-center justify-center">
           <div className="w-full max-w-[min(100%,calc(100dvh-13rem))] flex flex-col gap-2">
@@ -628,28 +630,28 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
             <div
               className={`flex items-center justify-between px-3.5 py-2 rounded-2xl transition-colors shrink-0 ${
                 topActive
-                  ? 'bg-[#F2F2EF] ring-2 ring-[#3B82F6]/45'
-                  : 'bg-[#F2F2EF]'
+                  ? 'bg-[#E9EFF6] ring-2 ring-[#3B82F6]/45'
+                  : 'bg-[#E9EFF6]'
               }`}
             >
               <div className="flex items-center gap-2 min-w-0">
                 <span
                   className={`w-2.5 h-2.5 rounded-full shrink-0 ${
                     topColor === 'b'
-                      ? 'bg-[#181A1F]'
-                      : 'bg-[#FAF9F6] ring-1 ring-[#181A1F]/25'
+                      ? 'bg-[#0F172A]'
+                      : 'bg-[#F4F7FB] ring-1 ring-[#0F172A]/25'
                   }`}
                 />
                 {topPlayer.title && (
-                  <span className="text-[10px] font-mono-tabular font-bold px-1.5 py-0.5 rounded bg-[#181A1F]/10 text-[#181A1F] shrink-0">
+                  <span className="text-[10px] font-mono-tabular font-bold px-1.5 py-0.5 rounded bg-[#0F172A]/10 text-[#0F172A] shrink-0">
                     {topPlayer.title}
                   </span>
                 )}
-                <span className="text-xs sm:text-sm font-semibold text-[#181A1F] truncate">
+                <span className="text-xs sm:text-sm font-semibold text-[#0F172A] truncate">
                   {topPlayer.name}
                 </span>
                 {topPlayer.rating !== undefined && (
-                  <span className="text-xs font-mono-tabular text-[#6B7280] shrink-0">
+                  <span className="text-xs font-mono-tabular text-[#64748B] shrink-0">
                     {topPlayer.rating}
                   </span>
                 )}
@@ -657,11 +659,11 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
 
               <div className="flex items-center gap-2 shrink-0 ml-2">
                 {state.timeLabel && (
-                  <span className="font-mono-tabular text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/70 text-[#4B5563]">
+                  <span className="font-mono-tabular text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/70 text-[#475569]">
                     {state.timeLabel}
                   </span>
                 )}
-                <span className="font-mono-tabular text-sm sm:text-base font-bold text-[#181A1F]">
+                <span className="font-mono-tabular text-sm sm:text-base font-bold text-[#0F172A]">
                   {formatClock(topClock)}
                 </span>
               </div>
@@ -672,7 +674,7 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
               <div
                 className={`flex-1 min-w-0 p-[2px] rounded-[18px] bg-gradient-to-br ${activeBot.accentGradient} shadow-sm`}
               >
-                <div className="rounded-[16px] overflow-hidden bg-[#FAF9F6]">
+                <div className="rounded-[16px] overflow-hidden bg-[#F4F7FB]">
                   <MinimalChessBoard
                     fen={state.fen}
                     orientation={orientation}
@@ -688,7 +690,7 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
                   type="button"
                   onClick={() => setManualFlip((prev) => !prev)}
                   aria-label="Flip board"
-                  className="w-8 h-8 rounded-full bg-[#F2F2EF] hover:bg-[#181A1F] text-[#181A1F] hover:text-[#FAF9F6] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-full bg-[#E9EFF6] hover:bg-[#0F172A] text-[#0F172A] hover:text-[#F4F7FB] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ArrowUpDown className="w-3.5 h-3.5" />
                 </button>
@@ -697,7 +699,7 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Open on Lichess"
-                  className="w-8 h-8 rounded-full bg-[#F2F2EF] hover:bg-[#181A1F] text-[#4B5563] hover:text-[#FAF9F6] flex items-center justify-center transition-colors"
+                  className="w-8 h-8 rounded-full bg-[#E9EFF6] hover:bg-[#0F172A] text-[#475569] hover:text-[#F4F7FB] flex items-center justify-center transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
@@ -708,20 +710,20 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
             <div
               className={`flex items-center justify-between px-3.5 py-2 rounded-2xl transition-colors shrink-0 ${
                 bottomActive
-                  ? 'bg-[#181A1F] text-[#FAF9F6] ring-2 ring-[#10B981]/60'
-                  : 'bg-[#181A1F] text-[#FAF9F6]'
+                  ? 'bg-[#0F172A] text-[#F4F7FB] ring-2 ring-[#10B981]/60'
+                  : 'bg-[#0F172A] text-[#F4F7FB]'
               }`}
             >
               <div className="flex items-center gap-2 min-w-0">
                 <span
                   className={`w-2.5 h-2.5 rounded-full shrink-0 ${
                     bottomColor === 'w'
-                      ? 'bg-[#FAF9F6]'
-                      : 'bg-[#181A1F] ring-1 ring-[#FAF9F6]/40'
+                      ? 'bg-[#F4F7FB]'
+                      : 'bg-[#0F172A] ring-1 ring-[#F4F7FB]/40'
                   }`}
                 />
                 {bottomPlayer.title && (
-                  <span className="text-[10px] font-mono-tabular font-bold px-1.5 py-0.5 rounded bg-white/15 text-[#FAF9F6] shrink-0">
+                  <span className="text-[10px] font-mono-tabular font-bold px-1.5 py-0.5 rounded bg-white/15 text-[#F4F7FB] shrink-0">
                     {bottomPlayer.title}
                   </span>
                 )}
@@ -745,9 +747,9 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
         {/* Right: Synced Moves Table & Live PGN */}
         <div className="lg:col-span-5 h-full min-h-0 flex flex-col gap-3 max-h-[calc(100dvh-7rem)] overflow-hidden">
           {/* Paired Moves List */}
-          <div className="flex-1 min-h-0 rounded-3xl bg-[#F2F2EF] p-4 flex flex-col gap-2.5 overflow-hidden">
+          <div className="flex-1 min-h-0 rounded-3xl bg-[#E9EFF6] p-4 flex flex-col gap-2.5 overflow-hidden">
             <div className="flex items-center justify-between shrink-0">
-              <span className="inline-flex items-center gap-2 font-mono-tabular text-xs font-bold text-[#181A1F]">
+              <span className="inline-flex items-center gap-2 font-mono-tabular text-xs font-bold text-[#0F172A]">
                 <span
                   className={`w-2 h-2 rounded-full ${
                     state.isLive
@@ -763,7 +765,7 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
                 href={lichessUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono-tabular text-[11px] text-[#6B7280] hover:text-[#181A1F] inline-flex items-center gap-1 transition-colors"
+                className="font-mono-tabular text-[11px] text-[#64748B] hover:text-[#0F172A] inline-flex items-center gap-1 transition-colors"
               >
                 <span>{state.gameId || activeBot.id}</span>
                 <ExternalLink className="w-3 h-3" />
@@ -772,7 +774,7 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
 
             <div
               ref={movesScrollRef}
-              className="flex-1 min-h-0 overflow-y-auto rounded-2xl bg-[#FAF9F6] p-3 text-xs font-mono-tabular"
+              className="flex-1 min-h-0 overflow-y-auto rounded-2xl bg-[#F4F7FB] p-3 text-xs font-mono-tabular"
             >
               {state.sanMoves.length === 0 ? (
                 <div className="h-full flex items-center justify-center text-[#9CA3AF]">
@@ -790,8 +792,8 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
                       <span
                         className={`px-1.5 py-0.5 rounded ${
                           idx * 2 === state.sanMoves.length - 1
-                            ? 'bg-[#181A1F] text-[#FAF9F6] font-semibold'
-                            : 'text-[#181A1F]'
+                            ? 'bg-[#0F172A] text-[#F4F7FB] font-semibold'
+                            : 'text-[#0F172A]'
                         }`}
                       >
                         {state.sanMoves[idx * 2]}
@@ -799,8 +801,8 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
                       <span
                         className={`px-1.5 py-0.5 rounded ${
                           idx * 2 + 1 === state.sanMoves.length - 1
-                            ? 'bg-[#181A1F] text-[#FAF9F6] font-semibold'
-                            : 'text-[#181A1F]'
+                            ? 'bg-[#0F172A] text-[#F4F7FB] font-semibold'
+                            : 'text-[#0F172A]'
                         }`}
                       >
                         {state.sanMoves[idx * 2 + 1] || ''}
@@ -813,9 +815,9 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
           </div>
 
           {/* Synced PGN Box */}
-          <div className="shrink-0 rounded-3xl bg-[#F2F2EF] p-4 flex flex-col gap-2">
+          <div className="shrink-0 rounded-3xl bg-[#E9EFF6] p-4 flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <span className="font-mono-tabular text-xs font-bold text-[#181A1F]">
+              <span className="font-mono-tabular text-xs font-bold text-[#0F172A]">
                 PGN
               </span>
               <button
@@ -823,7 +825,7 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
                 onClick={handleCopyPgn}
                 disabled={!movetextDisplay}
                 aria-label="Copy PGN"
-                className="w-7 h-7 rounded-full bg-[#FAF9F6] hover:bg-[#181A1F] text-[#181A1F] hover:text-[#FAF9F6] disabled:opacity-40 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-full bg-[#F4F7FB] hover:bg-[#0F172A] text-[#0F172A] hover:text-[#F4F7FB] disabled:opacity-40 flex items-center justify-center transition-colors cursor-pointer"
               >
                 {copiedPgn ? (
                   <Check className="w-3.5 h-3.5" />
@@ -836,7 +838,7 @@ export const LichessLiveView: React.FC<LichessLiveViewProps> = ({
               readOnly
               value={movetextDisplay}
               rows={3}
-              className="w-full resize-none rounded-2xl bg-[#FAF9F6] p-3 text-[11px] font-mono-tabular text-[#4B5563] focus:outline-none"
+              className="w-full resize-none rounded-2xl bg-[#F4F7FB] p-3 text-[11px] font-mono-tabular text-[#475569] focus:outline-none"
             />
           </div>
         </div>

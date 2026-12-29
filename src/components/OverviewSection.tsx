@@ -1045,35 +1045,35 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         <div className="lg:col-span-7 relative z-10">
           {/* Line 1 & Line 2 */}
           <h1 className="font-display tracking-tight text-balance">
-            <span className="block text-5xl sm:text-6xl lg:text-[4.5rem] font-bold text-[#111827] leading-[1.06]">
+            <span className="block text-5xl sm:text-6xl lg:text-[4.5rem] font-bold text-[#0F172A] leading-[1.06]">
               SparkFish
             </span>
-            <span className="block text-xl sm:text-2xl lg:text-[1.85rem] font-medium text-[#374151] mt-3 sm:mt-4 leading-snug">
+            <span className="block text-xl sm:text-2xl lg:text-[1.85rem] font-medium text-[#334155] mt-3 sm:mt-4 leading-snug">
               {tr(
-                '- A Chess Engine Powered by NNUE',
+                '- A Original Chess Engine Powered by NNUE',
                 '-搭载NNUE的国际象棋引擎',
                 "- Un moteur d'échecs propulsé par NNUE"
               )}
             </span>
           </h1>
 
-          {/* Line 3: Free Accurate Powerful — Flowing Rainbow Gradient Text */}
-          <div className="mt-8 sm:mt-10 flex flex-wrap items-center gap-6 text-xs sm:text-sm font-mono-tabular font-bold tracking-[0.22em]">
-            <span className="spark-rainbow-text bg-gradient-to-r from-[#F43F5E] via-[#F59E0B] to-[#EC4899] bg-clip-text text-transparent">
+          {/* Line 3: Free Accurate Powerful — Tech Blue / Indigo Accents */}
+          <div className="mt-8 sm:mt-10 flex flex-wrap items-center gap-5 text-xs sm:text-sm font-mono-tabular font-semibold tracking-[0.2em] uppercase">
+            <span className="text-[#0284C7]">
               {tr('Free', 'Free', 'Gratuit')}
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#10B981]" aria-hidden="true" />
-            <span className="spark-rainbow-text bg-gradient-to-r from-[#10B981] via-[#06B6D4] to-[#3B82F6] bg-clip-text text-transparent">
+            <span className="w-1 h-1 rounded-full bg-[#0F172A]/25" aria-hidden="true" />
+            <span className="text-[#4F46E5]">
               {tr('Accurate', 'Accurate', 'Précis')}
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6]" aria-hidden="true" />
-            <span className="spark-rainbow-text bg-gradient-to-r from-[#3B82F6] via-[#8B5CF6] to-[#F43F5E] bg-clip-text text-transparent">
+            <span className="w-1 h-1 rounded-full bg-[#0F172A]/25" aria-hidden="true" />
+            <span className="text-[#0F172A]">
               {tr('Powerful', 'Powerful', 'Puissant')}
             </span>
           </div>
 
           {/* Engine Description */}
-          <p className="mt-7 sm:mt-8 text-sm sm:text-base text-[#4B5563] leading-[1.8] max-w-2xl whitespace-pre-line">
+          <p className="mt-7 sm:mt-8 text-sm sm:text-base text-[#475569] leading-[1.8] max-w-2xl whitespace-pre-line">
             {tr(
               'SparkFish is a powerful, free, and open-source chess engine written from scratch in C++20. Ready for GUI interfaces—configure it in seconds, whether you are analyzing your games, exploring different playing styles, or setting up opening books and endgame tablebases, SparkFish delivers an outstanding experience.\nSparkFish 4.1 Alpha now supports Linux and MacOS builds.',
               'SparkFish是使用C++20从0开始编写的强大且免费开源的国际象棋引擎。可用于GUI图形界面。即刻配置，无论是分析您的棋局，或是探索不同风格的下棋方式，亦或者想配置使用开局库与残局库，SparkFish都将能够带来出色的体验。\nSparkfish 4.1 Alpha现已支持Linux和MacOS版本。',
@@ -1081,10 +1081,10 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             )}
           </p>
 
-          {/* Primary Rainbow Glass CTA + Colorful Glass GitHub Capsule */}
+          {/* Primary Tech CTA + Frosted GitHub Capsule */}
           <div className="mt-8 sm:mt-9 flex flex-wrap items-center gap-4">
             <CrayonDownloadButton onClick={onScrollToDownload} size="md">
-              <Download className="w-4 h-4 transition-transform duration-300 group-hover:translate-y-0.5 group-hover:scale-110" />
+              <Download className="w-4 h-4 transition-transform duration-300 group-hover:translate-y-0.5" />
               <span>
                 {tr(
                   `Download ${latestReleaseName}`,
@@ -1098,14 +1098,12 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#3B82F6] via-[#06B6D4] to-[#10B981] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_26px_-8px_rgba(6,182,212,0.45)] whitespace-nowrap"
+              className="group px-5 py-2.5 rounded-xl bg-white/80 hover:bg-[#0F172A] border border-[#0F172A]/12 hover:border-[#0F172A] backdrop-blur-md text-sm font-medium text-[#0F172A] hover:text-white transition-all duration-300 hover:-translate-y-0.5 inline-flex items-center gap-2 whitespace-nowrap"
             >
-              <span className="px-5 py-2.5 rounded-full backdrop-blur-md bg-white/75 group-hover:bg-transparent text-sm font-medium text-[#181A1F] group-hover:text-white transition-all duration-300 inline-flex items-center gap-2">
-                <span>
-                  {tr('Source on GitHub', '查看 GitHub 源码', 'Code source GitHub')}
-                </span>
-                <ExternalLink className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <span>
+                {tr('Source on GitHub', '查看 GitHub 源码', 'Code source GitHub')}
               </span>
+              <ExternalLink className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
           </div>
 
@@ -1214,12 +1212,12 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                   const isTinted = (row + col) % 2 === 1;
                   if (!isTinted) return null;
                   const palette = [
-                    '#CBD5E1',
-                    '#DDD6FE',
                     '#BAE6FD',
-                    '#FDE68A',
-                    '#FBCFE8',
-                    '#A7F3D0',
+                    '#C7D2FE',
+                    '#E2E8F0',
+                    '#DBEAFE',
+                    '#E0E7FF',
+                    '#CBD5E1',
                   ];
                   const fill = palette[(row * 3 + col) % palette.length];
                   return (
@@ -1230,7 +1228,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                       width="40"
                       height="40"
                       fill={fill}
-                      fillOpacity="0.45"
+                      fillOpacity="0.42"
                     />
                   );
                 })
@@ -1304,7 +1302,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
 
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-3 lg:gap-4 max-w-[1120px] mx-auto">
             {/* Step 1: UCI输入局面 (Chessboard Icon) */}
-            <div className="w-full md:w-auto flex flex-col items-center text-center gap-3.5 px-4 py-6 rounded-2xl bg-[#F2F2EF]/80 hover:bg-[#EAEAE5] transition-all duration-300 ease-out hover:-translate-y-1 flex-1">
+            <div className="w-full md:w-auto flex flex-col items-center text-center gap-3.5 px-4 py-6 rounded-2xl sf-tech-panel hover:border-[#0284C7]/35 transition-all duration-300 ease-out hover:-translate-y-1 flex-1">
               <div className="h-12 flex items-center justify-center text-[#181A1F]">
                 <svg
                   viewBox="0 0 36 36"
@@ -1342,7 +1340,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             />
 
             {/* Step 2: 走法生成 (Pawn Icon) */}
-            <div className="w-full md:w-auto flex flex-col items-center text-center gap-3.5 px-4 py-6 rounded-2xl bg-[#F2F2EF]/80 hover:bg-[#EAEAE5] transition-all duration-300 ease-out hover:-translate-y-1 flex-1">
+            <div className="w-full md:w-auto flex flex-col items-center text-center gap-3.5 px-4 py-6 rounded-2xl sf-tech-panel hover:border-[#0284C7]/35 transition-all duration-300 ease-out hover:-translate-y-1 flex-1">
               <div className="h-12 flex items-center justify-center text-[#181A1F]">
                 <svg
                   viewBox="0 0 36 36"
@@ -1371,7 +1369,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             />
 
             {/* Step 3: 深度搜索 (Search Magnifying Glass Icon) */}
-            <div className="w-full md:w-auto flex flex-col items-center text-center gap-3.5 px-4 py-6 rounded-2xl bg-[#F2F2EF]/80 hover:bg-[#EAEAE5] transition-all duration-300 ease-out hover:-translate-y-1 flex-1">
+            <div className="w-full md:w-auto flex flex-col items-center text-center gap-3.5 px-4 py-6 rounded-2xl sf-tech-panel hover:border-[#0284C7]/35 transition-all duration-300 ease-out hover:-translate-y-1 flex-1">
               <div className="h-12 flex items-center justify-center text-[#181A1F]">
                 <Search className="w-9 h-9" strokeWidth={1.75} aria-hidden="true" />
               </div>
@@ -1386,7 +1384,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             />
 
             {/* Step 4: 静态推理 (CPU Icon) */}
-            <div className="w-full md:w-auto flex flex-col items-center text-center gap-3.5 px-4 py-6 rounded-2xl bg-[#F2F2EF]/80 hover:bg-[#EAEAE5] transition-all duration-300 ease-out hover:-translate-y-1 flex-1">
+            <div className="w-full md:w-auto flex flex-col items-center text-center gap-3.5 px-4 py-6 rounded-2xl sf-tech-panel hover:border-[#0284C7]/35 transition-all duration-300 ease-out hover:-translate-y-1 flex-1">
               <div className="h-12 flex items-center justify-center text-[#181A1F]">
                 <Cpu className="w-9 h-9" strokeWidth={1.75} aria-hidden="true" />
               </div>
@@ -1401,7 +1399,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             />
 
             {/* Step 5: 输出着法 (Chessboard Icon + top-right Eval=x.xx) */}
-            <div className="w-full md:w-auto flex flex-col items-center text-center gap-3.5 px-4 py-6 rounded-2xl bg-[#F2F2EF]/80 hover:bg-[#EAEAE5] transition-all duration-300 ease-out hover:-translate-y-1 flex-1">
+            <div className="w-full md:w-auto flex flex-col items-center text-center gap-3.5 px-4 py-6 rounded-2xl sf-tech-panel hover:border-[#0284C7]/35 transition-all duration-300 ease-out hover:-translate-y-1 flex-1">
               <div className="h-12 flex items-center justify-center text-[#181A1F]">
                 <div className="relative inline-flex items-center justify-center">
                   <svg
@@ -1452,7 +1450,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         <div className="ink-rule" />
 
         <div className="pt-4 pb-2 flex flex-col items-center justify-center text-center gap-5">
-          <h2 className="font-display italic text-xl sm:text-2xl font-bold text-[#181A1F] leading-snug max-w-3xl">
+          <h2 className="font-editorial italic text-xl sm:text-2xl font-bold text-[#0F172A] leading-snug max-w-3xl">
             {tr(
               'Explore the development history of SparkFish and the unique ideas woven into it',
               '了解SparkFish的开发历史，以及他所融入的独特想法和创意',
@@ -1463,9 +1461,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           <button
             type="button"
             onClick={onOpenHistory}
-            className="group relative inline-flex rounded-full p-[2px] bg-gradient-to-r from-[#F43F5E] via-[#F59E0B] via-[#10B981] via-[#3B82F6] to-[#8B5CF6] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-8px_rgba(139,92,246,0.5)] cursor-pointer"
+            className="group relative inline-flex rounded-xl p-[1px] bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#4F46E5] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-8px_rgba(2,132,199,0.42)] cursor-pointer"
           >
-            <span className="px-8 py-3 rounded-full backdrop-blur-md bg-white/90 group-hover:bg-transparent text-sm font-semibold text-[#181A1F] group-hover:text-white inline-flex items-center gap-2 transition-all duration-300">
+            <span className="px-8 py-3 rounded-[11px] backdrop-blur-md bg-white/90 group-hover:bg-transparent text-sm font-semibold text-[#0F172A] group-hover:text-white inline-flex items-center gap-2 transition-all duration-300">
               <span>
                 {tr('Open Canvas', '打开画布', 'Ouvrir le canevas')}
               </span>
@@ -1487,7 +1485,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         style={{ animationDelay: '140ms' }}
         className="spark-reveal-item scroll-mt-24"
       >
-        <div className="spark-sheen rounded-[2.25rem] rounded-tr-lg bg-[#181A1F] bg-[radial-gradient(circle_at_85%_20%,rgba(217,56,41,0.22),transparent_55%)] text-[#FAF9F6] px-7 py-10 sm:px-12 sm:py-14 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="spark-sheen rounded-2xl bg-[#0F172A] bg-[radial-gradient(circle_at_85%_20%,rgba(2,132,199,0.28),transparent_58%)] border border-[#0284C7]/25 text-[#F8FAFC] px-7 py-9 sm:px-11 sm:py-11 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-[0_20px_48px_-20px_rgba(15,23,42,0.45)]">
           <div className="space-y-2 max-w-xl">
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
               {tr(
@@ -1496,7 +1494,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                 'Prêt à défier SparkFish ?'
               )}
             </h2>
-            <p className="text-sm text-[#FAF9F6]/70">
+            <p className="text-sm text-[#CBD5E1]">
               {tr(
                 'Play directly against SparkFish NNUE in your browser — powered by WebAssembly.',
                 '无需下载，直接在浏览器中与 SparkFish 实时对弈。',
@@ -1507,9 +1505,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           <button
             type="button"
             onClick={onOpenCloudPlay}
-            className="group shrink-0 relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#F43F5E] via-[#F59E0B] to-[#8B5CF6] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-8px_rgba(244,63,94,0.5)] cursor-pointer"
+            className="group shrink-0 relative inline-flex rounded-xl p-[1px] bg-gradient-to-r from-[#38BDF8] to-[#818CF8] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-8px_rgba(56,189,248,0.45)] cursor-pointer"
           >
-            <span className="px-7 py-3 rounded-full backdrop-blur-md bg-white/90 group-hover:bg-transparent text-sm font-semibold text-[#181A1F] group-hover:text-white inline-flex items-center gap-2 transition-all duration-300">
+            <span className="px-7 py-3 rounded-[11px] bg-[#0F172A] group-hover:bg-transparent text-sm font-semibold text-white inline-flex items-center gap-2 transition-all duration-300">
               <span>
                 {tr('Play Online', '在线对弈', 'Jouer en ligne')}
               </span>
@@ -1527,7 +1525,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         style={{ animationDelay: '160ms' }}
         className="spark-reveal-item scroll-mt-24"
       >
-        <div className="spark-sheen rounded-[2.25rem] rounded-bl-lg bg-gradient-to-br from-[#F2F2EF] to-[#EAEAE5] text-[#181A1F] px-7 py-8 sm:px-12 sm:py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="spark-sheen sf-tech-panel rounded-2xl text-[#0F172A] px-7 py-8 sm:px-11 sm:py-9 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
               {tr(
@@ -1540,9 +1538,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           <button
             type="button"
             onClick={onOpenAnalysis}
-            className="group shrink-0 relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#10B981] via-[#06B6D4] to-[#3B82F6] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-8px_rgba(16,185,129,0.5)] cursor-pointer"
+            className="group shrink-0 relative inline-flex rounded-xl p-[1px] bg-gradient-to-r from-[#0284C7] to-[#4F46E5] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-8px_rgba(2,132,199,0.4)] cursor-pointer"
           >
-            <span className="px-7 py-3 rounded-full backdrop-blur-md bg-white/80 group-hover:bg-transparent text-sm font-semibold text-[#181A1F] group-hover:text-white inline-flex items-center gap-2 transition-all duration-300">
+            <span className="px-7 py-3 rounded-[11px] bg-white/90 group-hover:bg-transparent text-sm font-semibold text-[#0F172A] group-hover:text-white inline-flex items-center gap-2 transition-all duration-300">
               <span>
                 {tr('Analyze', '分析', 'Analyser')}
               </span>
@@ -1560,7 +1558,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
         style={{ animationDelay: '180ms' }}
         className="spark-reveal-item scroll-mt-24"
       >
-        <div className="spark-sheen rounded-[2.25rem] rounded-tl-lg bg-gradient-to-br from-[#F5F3FF] via-[#FDF2F8] to-[#FFFBEB] text-[#181A1F] px-7 py-8 sm:px-12 sm:py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border border-[#8B5CF6]/15">
+        <div className="spark-sheen rounded-2xl bg-gradient-to-br from-[#EFF6FF]/90 via-white/85 to-[#EEF2FF]/90 backdrop-blur-md text-[#0F172A] px-7 py-8 sm:px-11 sm:py-9 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border border-[#4F46E5]/18">
           <div className="space-y-1.5 max-w-xl">
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
               {tr(
@@ -1570,7 +1568,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               )}
             </h2>
             {!hasLichessLinked && (
-              <p className="text-xs text-[#6B7280]">
+              <p className="text-xs text-[#64748B]">
                 {tr(
                   'Link your Lichess account to unlock',
                   '关联 Lichess 账号后解锁',
@@ -1584,9 +1582,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             <button
               type="button"
               onClick={onOpenPuzzles}
-              className="group shrink-0 relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#8B5CF6] via-[#EC4899] to-[#F59E0B] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-8px_rgba(139,92,246,0.5)] cursor-pointer"
+              className="group shrink-0 relative inline-flex rounded-xl p-[1px] bg-gradient-to-r from-[#4F46E5] to-[#0284C7] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-8px_rgba(79,70,229,0.42)] cursor-pointer"
             >
-              <span className="px-7 py-3 rounded-full backdrop-blur-md bg-white/85 group-hover:bg-transparent text-sm font-semibold text-[#181A1F] group-hover:text-white inline-flex items-center gap-2 transition-all duration-300">
+              <span className="px-7 py-3 rounded-[11px] bg-white/90 group-hover:bg-transparent text-sm font-semibold text-[#0F172A] group-hover:text-white inline-flex items-center gap-2 transition-all duration-300">
                 <span>
                   {tr('Challenge Puzzles!', '挑战谜题！', 'Défi tactique !')}
                 </span>
@@ -1597,7 +1595,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             <button
               type="button"
               disabled
-              className="shrink-0 inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#D1D5DB] text-[#6B7280] text-sm font-semibold cursor-not-allowed opacity-80"
+              className="shrink-0 inline-flex items-center gap-2 px-7 py-3 rounded-xl bg-[#E2E8F0] text-[#64748B] text-sm font-semibold cursor-not-allowed opacity-85 border border-[#0F172A]/8"
             >
               <span>
                 {tr('Challenge Puzzles!', '挑战谜题！', 'Défi tactique !')}
@@ -1644,9 +1642,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
               type="button"
               onClick={() => syncDualEngineAccounts(true)}
               disabled={isSyncingAccounts}
-              className="group relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#06B6D4] via-[#3B82F6] to-[#8B5CF6] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-6px_rgba(59,130,246,0.45)] cursor-pointer disabled:opacity-50"
+              className="group relative inline-flex rounded-xl p-[1px] bg-gradient-to-r from-[#0284C7] to-[#4F46E5] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-6px_rgba(2,132,199,0.4)] cursor-pointer disabled:opacity-50"
             >
-              <span className="px-3.5 py-1.5 rounded-full backdrop-blur-md bg-white/80 group-hover:bg-transparent text-[#181A1F] group-hover:text-white font-medium inline-flex items-center gap-1.5 transition-all duration-300">
+              <span className="px-3.5 py-1.5 rounded-[11px] backdrop-blur-md bg-white/90 group-hover:bg-transparent text-[#0F172A] group-hover:text-white font-medium inline-flex items-center gap-1.5 transition-all duration-300">
                 <RefreshCw
                   className={`w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-90 ${
                     isSyncingAccounts ? 'animate-spin' : ''
@@ -1689,8 +1687,8 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                 key={key}
                 className={`spark-sheen p-6 sm:p-8 space-y-6 transition-all duration-300 ease-out hover:-translate-y-1 ${
                   isDark
-                    ? 'rounded-[2.25rem] rounded-tl-lg bg-[#181A1F] bg-[radial-gradient(circle_at_85%_15%,rgba(217,56,41,0.18),transparent_55%)] text-[#FAF9F6] hover:shadow-[0_24px_48px_-16px_rgba(24,26,31,0.4)]'
-                    : 'rounded-[2.25rem] rounded-br-lg bg-gradient-to-br from-[#F2F2EF] to-[#EAE8E3] text-[#181A1F] hover:shadow-[0_18px_36px_-16px_rgba(24,26,31,0.16)]'
+                    ? 'rounded-2xl bg-[#0F172A] bg-[radial-gradient(circle_at_85%_15%,rgba(2,132,199,0.24),transparent_58%)] border border-[#0284C7]/25 text-[#F8FAFC] hover:shadow-[0_24px_48px_-16px_rgba(15,23,42,0.4)]'
+                    : 'rounded-2xl sf-tech-panel text-[#0F172A] hover:shadow-[0_18px_36px_-16px_rgba(2,132,199,0.18)]'
                 }`}
               >
                 {/* Account Header */}
@@ -1698,10 +1696,10 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-mono-tabular font-semibold ${
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-mono-tabular font-semibold ${
                           isDark
-                            ? 'bg-[#D93829] text-[#FAF9F6]'
-                            : 'bg-[#181A1F] text-[#FAF9F6]'
+                            ? 'bg-[#0284C7] text-white'
+                            : 'bg-[#4F46E5] text-white'
                         }`}
                       >
                         BOT
@@ -2036,15 +2034,15 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
       >
         <div className="ink-rule" />
 
-        <div className="spark-sheen rounded-[2.25rem] rounded-tr-lg bg-gradient-to-br from-[#F2F2EF] via-[#F7F2EE] to-[#EDE9E4] p-7 sm:p-10 space-y-5 max-w-4xl">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#181A1F]">
+        <div className="spark-sheen sf-tech-panel rounded-2xl p-7 sm:p-10 space-y-5 max-w-4xl">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A]">
             {tr(
               'We Need Your Support!',
               '我们需要你的支持！',
               'Nous avons besoin de votre soutien !'
             )}
           </h2>
-          <p className="text-sm sm:text-base text-[#4B5563] leading-[1.85]">
+          <p className="text-sm sm:text-base text-[#475569] leading-[1.85]">
             {tr(
               'Since the release of SparkFish, as we push toward even higher playing strength, our solo developer’s local compute resources have become severely insufficient. We sincerely hope friends with spare compute power (GPUs preferred, for NNUE training) can come help us. We can offer compensation for your contribution, and your name will also be recorded in SparkFish’s future acknowledgments and Hall of Thanks!',
               '自SparkFish发布以来，随着我们往更高水平进军，个人开发者的本地算力资源已严重不足。我们真诚希望有多余算力的朋友（GPU优先，用于训练NNUE）能够前来帮助我们。我们可以为您提供一定的报酬。同时您也将被记录在SparkFish未来的感谢名单中！',
@@ -2055,13 +2053,13 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           <div className="pt-2 flex flex-wrap items-center gap-3 text-sm font-mono-tabular">
             <a
               href="mailto:466166077@qq.com"
-              className="px-4 py-2.5 rounded-full bg-[#FAF9F6] hover:bg-[#181A1F] text-[#181A1F] hover:text-[#FAF9F6] inline-flex items-center gap-2.5 transition-all duration-300 hover:-translate-y-0.5"
+              className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#0284C7] border border-[#0F172A]/10 hover:border-[#0284C7] text-[#0F172A] hover:text-white inline-flex items-center gap-2.5 transition-all duration-300 hover:-translate-y-0.5"
             >
               <Mail className="w-4 h-4" />
               <span>466166077@qq.com</span>
             </a>
 
-            <div className="px-4 py-2.5 rounded-full bg-[#FAF9F6] inline-flex items-center gap-2.5 text-[#181A1F] select-all">
+            <div className="px-4 py-2.5 rounded-xl bg-white border border-[#0F172A]/10 inline-flex items-center gap-2.5 text-[#0F172A] select-all">
               <svg
                 className="w-4 h-4 text-[#4B5563] shrink-0"
                 viewBox="0 0 24 24"
@@ -2099,8 +2097,8 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             {
               num: '01',
               bubbleStyle:
-                'bg-gradient-to-br from-[#FFE4E6]/90 to-[#FEF3C7]/90 border border-[#F43F5E]/35 shadow-[0_10px_28px_-12px_rgba(244,63,94,0.35)]',
-              badgeColor: 'text-[#E11D48]',
+                'bg-[#EFF6FF] border border-[#0284C7]/25',
+              badgeColor: 'text-[#0284C7]',
               q: tr(
                 'Can we challenge the Bot on Lichess or watch its games online?',
                 '我们是否有机会在 Lichess 平台上挑战机器人或观看对局？',
@@ -2115,8 +2113,8 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             {
               num: '02',
               bubbleStyle:
-                'bg-gradient-to-br from-[#D1FAE5]/90 to-[#CFFAFE]/90 border border-[#10B981]/35 shadow-[0_10px_28px_-12px_rgba(16,185,129,0.35)]',
-              badgeColor: 'text-[#059669]',
+                'bg-[#EEF2FF] border border-[#4F46E5]/25',
+              badgeColor: 'text-[#4F46E5]',
               q: tr(
                 'Will beta builds be released on GitHub to try the latest developments early?',
                 '目前 GitHub 端会发行测试版本以供提前体验最新进度吗？',
@@ -2131,8 +2129,8 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             {
               num: '03',
               bubbleStyle:
-                'bg-gradient-to-br from-[#DBEAFE]/90 to-[#EDE9FE]/90 border border-[#3B82F6]/35 shadow-[0_10px_28px_-12px_rgba(59,130,246,0.35)]',
-              badgeColor: 'text-[#2563EB]',
+                'bg-[#F0F9FF] border border-[#0284C7]/25',
+              badgeColor: 'text-[#0284C7]',
               q: tr(
                 'Is SparkFish a Stockfish derivative, or an independently developed engine?',
                 'SparkFish 是 Stockfish 的衍生分支，还是独立自研的引擎？',
@@ -2147,8 +2145,8 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             {
               num: '04',
               bubbleStyle:
-                'bg-gradient-to-br from-[#F3E8FF]/90 to-[#FCE7F3]/90 border border-[#8B5CF6]/35 shadow-[0_10px_28px_-12px_rgba(139,92,246,0.35)]',
-              badgeColor: 'text-[#7C3AED]',
+                'bg-[#EEF2FF] border border-[#4F46E5]/25',
+              badgeColor: 'text-[#4F46E5]',
               q: tr(
                 'Is this project completely free and permanently open-source?',
                 '该项目是否免费，并永久保持开源？',
@@ -2172,9 +2170,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                 damping: 20,
                 delay: idx * 0.08,
               }}
-              className="rounded-2xl backdrop-blur-md bg-white/55 border border-white/70 shadow-[0_10px_24px_-14px_rgba(24,26,31,0.12)] p-3.5 sm:p-4 space-y-2.5 flex flex-col justify-between group hover:bg-white/75 transition-colors duration-300"
+              className="sf-tech-panel rounded-2xl p-3.5 sm:p-4 space-y-2.5 flex flex-col justify-between group hover:bg-white/90 transition-colors duration-300"
             >
-              {/* Colorful Question Bubble (Right-aligned) */}
+              {/* Question Bubble (Right-aligned) */}
               <div className="flex justify-end">
                 <div
                   className={`max-w-[94%] rounded-xl rounded-tr-xs px-3 py-2 transition-transform duration-300 group-hover:-translate-y-0.5 ${qa.bubbleStyle}`}
@@ -2182,21 +2180,21 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
                   <div className={`flex items-center gap-1.5 text-[10px] font-mono-tabular font-bold mb-0.5 ${qa.badgeColor}`}>
                     <span>Q{qa.num}</span>
                   </div>
-                  <h3 className="text-xs sm:text-[13px] font-semibold text-[#181A1F] leading-snug">
+                  <h3 className="text-xs sm:text-[13px] font-semibold text-[#0F172A] leading-snug">
                     {qa.q}
                   </h3>
                 </div>
               </div>
 
-              {/* SparkFish Reply Bubble (Left-aligned with flowing rainbow border) */}
+              {/* SparkFish Reply Bubble (Left-aligned with tech border) */}
               <div className="flex items-end gap-2">
                 <img
                   src={ENGINE_ICON_PATH}
                   alt="SparkFish"
-                  className="w-6 h-6 rounded-lg object-cover shrink-0 shadow-xs"
+                  className="w-6 h-6 rounded-lg object-cover shrink-0 border border-[#0F172A]/10"
                 />
-                <div className="max-w-[94%] p-[1.5px] rounded-xl rounded-bl-xs spark-rainbow-border shadow-[0_8px_20px_-12px_rgba(139,92,246,0.3)]">
-                  <div className="rounded-[calc(0.75rem-1.5px)] rounded-bl-xs bg-[#181A1F] text-[#FAF9F6]/90 px-3 py-2 text-[11px] sm:text-xs leading-relaxed">
+                <div className="max-w-[94%] p-[1px] rounded-xl rounded-bl-xs bg-gradient-to-r from-[#0284C7] to-[#4F46E5]">
+                  <div className="rounded-[calc(0.75rem-1px)] rounded-bl-xs bg-[#0F172A] text-[#F1F5F9] px-3 py-2 text-[11px] sm:text-xs leading-relaxed">
                     {qa.a}
                   </div>
                 </div>
@@ -2225,26 +2223,26 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
             href="https://github.com/Lester-chess/Sparkfish-NNUE-Pack"
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#F59E0B] via-[#F43F5E] to-[#8B5CF6] self-start sm:self-end whitespace-nowrap shrink-0 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(244,63,94,0.45)]"
+            className="group relative inline-flex rounded-xl p-[1px] bg-gradient-to-r from-[#0284C7] to-[#4F46E5] self-start sm:self-end whitespace-nowrap shrink-0 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(2,132,199,0.4)]"
           >
-            <span className="px-4 py-1.5 rounded-full backdrop-blur-md bg-white/80 group-hover:bg-transparent text-xs font-mono-tabular text-[#181A1F] group-hover:text-white inline-flex items-center gap-1.5 transition-all duration-300">
+            <span className="px-4 py-1.5 rounded-[11px] backdrop-blur-md bg-white/90 group-hover:bg-transparent text-xs font-mono-tabular text-[#0F172A] group-hover:text-white inline-flex items-center gap-1.5 transition-all duration-300">
               <span>Sparkfish-NNUE-Pack</span>
               <ExternalLink className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
           </a>
         </div>
 
-        <div className="max-w-4xl rounded-[2.25rem] rounded-bl-lg bg-gradient-to-br from-[#F2F2EF] to-[#EAEAE5] p-7 sm:p-9 space-y-5">
+        <div className="max-w-4xl sf-tech-panel rounded-2xl p-7 sm:p-9 space-y-5">
           <div className="flex flex-wrap items-center gap-2 text-xs font-mono-tabular">
-            <span className="px-3 py-1 rounded-full bg-[#181A1F] text-[#FAF9F6]">
+            <span className="px-3 py-1 rounded-lg bg-[#0F172A] text-white">
               01 · CCRL
             </span>
-            <span className="w-4 h-px bg-[#181A1F]/20" aria-hidden="true" />
-            <span className="px-3 py-1 rounded-full bg-[#FAF9F6] text-[#181A1F]">
+            <span className="w-4 h-px bg-[#0F172A]/20" aria-hidden="true" />
+            <span className="px-3 py-1 rounded-lg bg-[#EFF6FF] border border-[#0284C7]/20 text-[#0284C7]">
               02 · NNUE-Pack
             </span>
-            <span className="w-4 h-px bg-[#181A1F]/20" aria-hidden="true" />
-            <span className="px-3 py-1 rounded-full bg-[#FAF9F6] text-[#D93829]">
+            <span className="w-4 h-px bg-[#0F172A]/20" aria-hidden="true" />
+            <span className="px-3 py-1 rounded-lg bg-[#EEF2FF] border border-[#4F46E5]/20 text-[#4F46E5]">
               03 · UCI & Syzygy
             </span>
           </div>

@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { MinimalChessBoard } from './MinimalChessBoard';
+import { NnueNeuralBackground } from './NnueNeuralBackground';
 import { playChessSound } from '../utils/chessSounds';
 import { wasmEngine, WasmEngineStatus } from '../utils/wasmEngine';
 import { AppLang } from './OverviewSection';
@@ -402,14 +403,15 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
   };
 
   return (
-    <div className="h-dvh overflow-hidden bg-[#FAF9F6] text-[#181A1F] flex flex-col">
+    <div className="relative h-dvh overflow-hidden bg-transparent text-[#0F172A] flex flex-col">
+      <NnueNeuralBackground subtle />
       {/* Minimal Header */}
-      <header className="shrink-0 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-[#181A1F]/8">
+      <header className="relative z-10 shrink-0 bg-[#F4F7FB]/85 backdrop-blur-md border-b border-[#0F172A]/8">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#4B5563] hover:text-[#181A1F] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{tr('Back', '返回', 'Retour')}</span>
@@ -417,12 +419,12 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
 
           <div className="inline-flex items-center gap-3 text-xs font-mono-tabular">
             {lichessUsername && (
-              <span className="px-3 py-1 rounded-full bg-[#F2F2EF] font-semibold text-[#181A1F]">
+              <span className="px-3 py-1 rounded-lg bg-white/80 border border-[#0F172A]/10 font-semibold text-[#0F172A]">
                 @{lichessUsername}
               </span>
             )}
             {puzzleRating !== null && (
-              <span className="px-3 py-1 rounded-full bg-[#8B5CF6]/12 text-[#6D28D9] font-bold">
+              <span className="px-3 py-1 rounded-lg bg-[#EFF6FF] border border-[#0284C7]/20 text-[#0284C7] font-bold">
                 {tr('Rating', '谜题分', 'Classement')} {puzzleRating}
               </span>
             )}
@@ -432,24 +434,24 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
             type="button"
             onClick={() => setSoundEnabled((prev) => !prev)}
             aria-label="Toggle sound"
-            className="w-8 h-8 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] flex items-center justify-center text-[#181A1F] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-white/80 hover:bg-white border border-[#0F172A]/10 flex items-center justify-center text-[#0F172A] transition-colors cursor-pointer"
           >
             {soundEnabled ? (
               <Volume2 className="w-4 h-4" />
             ) : (
-              <VolumeX className="w-4 h-4 text-[#9CA3AF]" />
+              <VolumeX className="w-4 h-4 text-[#94A3B8]" />
             )}
           </button>
         </div>
       </header>
 
       {/* Main Single-Viewport Stage */}
-      <main className="flex-1 min-h-0 overflow-hidden max-w-[1160px] w-full mx-auto px-3 sm:px-8 py-3 sm:py-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-4 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-center">
+      <main className="relative z-10 flex-1 min-h-0 overflow-hidden max-w-[1160px] w-full mx-auto px-3 sm:px-8 py-3 sm:py-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-4 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-center">
         {/* Left: Board */}
         <div className="lg:col-span-7 h-full min-h-0 flex items-center justify-center">
           <div className="w-full max-w-[min(100%,calc(100dvh-9rem))] flex items-center gap-2.5">
-            <div className="flex-1 min-w-0 p-[2px] rounded-[18px] bg-gradient-to-br from-[#8B5CF6] via-[#EC4899] to-[#F59E0B] shadow-sm">
-              <div className="rounded-[16px] overflow-hidden bg-[#FAF9F6]">
+            <div className="flex-1 min-w-0 p-[1px] rounded-[18px] bg-gradient-to-br from-[#0284C7] to-[#4F46E5] shadow-[0_18px_42px_-16px_rgba(15,23,42,0.22)]">
+              <div className="rounded-[17px] overflow-hidden bg-white">
                 <MinimalChessBoard
                   fen={fen}
                   orientation={orientation}
@@ -464,7 +466,7 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
               type="button"
               onClick={() => setOrientation((o) => (o === 'w' ? 'b' : 'w'))}
               aria-label="Flip board"
-              className="w-9 h-9 rounded-full bg-[#F2F2EF] hover:bg-[#181A1F] text-[#181A1F] hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-xl bg-white/85 hover:bg-[#0F172A] border border-[#0F172A]/10 text-[#0F172A] hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
               <ArrowUpDown className="w-4 h-4" />
             </button>
@@ -474,8 +476,8 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
         {/* Right: Puzzle Status & Controls */}
         <div className="lg:col-span-5 flex flex-col gap-4">
           {status === 'reauth' ? (
-            <div className="rounded-3xl bg-[#F2F2EF] p-6 space-y-4 text-center">
-              <div className="text-sm font-semibold text-[#181A1F]">
+            <div className="sf-tech-panel rounded-2xl p-6 space-y-4 text-center">
+              <div className="text-sm font-semibold text-[#0F172A]">
                 {tr(
                   'Re-authorize Lichess to load puzzles',
                   '需要重新授权 Lichess 以开启在线谜题',
@@ -485,7 +487,7 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
               <button
                 type="button"
                 onClick={() => startLichessOAuth().catch(() => {})}
-                className="w-full py-3 rounded-full bg-gradient-to-r from-[#8B5CF6] via-[#EC4899] to-[#F59E0B] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 cursor-pointer"
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-[#0284C7] to-[#4F46E5] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>
@@ -494,10 +496,10 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
               </button>
             </div>
           ) : (
-            <div className="rounded-3xl bg-[#F2F2EF] p-5 space-y-4">
+            <div className="sf-tech-panel rounded-2xl p-5 space-y-4">
               {/* Puzzle Meta Row */}
               <div className="flex items-center justify-between gap-2 text-xs font-mono-tabular">
-                <span className="font-semibold text-[#181A1F]">
+                <span className="font-semibold text-[#0F172A]">
                   {puzzle
                     ? tr(
                         `Puzzle #${puzzle.id} · ${puzzle.rating}`,
@@ -511,15 +513,15 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
                     type="button"
                     onClick={toggleAutoNext}
                     aria-pressed={autoNext}
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                    className={`px-2.5 py-0.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
                       autoNext
-                        ? 'bg-[#10B981] text-white'
-                        : 'bg-[#FAF9F6] text-[#6B7280] hover:text-[#181A1F]'
+                        ? 'bg-[#0284C7] text-white'
+                        : 'bg-[#F4F7FB] text-[#64748B] hover:text-[#0F172A] border border-[#0F172A]/8'
                     }`}
                   >
                     {tr('Auto Next', '自动下一题', 'Auto')}
                   </button>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#FAF9F6] text-[#4B5563]">
+                  <span className="px-2.5 py-0.5 rounded-lg bg-[#F4F7FB] border border-[#0F172A]/8 text-[#475569]">
                     {tr('Solved', '已解', 'Résolus')}: {solvedCount}
                   </span>
                 </div>
@@ -527,19 +529,19 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
 
               {/* Turn / Status Pill */}
               {status === 'loading' && (
-                <div className="rounded-2xl bg-[#FAF9F6] px-4 py-3 flex items-center justify-center gap-2 text-xs font-mono-tabular text-[#4B5563]">
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                <div className="rounded-xl bg-[#F4F7FB] px-4 py-3 flex items-center justify-center gap-2 text-xs font-mono-tabular text-[#475569]">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#0284C7]" />
                   <span>{tr('Loading puzzle...', '正在获取谜题...', 'Chargement...')}</span>
                 </div>
               )}
 
               {status === 'playing' && puzzle && (
-                <div className="rounded-2xl bg-[#FAF9F6] px-4 py-3 flex items-center gap-2.5 text-sm font-semibold text-[#181A1F]">
+                <div className="rounded-xl bg-[#F4F7FB] border border-[#0F172A]/6 px-4 py-3 flex items-center gap-2.5 text-sm font-semibold text-[#0F172A]">
                   <span
                     className={`w-3.5 h-3.5 rounded-full shrink-0 ${
                       puzzle.playerColor === 'w'
-                        ? 'bg-[#FAF9F6] ring-1 ring-[#181A1F]/35'
-                        : 'bg-[#181A1F]'
+                        ? 'bg-white ring-1 ring-[#0F172A]/35'
+                        : 'bg-[#0F172A]'
                     }`}
                   />
                   <span>
@@ -551,7 +553,7 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
               )}
 
               {status === 'wrong' && (
-                <div className="rounded-2xl bg-[#D93829]/12 px-4 py-3 flex items-center gap-2 text-sm font-semibold text-[#D93829]">
+                <div className="rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/20 px-4 py-3 flex items-center gap-2 text-sm font-semibold text-[#B91C1C]">
                   <XCircle className="w-4 h-4 shrink-0" />
                   <span>
                     {tr('Not the best move — try again', '不是最佳走法，再试试', 'Pas le meilleur coup, réessayez')}
@@ -560,28 +562,28 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
               )}
 
               {status === 'solved' && (
-                <div className="rounded-2xl bg-[#10B981]/15 px-4 py-3 flex items-center gap-2 text-sm font-semibold text-[#065F46]">
+                <div className="rounded-xl bg-[#10B981]/12 border border-[#10B981]/25 px-4 py-3 flex items-center gap-2 text-sm font-semibold text-[#047857]">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{tr('Puzzle solved!', '解谜成功！', 'Résolu !')}</span>
                 </div>
               )}
 
               {status === 'error' && errorMsg && (
-                <div className="rounded-2xl bg-[#D93829]/10 px-4 py-3 text-xs text-[#D93829] font-medium">
+                <div className="rounded-xl bg-[#EF4444]/10 px-4 py-3 text-xs text-[#B91C1C] font-medium">
                   {errorMsg}
                 </div>
               )}
 
               {hintMove && (
-                <div className="rounded-2xl bg-[#F59E0B]/15 px-4 py-2.5 text-xs font-mono-tabular font-semibold text-[#92400E]">
+                <div className="rounded-xl bg-[#EFF6FF] border border-[#0284C7]/20 px-4 py-2.5 text-xs font-mono-tabular font-semibold text-[#0369A1]">
                   {tr('Hint:', '提示：', 'Indice :')} {hintMove}
                 </div>
               )}
 
               {/* Engine Analysis Result Card */}
               {analyzing && (
-                <div className="rounded-2xl bg-[#FAF9F6] px-4 py-3 flex items-center justify-center gap-2 text-xs font-mono-tabular text-[#4B5563]">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8B5CF6]" />
+                <div className="rounded-xl bg-[#F4F7FB] px-4 py-3 flex items-center justify-center gap-2 text-xs font-mono-tabular text-[#475569]">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0284C7]" />
                   <span>
                     {engineStatus.downloading && !engineStatus.cachedInBrowser
                       ? `${engineStatus.downloadProgress}%`
@@ -591,26 +593,26 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
               )}
 
               {analysisError && (
-                <div className="rounded-2xl bg-[#D93829]/10 px-4 py-2.5 text-xs text-[#D93829] font-medium">
+                <div className="rounded-xl bg-[#EF4444]/10 px-4 py-2.5 text-xs text-[#B91C1C] font-medium">
                   {analysisError}
                 </div>
               )}
 
               {analysisResult && (
-                <div className="rounded-2xl bg-[#FAF9F6] p-3.5 space-y-2 border border-[#8B5CF6]/20">
+                <div className="rounded-xl bg-[#F4F7FB] p-3.5 space-y-2 border border-[#0284C7]/22">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#181A1F]">
+                    <span className="font-semibold text-[#0F172A]">
                       {tr('Best Move:', '最佳走法：', 'Meilleur coup :')}{' '}
-                      <strong className="font-mono-tabular text-[#6D28D9]">
+                      <strong className="font-mono-tabular text-[#0284C7]">
                         {analysisResult.bestMoveSan}
                       </strong>
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#181A1F] text-[#FAF9F6] font-mono-tabular text-[11px] font-semibold">
+                    <span className="px-2.5 py-0.5 rounded-lg bg-[#0F172A] text-white font-mono-tabular text-[11px] font-semibold">
                       Eval: {analysisResult.evalText}
                     </span>
                   </div>
                   {analysisResult.pvSan.length > 0 && (
-                    <div className="text-[11px] font-mono-tabular text-[#6B7280]">
+                    <div className="text-[11px] font-mono-tabular text-[#64748B]">
                       D{analysisResult.depth} · PV: {analysisResult.pvSan.join(' ')}
                     </div>
                   )}
@@ -624,7 +626,7 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
                     type="button"
                     onClick={() => void handleAnalyzePosition()}
                     disabled={analyzing}
-                    className="flex-1 py-2.5 px-4 rounded-full bg-gradient-to-r from-[#8B5CF6] via-[#EC4899] to-[#F59E0B] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all hover:opacity-95 cursor-pointer"
+                    className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#0284C7] to-[#4F46E5] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all hover:opacity-95 cursor-pointer"
                   >
                     {analyzing ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -639,9 +641,9 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
                   <button
                     type="button"
                     onClick={handleHint}
-                    className="flex-1 py-2.5 px-4 rounded-full bg-[#FAF9F6] hover:bg-[#EAEAE5] text-xs font-semibold text-[#181A1F] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="flex-1 py-2.5 px-4 rounded-xl bg-[#F4F7FB] hover:bg-[#E2E8F0] border border-[#0F172A]/8 text-xs font-semibold text-[#0F172A] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <Lightbulb className="w-3.5 h-3.5" />
+                    <Lightbulb className="w-3.5 h-3.5 text-[#0284C7]" />
                     <span>{tr('Hint', '提示', 'Indice')}</span>
                   </button>
                 )}
@@ -658,7 +660,7 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
                     }
                   }}
                   disabled={status === 'loading'}
-                  className="flex-1 py-2.5 px-5 rounded-full bg-[#181A1F] hover:bg-[#272A33] disabled:opacity-45 text-[#FAF9F6] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="flex-1 py-2.5 px-5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <span>{tr('Next Puzzle', '下一题', 'Suivant')}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -671,7 +673,7 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
                     href={`https://lichess.org/training/${encodeURIComponent(puzzle.id)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[11px] font-mono-tabular text-[#6B7280] hover:text-[#181A1F] inline-flex items-center gap-1 transition-colors"
+                    className="text-[11px] font-mono-tabular text-[#64748B] hover:text-[#0284C7] inline-flex items-center gap-1 transition-colors"
                   >
                     <span>lichess.org/training/{puzzle.id}</span>
                     <ExternalLink className="w-3 h-3" />

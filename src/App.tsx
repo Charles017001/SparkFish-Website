@@ -615,16 +615,16 @@ export default function App() {
   const latestReleaseName = (latestRelease.name || `Spark ${latestVersionTag}`).trim();
 
   const HOME_SLIDES = [
-    { id: 'hero', dotColor: '#F43F5E' },
-    { id: 'how-and-history', dotColor: '#F59E0B' },
-    { id: 'play-and-analyze', dotColor: '#10B981' },
-    { id: 'dual-engines-section', dotColor: '#06B6D4' },
-    { id: 'support-section', dotColor: '#F59E0B' },
-    { id: 'qa-section', dotColor: '#3B82F6' },
-    { id: 'roadmap-section', dotColor: '#8B5CF6' },
-    { id: 'lichess-section', dotColor: '#10B981' },
-    { id: 'download-section', dotColor: '#F43F5E' },
-    { id: 'changelog-section', dotColor: '#8B5CF6' },
+    { id: 'hero', dotColor: '#0284C7' },
+    { id: 'how-and-history', dotColor: '#4F46E5' },
+    { id: 'play-and-analyze', dotColor: '#0EA5E9' },
+    { id: 'dual-engines-section', dotColor: '#0284C7' },
+    { id: 'support-section', dotColor: '#4F46E5' },
+    { id: 'qa-section', dotColor: '#0EA5E9' },
+    { id: 'roadmap-section', dotColor: '#4F46E5' },
+    { id: 'lichess-section', dotColor: '#0284C7' },
+    { id: 'download-section', dotColor: '#0EA5E9' },
+    { id: 'changelog-section', dotColor: '#4F46E5' },
   ] as const;
 
   const activeSlide = HOME_SLIDES[homeSlideIdx] || HOME_SLIDES[0];
@@ -689,17 +689,9 @@ export default function App() {
         return;
       }
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-        const el = slideScrollRef.current;
-        if (el && el.scrollHeight > el.clientHeight + 2) {
-          if (el.scrollTop + el.clientHeight < el.scrollHeight - 4) return;
-        }
         e.preventDefault();
         stepHomeSlide(1);
       } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-        const el = slideScrollRef.current;
-        if (el && el.scrollHeight > el.clientHeight + 2) {
-          if (el.scrollTop > 4) return;
-        }
         e.preventDefault();
         stepHomeSlide(-1);
       }
@@ -711,15 +703,6 @@ export default function App() {
   const handleHomeWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if (authModalOpen) return;
     if (Math.abs(e.deltaY) < 18) return;
-    const el = slideScrollRef.current;
-    if (el && el.scrollHeight > el.clientHeight + 2) {
-      if (e.deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 4) {
-        return;
-      }
-      if (e.deltaY < 0 && el.scrollTop > 4) {
-        return;
-      }
-    }
     stepHomeSlide(e.deltaY > 0 ? 1 : -1);
   };
 
@@ -734,15 +717,6 @@ export default function App() {
     const endY = e.changedTouches[0]?.clientY ?? startY;
     const diff = startY - endY;
     if (Math.abs(diff) < 42) return;
-    const el = slideScrollRef.current;
-    if (el && el.scrollHeight > el.clientHeight + 2) {
-      if (diff > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 4) {
-        return;
-      }
-      if (diff < 0 && el.scrollTop > 4) {
-        return;
-      }
-    }
     stepHomeSlide(diff > 0 ? 1 : -1);
   };
 
@@ -843,25 +817,25 @@ export default function App() {
 
   return (
     <div
-      className="relative h-dvh overflow-hidden flex flex-col bg-transparent text-[#111827]"
+      className="relative h-dvh overflow-hidden flex flex-col bg-transparent text-[#0F172A]"
       onWheel={handleHomeWheel}
       onTouchStart={handleHomeTouchStart}
       onTouchEnd={handleHomeTouchEnd}
     >
-      {/* Crisp White Canvas with Aurora Background */}
-      <NnueNeuralBackground />
+      {/* Cool-white laboratory grid with real-time neural network canvas */}
+      <NnueNeuralBackground pulseKey={activeSlide.id} />
 
-      {/* Top Navigation Bar — Minimalist Borderless Light Header */}
-      <header className="shrink-0 z-30 bg-[#FAF9F6]/85 backdrop-blur-md">
-        {/* Compact Soft Pastel-Rainbow Release Announcement Banner */}
+      {/* Top Navigation Bar */}
+      <header className="shrink-0 z-30 bg-[#F4F7FB]/80 backdrop-blur-md border-b border-[#0F172A]/8">
+        {/* Compact Release Announcement Banner */}
         <a
           href="https://github.com/Charles017001/SparkFish/releases/tag/4.1-Alpha"
           target="_blank"
           rel="noopener noreferrer"
-          className="block w-full px-3 py-1 text-center text-[11px] sm:text-xs font-medium text-[#181A1F] hover:opacity-90 transition-opacity"
+          className="block w-full px-3 py-1 text-center text-[11px] sm:text-xs font-mono-tabular font-medium text-[#0F172A] border-b border-[#0284C7]/12 hover:text-[#0284C7] transition-colors"
           style={{
             background:
-              'linear-gradient(90deg, rgba(244,63,94,0.16), rgba(245,158,11,0.16), rgba(16,185,129,0.16), rgba(6,182,212,0.16), rgba(59,130,246,0.16), rgba(139,92,246,0.16))',
+              'linear-gradient(90deg, rgba(2,132,199,0.09), rgba(79,70,229,0.08), rgba(2,132,199,0.09))',
           }}
         >
           SparkFish 4.1 Alpha available now!Get it from Github,and start play!
@@ -874,25 +848,25 @@ export default function App() {
               e.preventDefault();
               scrollToSection();
             }}
-            className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-[#181A1F] whitespace-nowrap shrink-0 hover:opacity-80 transition-opacity"
+            className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-[#0F172A] whitespace-nowrap shrink-0 hover:opacity-80 transition-opacity"
           >
             <img
               src={`${import.meta.env.BASE_URL}assets/Logo.png`}
               alt="SparkFish"
-              className="w-7 h-7 rounded-md object-cover shadow-xs"
+              className="w-7 h-7 rounded-md object-cover border border-[#0F172A]/10 shadow-xs"
             />
             <span>SparkFish</span>
           </a>
 
           {/* Zone 2: Clean Single-Line Navigation Links */}
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#4B5563]">
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#475569]">
             <a
               href="#history-section"
               onClick={(e) => {
                 e.preventDefault();
                 scrollToSection('history-section');
               }}
-              className="spark-nav-link hover:text-[#181A1F] transition-colors whitespace-nowrap shrink-0"
+              className="spark-nav-link hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0"
             >
               {t('History', '开发历史', 'Histoire')}
             </a>
@@ -902,7 +876,7 @@ export default function App() {
                 e.preventDefault();
                 scrollToSection('lichess-section');
               }}
-              className="spark-nav-link hover:text-[#181A1F] transition-colors whitespace-nowrap shrink-0"
+              className="spark-nav-link hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0"
             >
               {t('Lichess', 'Lichess 战绩', 'Lichess')}
             </a>
@@ -912,7 +886,7 @@ export default function App() {
                 e.preventDefault();
                 scrollToSection('qa-section');
               }}
-              className="spark-nav-link hover:text-[#181A1F] transition-colors whitespace-nowrap shrink-0"
+              className="spark-nav-link hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0"
             >
               {t('Q&A', '常见问答', 'FAQ')}
             </a>
@@ -922,7 +896,7 @@ export default function App() {
                 e.preventDefault();
                 scrollToSection('roadmap-section');
               }}
-              className="spark-nav-link hover:text-[#181A1F] transition-colors whitespace-nowrap shrink-0"
+              className="spark-nav-link hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0"
             >
               {t('Roadmap', '未来规划', 'Feuille de route')}
             </a>
@@ -936,32 +910,32 @@ export default function App() {
                 onClick={() => setLang('en')}
                 className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   lang === 'en'
-                    ? 'text-[#181A1F] font-semibold underline decoration-[#D93829] decoration-2 underline-offset-4'
-                    : 'text-[#6B7280] hover:text-[#181A1F]'
+                    ? 'text-[#0F172A] font-semibold underline decoration-[#0284C7] decoration-2 underline-offset-4'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
                 EN
               </button>
-              <span className="text-[#181A1F]/20">/</span>
+              <span className="text-[#0F172A]/20">/</span>
               <button
                 type="button"
                 onClick={() => setLang('zh')}
                 className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   lang === 'zh'
-                    ? 'text-[#181A1F] font-semibold underline decoration-[#D93829] decoration-2 underline-offset-4'
-                    : 'text-[#6B7280] hover:text-[#181A1F]'
+                    ? 'text-[#0F172A] font-semibold underline decoration-[#0284C7] decoration-2 underline-offset-4'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
                 中文
               </button>
-              <span className="text-[#181A1F]/20">/</span>
+              <span className="text-[#0F172A]/20">/</span>
               <button
                 type="button"
                 onClick={() => setLang('fr')}
                 className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   lang === 'fr'
-                    ? 'text-[#181A1F] font-semibold underline decoration-[#D93829] decoration-2 underline-offset-4'
-                    : 'text-[#6B7280] hover:text-[#181A1F]'
+                    ? 'text-[#0F172A] font-semibold underline decoration-[#0284C7] decoration-2 underline-offset-4'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
                 FR
@@ -982,9 +956,9 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setUserMenuOpen((v) => !v)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] text-xs font-mono-tabular font-semibold text-[#181A1F] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white border border-[#0F172A]/10 text-xs font-mono-tabular font-semibold text-[#0F172A] transition-colors cursor-pointer"
                 >
-                  <User className="w-3.5 h-3.5" />
+                  <User className="w-3.5 h-3.5 text-[#0284C7]" />
                   <span className="max-w-[96px] truncate">{user.username}</span>
                   <ChevronDownIcon
                     className={`w-3 h-3 opacity-60 transition-transform duration-200 ${
@@ -1000,21 +974,21 @@ export default function App() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 6, scale: 0.97 }}
                       transition={{ duration: 0.2, ease: HOME_SLIDE_EASE }}
-                      className="absolute right-0 mt-2.5 w-64 rounded-2xl bg-white/95 backdrop-blur-xl shadow-[0_20px_50px_-14px_rgba(24,26,31,0.22)] border border-[#181A1F]/10 p-3 space-y-2.5 z-50"
+                      className="absolute right-0 mt-2.5 w-64 rounded-2xl bg-white/95 backdrop-blur-xl shadow-[0_20px_50px_-14px_rgba(15,23,42,0.18)] border border-[#0F172A]/10 p-3 space-y-2.5 z-50"
                     >
-                      <div className="px-2 pt-1 pb-2 border-b border-[#181A1F]/8 flex items-center justify-between gap-2">
-                        <span className="font-mono-tabular text-xs font-bold text-[#181A1F] truncate">
+                      <div className="px-2 pt-1 pb-2 border-b border-[#0F172A]/8 flex items-center justify-between gap-2">
+                        <span className="font-mono-tabular text-xs font-bold text-[#0F172A] truncate">
                           {user.username}
                         </span>
-                        <span className="text-[10px] font-mono-tabular text-[#6B7280]">
+                        <span className="text-[10px] font-mono-tabular text-[#64748B]">
                           SparkFish
                         </span>
                       </div>
 
                       {user.lichessUsername ? (
-                        <div className="rounded-xl bg-[#F2F2EF]/80 p-2.5 space-y-2">
+                        <div className="rounded-xl bg-[#F4F7FB] border border-[#0F172A]/6 p-2.5 space-y-2">
                           <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="inline-flex items-center gap-1.5 font-mono-tabular font-semibold text-[#181A1F] truncate">
+                            <span className="inline-flex items-center gap-1.5 font-mono-tabular font-semibold text-[#0F172A] truncate">
                               <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
                               <span className="truncate">{user.lichessUsername}</span>
                             </span>
@@ -1022,7 +996,7 @@ export default function App() {
                               href={`https://lichess.org/@/${encodeURIComponent(user.lichessUsername)}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-[#6B7280] hover:text-[#181A1F] shrink-0"
+                              className="text-[#64748B] hover:text-[#0284C7] shrink-0"
                               aria-label="Open Lichess profile"
                             >
                               <ExternalLink className="w-3.5 h-3.5" />
@@ -1032,7 +1006,7 @@ export default function App() {
                             type="button"
                             disabled={lichessBusy}
                             onClick={handleUnlinkLichess}
-                            className="w-full py-1.5 rounded-lg bg-white hover:bg-[#FEE2E2] text-[11px] font-medium text-[#4B5563] hover:text-[#DC2626] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-45"
+                            className="w-full py-1.5 rounded-lg bg-white hover:bg-[#FEE2E2] text-[11px] font-medium text-[#475569] hover:text-[#DC2626] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-45"
                           >
                             <Unlink className="w-3 h-3" />
                             <span>
@@ -1045,7 +1019,7 @@ export default function App() {
                           type="button"
                           disabled={lichessBusy}
                           onClick={handleLinkLichess}
-                          className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#10B981] via-[#06B6D4] to-[#3B82F6] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all hover:opacity-95 cursor-pointer disabled:opacity-45"
+                          className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#0284C7] to-[#4F46E5] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all hover:opacity-95 cursor-pointer disabled:opacity-45"
                         >
                           <Link2 className="w-3.5 h-3.5" />
                           <span>
@@ -1060,7 +1034,7 @@ export default function App() {
                           setUserMenuOpen(false);
                           signOutAccount().catch(() => {});
                         }}
-                        className="w-full py-2 px-3 rounded-xl hover:bg-[#F2F2EF] text-xs font-medium text-[#4B5563] hover:text-[#181A1F] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        className="w-full py-2 px-3 rounded-xl hover:bg-[#F4F7FB] text-xs font-medium text-[#475569] hover:text-[#0F172A] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>{t('Log out', '退出登录', 'Déconnexion')}</span>
@@ -1073,7 +1047,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
-                className="px-3.5 py-1.5 rounded-full bg-[#F2F2EF] hover:bg-[#181A1F] text-xs font-semibold text-[#181A1F] hover:text-[#FAF9F6] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-white/80 hover:bg-[#0F172A] border border-[#0F172A]/10 text-xs font-semibold text-[#0F172A] hover:text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <User className="w-3.5 h-3.5" />
                 <span>{t('Log In', '登录', 'Connexion')}</span>
@@ -1083,15 +1057,15 @@ export default function App() {
         </div>
 
         {/* Compact Mobile Secondary Link Bar */}
-        <div className="md:hidden px-5 py-2 overflow-x-auto no-scrollbar">
-          <nav className="flex items-center gap-5 text-xs font-medium text-[#4B5563]">
+        <div className="md:hidden px-5 py-2 overflow-x-auto no-scrollbar border-t border-[#0F172A]/6">
+          <nav className="flex items-center gap-5 text-xs font-medium text-[#475569]">
             <a
               href="#history-section"
               onClick={(e) => {
                 e.preventDefault();
                 scrollToSection('history-section');
               }}
-              className="hover:text-[#111827] whitespace-nowrap shrink-0"
+              className="hover:text-[#0F172A] whitespace-nowrap shrink-0"
             >
               {t('History', '开发历史', 'Histoire')}
             </a>
@@ -1101,7 +1075,7 @@ export default function App() {
                 e.preventDefault();
                 scrollToSection('lichess-section');
               }}
-              className="hover:text-[#111827] whitespace-nowrap shrink-0"
+              className="hover:text-[#0F172A] whitespace-nowrap shrink-0"
             >
               {t('Lichess', 'Lichess 战绩', 'Lichess')}
             </a>
@@ -1111,7 +1085,7 @@ export default function App() {
                 e.preventDefault();
                 scrollToSection('qa-section');
               }}
-              className="hover:text-[#111827] whitespace-nowrap shrink-0"
+              className="hover:text-[#0F172A] whitespace-nowrap shrink-0"
             >
               {t('Q&A', '常见问答', 'FAQ')}
             </a>
@@ -1121,7 +1095,7 @@ export default function App() {
                 e.preventDefault();
                 scrollToSection('roadmap-section');
               }}
-              className="hover:text-[#111827] whitespace-nowrap shrink-0"
+              className="hover:text-[#0F172A] whitespace-nowrap shrink-0"
             >
               {t('Roadmap', '未来规划', 'Feuille de route')}
             </a>
@@ -1129,8 +1103,11 @@ export default function App() {
         </div>
       </header>
 
-      {/* Right-side Vertical Pagination Dots */}
+      {/* Right-side Vertical Tech Progress Rail */}
       <div className="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 hidden sm:flex flex-col items-center gap-2">
+        <span className="font-mono-tabular text-[10px] font-semibold text-[#0284C7] tracking-wider mb-1">
+          {String(homeSlideIdx + 1).padStart(2, '0')}
+        </span>
         {HOME_SLIDES.map((slide, idx) => {
           const isActive = idx === homeSlideIdx;
           return (
@@ -1144,25 +1121,33 @@ export default function App() {
               <motion.span
                 layout
                 animate={{
-                  height: isActive ? 22 : 7,
-                  opacity: isActive ? 1 : 0.28,
-                  backgroundColor: isActive ? slide.dotColor : '#181A1F',
+                  height: isActive ? 22 : 6,
+                  opacity: isActive ? 1 : 0.25,
+                  backgroundColor: isActive ? slide.dotColor : '#0F172A',
                 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                className="block w-1.5 rounded-full group-hover:opacity-75"
+                className="block w-[3px] rounded-full group-hover:opacity-70"
+                style={
+                  isActive
+                    ? { boxShadow: `0 0 10px ${slide.dotColor}80` }
+                    : undefined
+                }
               />
             </button>
           );
         })}
+        <span className="font-mono-tabular text-[10px] text-[#64748B] tracking-wider mt-1">
+          {String(HOME_SLIDES.length).padStart(2, '0')}
+        </span>
       </div>
 
       {/* Main Fullpage Slide Container */}
       <main
         id="top"
         ref={slideScrollRef}
-        className="relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-hidden flex flex-col"
+        className="relative z-10 flex-1 min-h-0 overflow-hidden flex flex-col"
       >
-        <div className="flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12 py-4 sm:py-10 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-10 flex flex-col justify-center">
+        <div className="flex-1 min-h-0 w-full max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12 py-3 sm:py-6 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 flex flex-col justify-center">
           <AnimatePresence mode="wait" custom={homeSlideDir}>
             <motion.div
               key={activeSlide.id}
@@ -1202,11 +1187,11 @@ export default function App() {
                     lastSyncedAt={lastSyncedAt}
                     onRefreshReleases={() => fetchGitHubReleases(true)}
                   />
-                  {/* Quiet Borderless Footer */}
-                  <footer className="rounded-3xl bg-[#F2F2EF] px-5 sm:px-8 lg:px-10 py-6">
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-[#6B7280]">
+                  {/* Quiet Tech Footer */}
+                  <footer className="rounded-2xl sf-tech-panel px-5 sm:px-8 lg:px-10 py-5">
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-[#64748B]">
                       <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                        <span className="font-display text-sm font-bold text-[#111827]">
+                        <span className="font-display text-sm font-bold text-[#0F172A]">
                           SparkFish
                         </span>
                         <span aria-hidden="true">·</span>
@@ -1223,28 +1208,28 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => scrollToSection()}
-                          className="hover:text-[#111827] transition-colors cursor-pointer"
+                          className="hover:text-[#0284C7] transition-colors cursor-pointer"
                         >
                           {t('Overview', '引擎介绍', 'Aperçu')}
                         </button>
                         <button
                           type="button"
                           onClick={() => scrollToSection('history-section')}
-                          className="hover:text-[#111827] transition-colors cursor-pointer"
+                          className="hover:text-[#0284C7] transition-colors cursor-pointer"
                         >
                           {t('History', '开发历史', 'Histoire')}
                         </button>
                         <button
                           type="button"
                           onClick={() => scrollToSection('lichess-section')}
-                          className="hover:text-[#111827] transition-colors cursor-pointer"
+                          className="hover:text-[#0284C7] transition-colors cursor-pointer"
                         >
                           {t('Lichess', 'Lichess 战绩', 'Lichess')}
                         </button>
                         <button
                           type="button"
                           onClick={() => scrollToSection('download-section')}
-                          className="hover:text-[#111827] transition-colors cursor-pointer"
+                          className="hover:text-[#0284C7] transition-colors cursor-pointer"
                         >
                           {t('Download', '下载选项', 'Télécharger')}
                         </button>

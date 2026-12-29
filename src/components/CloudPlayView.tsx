@@ -15,6 +15,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { MinimalChessBoard } from './MinimalChessBoard';
+import { NnueNeuralBackground } from './NnueNeuralBackground';
 import { playChessSound } from '../utils/chessSounds';
 import {
   wasmEngine,
@@ -404,13 +405,14 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
   };
 
   return (
-    <div className="h-dvh overflow-hidden bg-[#FAF9F6] text-[#181A1F] flex flex-col">
-      <header className="shrink-0 z-30 bg-[#FAF9F6]/85 backdrop-blur-md">
+    <div className="relative h-dvh overflow-hidden bg-transparent text-[#0F172A] flex flex-col">
+      <NnueNeuralBackground subtle />
+      <header className="relative z-30 shrink-0 bg-[#F4F7FB]/85 backdrop-blur-md border-b border-[#0F172A]/8">
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-12 h-14 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={onBack}
-            className="px-4 py-2 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] text-xs font-medium text-[#181A1F] inline-flex items-center gap-2 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-full bg-[#E9EFF6] hover:bg-[#DCE5F0] text-xs font-medium text-[#0F172A] inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{tr('Back to Home', '返回首页', "Retour à l'accueil")}</span>
@@ -425,28 +427,28 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
           <button
             type="button"
             onClick={() => setSoundEnabled((s) => !s)}
-            className="p-2.5 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] text-[#181A1F] transition-colors cursor-pointer"
+            className="p-2.5 rounded-full bg-[#E9EFF6] hover:bg-[#DCE5F0] text-[#0F172A] transition-colors cursor-pointer"
             aria-label="Toggle sound"
           >
             {soundEnabled ? (
               <Volume2 className="w-4 h-4" />
             ) : (
-              <VolumeX className="w-4 h-4 text-[#6B7280]" />
+              <VolumeX className="w-4 h-4 text-[#64748B]" />
             )}
           </button>
         </div>
       </header>
 
-      <main className="flex-1 min-h-0 overflow-hidden max-w-[1240px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-3 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-center">
+      <main className="relative z-10 flex-1 min-h-0 overflow-hidden max-w-[1240px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-3 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-center">
         {/* Left: Chessboard & Clocks — strictly fits one viewport without vertical scroll */}
         <div className="lg:col-span-7 h-full min-h-0 flex flex-col items-center justify-center gap-2.5">
           <div className="w-full max-w-[min(100%,calc(100dvh-13.5rem))] flex flex-col gap-2.5">
             {/* Top Player Bar */}
-            <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#F2F2EF] shrink-0">
+            <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#E9EFF6] shrink-0">
               <div className="flex items-center gap-2.5">
                 <span
                   className={`w-3 h-3 rounded-full ${
-                    orientation === 'w' ? 'bg-[#181A1F]' : 'bg-[#FAF9F6] ring-1 ring-[#181A1F]/25'
+                    orientation === 'w' ? 'bg-[#0F172A]' : 'bg-[#F4F7FB] ring-1 ring-[#0F172A]/25'
                   }`}
                 />
                 <span className="text-sm font-semibold">
@@ -478,11 +480,11 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
             />
 
             {/* Bottom Player Bar */}
-            <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#181A1F] text-[#FAF9F6] shrink-0">
+            <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#0F172A] text-[#F4F7FB] shrink-0">
               <div className="flex items-center gap-2.5">
                 <span
                   className={`w-3 h-3 rounded-full ${
-                    orientation === 'w' ? 'bg-[#FAF9F6]' : 'bg-[#181A1F] ring-1 ring-[#FAF9F6]/40'
+                    orientation === 'w' ? 'bg-[#F4F7FB]' : 'bg-[#0F172A] ring-1 ring-[#F4F7FB]/40'
                   }`}
                 />
                 <span className="text-sm font-semibold">
@@ -507,9 +509,9 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
             !engineStatus.cachedInBrowser &&
             !engineStatus.error && (
               <div className="flex items-center justify-center py-4">
-                <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#F2F2EF]">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#181A1F]" />
-                  <span className="text-xs font-mono-tabular font-semibold text-[#181A1F]">
+                <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#E9EFF6]">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#0F172A]" />
+                  <span className="text-xs font-mono-tabular font-semibold text-[#0F172A]">
                     {engineStatus.downloadProgress}%
                   </span>
                 </div>
@@ -517,16 +519,16 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
             )}
 
           {engineStatus.error && (
-            <div className="rounded-2xl bg-[#F2F2EF] px-4 py-3 flex items-center gap-2 text-xs text-[#D93829] font-mono-tabular break-all">
+            <div className="rounded-2xl bg-[#E9EFF6] px-4 py-3 flex items-center gap-2 text-xs text-[#D93829] font-mono-tabular break-all">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{engineStatus.error}</span>
             </div>
           )}
 
           {/* Match Setup */}
-          <div className="rounded-3xl bg-[#F2F2EF] p-5 space-y-4">
+          <div className="rounded-3xl bg-[#E9EFF6] p-5 space-y-4">
             <div className="space-y-2">
-              <div className="text-xs font-mono-tabular text-[#6B7280]">
+              <div className="text-xs font-mono-tabular text-[#64748B]">
                 {tr('Side', '执棋方', 'Camp')}
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -543,8 +545,8 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
                     onClick={() => setSideChoice(opt.id)}
                     className={`py-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                       sideChoice === opt.id
-                        ? 'bg-[#181A1F] text-[#FAF9F6]'
-                        : 'bg-[#FAF9F6] text-[#181A1F] hover:bg-[#EAEAE5]'
+                        ? 'bg-[#0F172A] text-[#F4F7FB]'
+                        : 'bg-[#F4F7FB] text-[#0F172A] hover:bg-[#DCE5F0]'
                     }`}
                   >
                     {opt.label}
@@ -554,7 +556,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
             </div>
 
             <div className="space-y-2">
-              <div className="text-xs font-mono-tabular text-[#6B7280]">
+              <div className="text-xs font-mono-tabular text-[#64748B]">
                 {tr('Time Control', '时限', 'Cadence')}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -565,8 +567,8 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
                     onClick={() => setSelectedTime(tp)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-mono-tabular transition-colors cursor-pointer ${
                       selectedTime.id === tp.id
-                        ? 'bg-[#181A1F] text-[#FAF9F6]'
-                        : 'bg-[#FAF9F6] text-[#181A1F] hover:bg-[#EAEAE5]'
+                        ? 'bg-[#0F172A] text-[#F4F7FB]'
+                        : 'bg-[#F4F7FB] text-[#0F172A] hover:bg-[#DCE5F0]'
                     }`}
                   >
                     {tp.label}
@@ -581,7 +583,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
                 type="button"
                 onClick={() => setShowUciOptions((prev) => !prev)}
                 disabled={uciOptions.length === 0}
-                className="w-full flex items-center justify-between px-3.5 py-2 rounded-2xl bg-[#FAF9F6] hover:bg-[#EAEAE5] disabled:opacity-50 text-xs font-medium text-[#181A1F] transition-colors cursor-pointer"
+                className="w-full flex items-center justify-between px-3.5 py-2 rounded-2xl bg-[#F4F7FB] hover:bg-[#DCE5F0] disabled:opacity-50 text-xs font-medium text-[#0F172A] transition-colors cursor-pointer"
               >
                 <span className="inline-flex items-center gap-2 font-mono-tabular">
                   <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -598,12 +600,12 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
               </button>
 
               {showUciOptions && uciOptions.length > 0 && (
-                <div className="rounded-2xl bg-[#FAF9F6] p-3 space-y-2.5 max-h-60 overflow-y-auto">
+                <div className="rounded-2xl bg-[#F4F7FB] p-3 space-y-2.5 max-h-60 overflow-y-auto">
                   <div className="flex items-center justify-end">
                     <button
                       type="button"
                       onClick={handleResetUciDefaults}
-                      className="text-[11px] font-mono-tabular text-[#6B7280] hover:text-[#181A1F] underline underline-offset-2 cursor-pointer"
+                      className="text-[11px] font-mono-tabular text-[#64748B] hover:text-[#0F172A] underline underline-offset-2 cursor-pointer"
                     >
                       {tr('Reset defaults', '恢复默认', 'Réinitialiser')}
                     </button>
@@ -616,7 +618,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
                         key={opt.name}
                         className="flex items-center justify-between gap-3 text-xs"
                       >
-                        <label className="font-mono-tabular text-[#181A1F] truncate shrink-0 max-w-[52%]" title={opt.name}>
+                        <label className="font-mono-tabular text-[#0F172A] truncate shrink-0 max-w-[52%]" title={opt.name}>
                           {opt.name}
                         </label>
 
@@ -631,8 +633,8 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
                             }
                             className={`px-3 py-1 rounded-full text-[11px] font-mono-tabular font-semibold transition-colors cursor-pointer ${
                               currentVal
-                                ? 'bg-[#181A1F] text-[#FAF9F6]'
-                                : 'bg-[#F2F2EF] text-[#6B7280] hover:text-[#181A1F]'
+                                ? 'bg-[#0F172A] text-[#F4F7FB]'
+                                : 'bg-[#E9EFF6] text-[#64748B] hover:text-[#0F172A]'
                             }`}
                           >
                             {currentVal ? 'ON' : 'OFF'}
@@ -657,7 +659,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
                                 [opt.name]: clamped,
                               }));
                             }}
-                            className="w-24 px-2.5 py-1 rounded-full bg-[#F2F2EF] text-[11px] font-mono-tabular text-right text-[#181A1F] focus:outline-none focus:ring-2 focus:ring-[#181A1F]/20"
+                            className="w-24 px-2.5 py-1 rounded-full bg-[#E9EFF6] text-[11px] font-mono-tabular text-right text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/20"
                           />
                         )}
 
@@ -679,7 +681,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
                                 setStyle(next);
                               }
                             }}
-                            className="max-w-[46%] px-2.5 py-1 rounded-full bg-[#F2F2EF] text-[11px] font-mono-tabular text-[#181A1F] focus:outline-none focus:ring-2 focus:ring-[#181A1F]/20 cursor-pointer"
+                            className="max-w-[46%] px-2.5 py-1 rounded-full bg-[#E9EFF6] text-[11px] font-mono-tabular text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/20 cursor-pointer"
                           >
                             {(opt.vars || []).map((v) => (
                               <option key={v} value={v}>
@@ -700,7 +702,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
                               }))
                             }
                             placeholder="<empty>"
-                            className="w-28 sm:w-32 px-2.5 py-1 rounded-full bg-[#F2F2EF] text-[11px] font-mono-tabular text-[#181A1F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#181A1F]/20"
+                            className="w-28 sm:w-32 px-2.5 py-1 rounded-full bg-[#E9EFF6] text-[11px] font-mono-tabular text-[#0F172A] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/20"
                           />
                         )}
                       </div>
@@ -714,7 +716,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
               type="button"
               onClick={startNewGame}
               disabled={!engineStatus.ready}
-              className="w-full py-3 rounded-full bg-[#181A1F] hover:bg-[#272A33] disabled:opacity-40 text-[#FAF9F6] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full py-3 rounded-full bg-[#0F172A] hover:bg-[#272A33] disabled:opacity-40 text-[#F4F7FB] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               {gameStarted ? <RotateCcw className="w-4 h-4" /> : <Play className="w-4 h-4" />}
               <span>
@@ -727,15 +729,15 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
 
           {/* Game Controls & Result */}
           {gameStarted && (
-            <div className="rounded-3xl bg-[#F2F2EF] p-5 space-y-4">
+            <div className="rounded-3xl bg-[#E9EFF6] p-5 space-y-4">
               {gameOverText && (
-                <div className="px-4 py-3 rounded-2xl bg-[#181A1F] text-[#FAF9F6] text-sm font-semibold text-center">
+                <div className="px-4 py-3 rounded-2xl bg-[#0F172A] text-[#F4F7FB] text-sm font-semibold text-center">
                   {gameOverText}
                 </div>
               )}
 
               {drawFeedback && (
-                <div className="px-4 py-2.5 rounded-2xl bg-[#FAF9F6] text-xs text-[#D93829] font-medium text-center">
+                <div className="px-4 py-2.5 rounded-2xl bg-[#F4F7FB] text-xs text-[#D93829] font-medium text-center">
                   {drawFeedback}
                 </div>
               )}
@@ -744,7 +746,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
                 <button
                   type="button"
                   onClick={() => setOrientation((o) => (o === 'w' ? 'b' : 'w'))}
-                  className="flex-1 py-2 px-3 rounded-full bg-[#FAF9F6] hover:bg-[#EAEAE5] text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 py-2 px-3 rounded-full bg-[#F4F7FB] hover:bg-[#DCE5F0] text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ArrowUpDown className="w-3.5 h-3.5" />
                   <span>{tr('Flip', '翻转棋盘', 'Inverser')}</span>
@@ -753,7 +755,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
                   type="button"
                   onClick={handleOfferDraw}
                   disabled={Boolean(gameOverText) || isThinking || isCheckingDraw}
-                  className="flex-1 py-2 px-3 rounded-full bg-[#FAF9F6] hover:bg-[#EAEAE5] disabled:opacity-40 text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 py-2 px-3 rounded-full bg-[#F4F7FB] hover:bg-[#DCE5F0] disabled:opacity-40 text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Handshake className="w-3.5 h-3.5" />
                   <span>{tr('Draw', '提和', 'Nulle')}</span>
@@ -762,7 +764,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
                   type="button"
                   onClick={handleResign}
                   disabled={Boolean(gameOverText)}
-                  className="flex-1 py-2 px-3 rounded-full bg-[#FAF9F6] hover:bg-[#D93829] hover:text-[#FAF9F6] disabled:opacity-40 text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="flex-1 py-2 px-3 rounded-full bg-[#F4F7FB] hover:bg-[#D93829] hover:text-[#F4F7FB] disabled:opacity-40 text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Flag className="w-3.5 h-3.5" />
                   <span>{tr('Resign', '认输', 'Abandon')}</span>
@@ -770,9 +772,9 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
               </div>
 
               {/* Move History */}
-              <div className="max-h-48 overflow-y-auto rounded-2xl bg-[#FAF9F6] p-3 text-xs font-mono-tabular">
+              <div className="max-h-48 overflow-y-auto rounded-2xl bg-[#F4F7FB] p-3 text-xs font-mono-tabular">
                 {sanMoves.length === 0 ? (
-                  <div className="text-[#6B7280] text-center py-2">
+                  <div className="text-[#64748B] text-center py-2">
                     {tr('No moves yet', '等待走棋', 'Aucun coup')}
                   </div>
                 ) : (
@@ -780,11 +782,11 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
                     {Array.from({ length: Math.ceil(sanMoves.length / 2) }).map(
                       (_, idx) => (
                         <React.Fragment key={idx}>
-                          <div className="text-[#181A1F]">
-                            <span className="text-[#6B7280] mr-1.5">{idx + 1}.</span>
+                          <div className="text-[#0F172A]">
+                            <span className="text-[#64748B] mr-1.5">{idx + 1}.</span>
                             {sanMoves[idx * 2]}
                           </div>
-                          <div className="text-[#181A1F]">
+                          <div className="text-[#0F172A]">
                             {sanMoves[idx * 2 + 1] || ''}
                           </div>
                         </React.Fragment>

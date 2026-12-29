@@ -743,8 +743,8 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                     onClick={() => handleSwitchBot(botOpt.id)}
                     className={`text-xs font-mono-tabular px-3 py-1 rounded-full transition-all duration-200 cursor-pointer ${
                       isSelected
-                        ? 'bg-[#181A1F] text-[#FAF9F6] font-semibold'
-                        : 'bg-[#F2F2EF] text-[#4B5563] hover:bg-[#EAEAE5] hover:text-[#181A1F]'
+                        ? 'bg-[#0F172A] text-[#F4F7FB] font-semibold'
+                        : 'bg-[#E9EFF6] text-[#475569] hover:bg-[#DCE5F0] hover:text-[#0F172A]'
                     }`}
                   >
                     {botOpt.label}
@@ -758,7 +758,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
               className={`px-2.5 py-0.5 rounded-full text-xs font-mono-tabular inline-flex items-center gap-1.5 ${
                 isOnline
                   ? 'bg-[#059669]/10 text-[#059669]'
-                  : 'bg-[#F2F2EF] text-[#6B7280]'
+                  : 'bg-[#E9EFF6] text-[#64748B]'
               }`}
             >
               {isOnline && (
@@ -775,7 +775,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
               type="button"
               onClick={syncLichessData}
               disabled={isSyncing}
-              className="text-xs text-[#4B5563] hover:text-[#181A1F] inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 transition-colors"
+              className="text-xs text-[#475569] hover:text-[#0F172A] inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 transition-colors"
             >
               <RefreshCw
                 className={`w-3 h-3 ${isSyncing ? 'animate-spin' : ''}`}
@@ -788,7 +788,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
             </button>
           </div>
 
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#181A1F]">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A]">
             {tr(
               'SparkFish Match Status',
               'SparkFish对局状态',
@@ -805,7 +805,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
               onClick={onOpenLive}
               className="group relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#F43F5E] via-[#F59E0B] to-[#8B5CF6] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(244,63,94,0.45)] whitespace-nowrap cursor-pointer"
             >
-              <span className="px-4 py-2 rounded-full backdrop-blur-md bg-white/85 group-hover:bg-transparent text-xs font-semibold text-[#181A1F] group-hover:text-white inline-flex items-center gap-2 transition-all duration-300">
+              <span className="px-4 py-2 rounded-full backdrop-blur-md bg-white/85 group-hover:bg-transparent text-xs font-semibold text-[#0F172A] group-hover:text-white inline-flex items-center gap-2 transition-all duration-300">
                 <span className="relative flex h-2 w-2">
                   {isPlaying && (
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#EF4444] opacity-75 group-hover:bg-white" />
@@ -831,7 +831,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
             rel="noopener noreferrer"
             className="group relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#10B981] via-[#06B6D4] to-[#3B82F6] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(16,185,129,0.45)] whitespace-nowrap"
           >
-            <span className="px-4 py-2 rounded-full backdrop-blur-md bg-white/80 group-hover:bg-transparent text-xs font-medium text-[#181A1F] group-hover:text-white inline-flex items-center gap-1.5 transition-all duration-300">
+            <span className="px-4 py-2 rounded-full backdrop-blur-md bg-white/80 group-hover:bg-transparent text-xs font-medium text-[#0F172A] group-hover:text-white inline-flex items-center gap-1.5 transition-all duration-300">
               <span>
                 {tr('All Games on Lichess', '查看全部对局', 'Toutes les parties sur Lichess')}
               </span>
@@ -846,10 +846,10 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
         {/* Left 7 Cols: Recent 10 Games (compact rows to fit one viewport) */}
         <div className="xl:col-span-7 space-y-2">
           <div className="flex items-baseline justify-between gap-2">
-            <h3 className="font-display text-base font-semibold text-[#111827]">
+            <h3 className="font-display text-base font-semibold text-[#0F172A]">
               {tr('Recent 10 Matches', '最近 10 场对局记录', '10 dernières parties')}
             </h3>
-            <span className="text-[11px] font-mono-tabular text-[#6B7280]">
+            <span className="text-[11px] font-mono-tabular text-[#64748B]">
               {tr(
                 `${games.length} matches`,
                 `共 ${games.length} 场`,
@@ -885,7 +885,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                   href={`https://lichess.org/${g.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F2F2EF]/80 text-[11px]"
+                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#E9EFF6]/80 text-[11px]"
                 >
                   <div className="min-w-0 flex items-center gap-1.5">
                     <span
@@ -893,7 +893,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                         didSparkWin
                           ? 'text-[#059669]'
                           : isDraw
-                          ? 'text-[#4B5563]'
+                          ? 'text-[#475569]'
                           : 'text-[#C9402C]'
                       }`}
                     >
@@ -903,13 +903,13 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                         ? tr('D', '和', 'N')
                         : tr('L', '负', 'D')}
                     </span>
-                    <span className="font-medium text-[#111827] truncate">
+                    <span className="font-medium text-[#0F172A] truncate">
                       {oppName}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 font-mono-tabular shrink-0">
-                    <span className="text-[#6B7280]">{formatSpeedLabel(g.speed)}</span>
-                    <span className="font-semibold text-[#111827]">
+                    <span className="text-[#64748B]">{formatSpeedLabel(g.speed)}</span>
+                    <span className="font-semibold text-[#0F172A]">
                       {sparkSide.rating || '-'}
                       {diffStr && (
                         <span
@@ -932,7 +932,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
           <div className="hidden sm:block overflow-x-auto">
             <table className="w-full min-w-[520px] text-left border-separate border-spacing-y-1 text-[11px]">
               <thead>
-                <tr className="font-mono-tabular text-[#6B7280]">
+                <tr className="font-mono-tabular text-[#64748B]">
                   <th className="py-1 px-2.5 font-medium">
                     {tr('Control', '棋制 / 时限', 'Cadence')}
                   </th>
@@ -985,14 +985,14 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                   return (
                     <tr
                       key={g.id}
-                      className="bg-[#F2F2EF]/75 hover:bg-[#EAEAE5] transition-colors duration-200"
+                      className="bg-[#E9EFF6]/75 hover:bg-[#DCE5F0] transition-colors duration-200"
                     >
                       <td className="py-1.5 px-2.5 rounded-l-lg font-mono-tabular whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-medium text-[#111827]">
+                          <span className="font-medium text-[#0F172A]">
                             {formatSpeedLabel(g.speed)}
                           </span>
-                          <span className="text-[10px] text-[#6B7280] flex items-center gap-0.5">
+                          <span className="text-[10px] text-[#64748B] flex items-center gap-0.5">
                             <Clock className="w-2.5 h-2.5" />
                             {clockStr}
                           </span>
@@ -1005,7 +1005,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                             className={`w-2 h-2 rounded-xs border inline-block ${
                               isWhiteSpark
                                 ? 'bg-[#FFFFFF] border-[#9CA3AF]'
-                                : 'bg-[#111827] border-[#111827]'
+                                : 'bg-[#0F172A] border-[#0F172A]'
                             }`}
                             title={
                               isWhiteSpark
@@ -1013,7 +1013,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                                 : tr('Black', '黑方', 'Noirs')
                             }
                           />
-                          <span className="font-semibold text-[#111827]">
+                          <span className="font-semibold text-[#0F172A]">
                             {sparkSide.rating || '-'}
                           </span>
                           <span
@@ -1022,7 +1022,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                                 ? diff >= 0
                                   ? 'text-[#059669]'
                                   : 'text-[#C9402C]'
-                                : 'text-[#6B7280]'
+                                : 'text-[#64748B]'
                             }`}
                           >
                             ({diffStr})
@@ -1046,11 +1046,11 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                             href={`https://lichess.org/@/${oppName}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-medium text-[#111827] hover:underline"
+                            className="font-medium text-[#0F172A] hover:underline"
                           >
                             {oppName}
                           </a>
-                          <span className="text-[10px] font-mono-tabular text-[#6B7280]">
+                          <span className="text-[10px] font-mono-tabular text-[#64748B]">
                             {oppSide.rating || '-'}
                           </span>
                         </div>
@@ -1063,7 +1063,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                               didSparkWin
                                 ? 'text-[#059669]'
                                 : isDraw
-                                ? 'text-[#4B5563]'
+                                ? 'text-[#475569]'
                                 : 'text-[#C9402C]'
                             }`}
                           >
@@ -1073,7 +1073,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                               ? tr('DRAW', '和棋', 'NULLE')
                               : tr('LOSS', '失利', 'DÉFAITE')}
                           </span>
-                          <span className="text-[10px] text-[#6B7280]">
+                          <span className="text-[10px] text-[#64748B]">
                             {formatStatusText(g.status)}
                           </span>
                         </div>
@@ -1084,7 +1084,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                           href={`https://lichess.org/${g.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="truncate text-[#374151] hover:text-[#111827] inline-flex items-center gap-1 max-w-full transition-colors"
+                          className="truncate text-[#374151] hover:text-[#0F172A] inline-flex items-center gap-1 max-w-full transition-colors"
                           title={g.opening?.name || 'Standard Chess'}
                         >
                           <span className="truncate">
@@ -1104,8 +1104,8 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
         </div>
 
         {/* Right 5 Cols: 10-Day ELO Trend Chart */}
-        <div className="xl:col-span-5 rounded-[2.25rem] rounded-tr-lg bg-gradient-to-br from-[#F2F2EF] to-[#EAEAE5] p-5 sm:p-6 space-y-5">
-          <h3 className="font-display text-lg font-semibold text-[#181A1F]">
+        <div className="xl:col-span-5 rounded-[2.25rem] rounded-tr-lg bg-gradient-to-br from-[#E9EFF6] to-[#DCE5F0] p-5 sm:p-6 space-y-5">
+          <h3 className="font-display text-lg font-semibold text-[#0F172A]">
             {tr(
               '10-Day ELO Progression',
               '近 10 天四项棋制 ELO 走势',
@@ -1121,7 +1121,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
               return (
                 <div
                   key={line.id}
-                  className="rounded-2xl bg-[#FAF9F6] p-3.5 flex items-center justify-between transition-transform duration-200 hover:scale-[1.02]"
+                  className="rounded-2xl bg-[#F4F7FB] p-3.5 flex items-center justify-between transition-transform duration-200 hover:scale-[1.02]"
                 >
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2 text-xs text-[#374151]">
@@ -1131,13 +1131,13 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                       />
                       <span>{line.name}</span>
                     </div>
-                    <div className="text-[11px] font-mono-tabular text-[#6B7280]">
+                    <div className="text-[11px] font-mono-tabular text-[#64748B]">
                       {line.gamesCount} {tr('games', '局', 'parties')}
                     </div>
                   </div>
 
                   <div className="text-right font-mono-tabular">
-                    <div className="text-base font-bold text-[#111827]">
+                    <div className="text-base font-bold text-[#0F172A]">
                       {line.current}
                     </div>
                     <div
@@ -1146,7 +1146,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                           ? 'text-[#059669]'
                           : delta < 0
                           ? 'text-[#C9402C]'
-                          : 'text-[#6B7280]'
+                          : 'text-[#64748B]'
                       }`}
                     >
                       {delta >= 0 ? `+${delta}` : delta} ({tr('10d', '10d', '10j')})
@@ -1185,7 +1185,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                         x={padLeft - 8}
                         y={y + 4}
                         textAnchor="end"
-                        className="fill-[#6B7280] text-[11px] font-mono-tabular"
+                        className="fill-[#64748B] text-[11px] font-mono-tabular"
                       >
                         {val}
                       </text>
@@ -1215,8 +1215,8 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
                         textAnchor="middle"
                         className={`text-[11px] font-mono-tabular ${
                           isHovered
-                            ? 'fill-[#111827] font-semibold'
-                            : 'fill-[#6B7280]'
+                            ? 'fill-[#0F172A] font-semibold'
+                            : 'fill-[#64748B]'
                         }`}
                       >
                         {label}
@@ -1268,7 +1268,7 @@ export const LichessSection: React.FC<LichessSectionProps> = ({
             </div>
 
             <div className="pt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular">
-              <span className="text-[#6B7280]">
+              <span className="text-[#64748B]">
                 {hoveredDayIdx !== null
                   ? `${tr('Date', '日期', 'Date')} : ${tenDaySeries.labels[hoveredDayIdx]}`
                   : tr(

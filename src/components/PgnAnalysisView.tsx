@@ -22,6 +22,7 @@ import {
   Link2,
 } from 'lucide-react';
 import { MinimalChessBoard } from './MinimalChessBoard';
+import { NnueNeuralBackground } from './NnueNeuralBackground';
 import { wasmEngine, WasmEngineStatus } from '../utils/wasmEngine';
 import { AppLang } from './OverviewSection';
 import {
@@ -740,13 +741,14 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
   const selectedChartIdx = selectedPly + 1;
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#181A1F] flex flex-col">
-      <header className="sticky top-0 z-30 bg-[#FAF9F6]/85 backdrop-blur-md">
+    <div className="relative min-h-screen bg-transparent text-[#0F172A] flex flex-col">
+      <NnueNeuralBackground subtle />
+      <header className="sticky top-0 z-30 bg-[#F4F7FB]/85 backdrop-blur-md border-b border-[#0F172A]/8">
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={onBack}
-            className="px-4 py-2 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] text-xs font-medium text-[#181A1F] inline-flex items-center gap-2 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-full bg-[#E9EFF6] hover:bg-[#DCE5F0] text-xs font-medium text-[#0F172A] inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{tr('Back to Home', '返回首页', "Retour à l'accueil")}</span>
@@ -768,8 +770,8 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                 }}
                 className={`px-3.5 py-2 rounded-full text-xs font-mono-tabular font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                   cloudOpen
-                    ? 'bg-[#181A1F] text-[#FAF9F6]'
-                    : 'bg-[#F2F2EF] hover:bg-[#EAEAE5] text-[#181A1F]'
+                    ? 'bg-[#0F172A] text-[#F4F7FB]'
+                    : 'bg-[#E9EFF6] hover:bg-[#DCE5F0] text-[#0F172A]'
                 }`}
               >
                 <FolderOpen className="w-3.5 h-3.5" />
@@ -781,7 +783,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="px-3.5 py-2 rounded-full bg-[#F2F2EF] hover:bg-[#181A1F] text-xs font-medium text-[#181A1F] hover:text-[#FAF9F6] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-3.5 py-2 rounded-full bg-[#E9EFF6] hover:bg-[#0F172A] text-xs font-medium text-[#0F172A] hover:text-[#F4F7FB] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <User className="w-3.5 h-3.5" />
                 <span>{tr('Log In', '登录', 'Connexion')}</span>
@@ -791,7 +793,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
             <button
               type="button"
               onClick={() => setOrientation((o) => (o === 'w' ? 'b' : 'w'))}
-              className="px-4 py-2 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] text-xs font-medium text-[#181A1F] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-full bg-[#E9EFF6] hover:bg-[#DCE5F0] text-xs font-medium text-[#0F172A] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <ArrowUpDown className="w-3.5 h-3.5" />
               <span>{tr('Flip', '翻转棋盘', 'Inverser')}</span>
@@ -800,26 +802,26 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 max-w-[1240px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <main className="relative z-10 flex-1 max-w-[1240px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Board + Vertical Eval Bar & Selected Move Evaluation */}
         <div className="lg:col-span-6 space-y-4 max-w-[580px] w-full mx-auto">
           <div className="flex items-stretch gap-2.5">
             {/* Vertical Eval Bar */}
             <div
-              className="relative w-6 sm:w-7 shrink-0 rounded-xl overflow-hidden bg-[#181A1F] ring-1 ring-[#181A1F]/15 flex flex-col"
+              className="relative w-6 sm:w-7 shrink-0 rounded-xl overflow-hidden bg-[#0F172A] ring-1 ring-[#0F172A]/15 flex flex-col"
               title={`Eval: ${displayEvalText}`}
             >
               <div
-                className={`absolute left-0 right-0 bg-[#FAF9F6] transition-all duration-300 ease-out ${
+                className={`absolute left-0 right-0 bg-[#F4F7FB] transition-all duration-300 ease-out ${
                   orientation === 'w' ? 'bottom-0' : 'top-0'
                 }`}
                 style={{ height: `${Math.max(4, Math.min(96, displayWhitePct))}%` }}
               />
               <div className="relative z-10 flex-1 flex flex-col justify-between items-center py-1.5 pointer-events-none">
-                <span className="text-[9px] font-mono-tabular font-bold leading-none text-[#FAF9F6] mix-blend-difference">
+                <span className="text-[9px] font-mono-tabular font-bold leading-none text-[#F4F7FB] mix-blend-difference">
                   {displayWhitePct < 50 ? displayEvalText : ''}
                 </span>
-                <span className="text-[9px] font-mono-tabular font-bold leading-none text-[#FAF9F6] mix-blend-difference">
+                <span className="text-[9px] font-mono-tabular font-bold leading-none text-[#F4F7FB] mix-blend-difference">
                   {displayWhitePct >= 50 ? displayEvalText : ''}
                 </span>
               </div>
@@ -843,7 +845,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                 type="button"
                 onClick={() => setSelectedPly(-1)}
                 disabled={selectedPly <= -1}
-                className="p-2.5 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] disabled:opacity-35 cursor-pointer"
+                className="p-2.5 rounded-full bg-[#E9EFF6] hover:bg-[#DCE5F0] disabled:opacity-35 cursor-pointer"
                 aria-label="Start"
               >
                 <ChevronsLeft className="w-4 h-4" />
@@ -852,7 +854,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                 type="button"
                 onClick={() => setSelectedPly((p) => Math.max(-1, p - 1))}
                 disabled={selectedPly <= -1}
-                className="p-2.5 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] disabled:opacity-35 cursor-pointer"
+                className="p-2.5 rounded-full bg-[#E9EFF6] hover:bg-[#DCE5F0] disabled:opacity-35 cursor-pointer"
                 aria-label="Previous move"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -865,7 +867,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                   )
                 }
                 disabled={selectedPly >= analyzedMoves.length - 1}
-                className="p-2.5 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] disabled:opacity-35 cursor-pointer"
+                className="p-2.5 rounded-full bg-[#E9EFF6] hover:bg-[#DCE5F0] disabled:opacity-35 cursor-pointer"
                 aria-label="Next move"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -874,7 +876,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                 type="button"
                 onClick={() => setSelectedPly(analyzedMoves.length - 1)}
                 disabled={selectedPly >= analyzedMoves.length - 1}
-                className="p-2.5 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] disabled:opacity-35 cursor-pointer"
+                className="p-2.5 rounded-full bg-[#E9EFF6] hover:bg-[#DCE5F0] disabled:opacity-35 cursor-pointer"
                 aria-label="End"
               >
                 <ChevronsRight className="w-4 h-4" />
@@ -884,8 +886,8 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
 
           {/* Advantage / Eval Trend Chart (Click to jump) */}
           {analyzedMoves.length > 0 && (
-            <div className="rounded-3xl bg-[#F2F2EF] p-3.5 sm:p-4 space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#6B7280] px-1">
+            <div className="rounded-3xl bg-[#E9EFF6] p-3.5 sm:p-4 space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#64748B] px-1">
                 <span>{tr('Eval Curve', '局势走势', 'Courbe')}</span>
                 <div className="flex items-center gap-3">
                   <span className="inline-flex items-center gap-1">
@@ -904,7 +906,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
               </div>
               <svg
                 viewBox={`0 0 ${chartW} ${chartH}`}
-                className="w-full h-24 rounded-2xl bg-[#181A1F] cursor-pointer select-none"
+                className="w-full h-24 rounded-2xl bg-[#0F172A] cursor-pointer select-none"
                 onClick={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
                   const ratio = (e.clientX - rect.left) / rect.width;
@@ -915,8 +917,8 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
               >
                 <defs>
                   <linearGradient id="sfWhiteArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#FAF9F6" stopOpacity="0.95" />
-                    <stop offset="100%" stopColor="#FAF9F6" stopOpacity="0.72" />
+                    <stop offset="0%" stopColor="#F4F7FB" stopOpacity="0.95" />
+                    <stop offset="100%" stopColor="#F4F7FB" stopOpacity="0.72" />
                   </linearGradient>
                 </defs>
                 {/* White advantage fill */}
@@ -967,7 +969,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                       cy={toChartY(pt.pct)}
                       r={pt.ply === selectedPly ? 4.8 : 3.2}
                       fill={dotColor}
-                      stroke="#FAF9F6"
+                      stroke="#F4F7FB"
                       strokeWidth="1"
                       onClick={(ev) => {
                         ev.stopPropagation();
@@ -984,10 +986,10 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
 
           {/* Selected Move Engine Recommendation & Eval */}
           {activeMove && (
-            <div className="rounded-3xl bg-[#F2F2EF] p-5 space-y-3">
+            <div className="rounded-3xl bg-[#E9EFF6] p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="font-mono-tabular text-sm font-bold text-[#181A1F]">
+                  <span className="font-mono-tabular text-sm font-bold text-[#0F172A]">
                     {activeMove.moveNumber}
                     {activeMove.color === 'w' ? '.' : '...'} {activeMove.san}
                   </span>
@@ -1013,27 +1015,27 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                   )}
                 </div>
 
-                <span className="px-3 py-1 rounded-full bg-[#181A1F] text-[#FAF9F6] text-xs font-mono-tabular font-semibold">
+                <span className="px-3 py-1 rounded-full bg-[#0F172A] text-[#F4F7FB] text-xs font-mono-tabular font-semibold">
                   Eval: {activeMove.evalText}
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs text-[#4B5563]">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#475569]">
                 <span>
                   {tr('Engine Recommendation:', '引擎推荐走法：', 'Coup recommandé :')}{' '}
-                  <strong className="font-mono-tabular text-[#181A1F]">
+                  <strong className="font-mono-tabular text-[#0F172A]">
                     {activeMove.bestMoveSan || '—'}
                   </strong>
                 </span>
                 {activeMove.cpLoss > 0 && (
-                  <span className="font-mono-tabular text-[#6B7280]">
+                  <span className="font-mono-tabular text-[#64748B]">
                     (-{(activeMove.cpLoss / 100).toFixed(2)})
                   </span>
                 )}
               </div>
 
               {activeMove.pvSan.length > 0 && (
-                <div className="text-xs font-mono-tabular text-[#6B7280] bg-[#FAF9F6] rounded-2xl px-3.5 py-2.5">
+                <div className="text-xs font-mono-tabular text-[#64748B] bg-[#F4F7FB] rounded-2xl px-3.5 py-2.5">
                   PV: {activeMove.pvSan.join(' ')}
                 </div>
               )}
@@ -1047,9 +1049,9 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
             !engineStatus.cachedInBrowser &&
             !engineStatus.error && (
               <div className="flex items-center justify-center py-2">
-                <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#F2F2EF]">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#181A1F]" />
-                  <span className="text-xs font-mono-tabular font-semibold text-[#181A1F]">
+                <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#E9EFF6]">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#0F172A]" />
+                  <span className="text-xs font-mono-tabular font-semibold text-[#0F172A]">
                     {engineStatus.downloadProgress}%
                   </span>
                 </div>
@@ -1057,7 +1059,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
             )}
 
           {engineStatus.error && (
-            <div className="rounded-2xl bg-[#F2F2EF] px-4 py-3 flex items-center gap-2 text-xs text-[#D93829] font-mono-tabular break-all">
+            <div className="rounded-2xl bg-[#E9EFF6] px-4 py-3 flex items-center gap-2 text-xs text-[#D93829] font-mono-tabular break-all">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{engineStatus.error}</span>
             </div>
@@ -1065,9 +1067,9 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
 
           {/* Multicolored Border PGN Input Box */}
           <div className="p-[2.5px] rounded-3xl bg-gradient-to-r from-[#F43F5E] via-[#F59E0B] via-[#10B981] via-[#3B82F6] to-[#8B5CF6] shadow-[0_14px_32px_-16px_rgba(24,26,31,0.2)]">
-            <div className="rounded-[calc(1.5rem-2.5px)] bg-[#FAF9F6] p-4 sm:p-5 space-y-3">
+            <div className="rounded-[calc(1.5rem-2.5px)] bg-[#F4F7FB] p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-mono-tabular font-semibold text-[#181A1F]">
+                <span className="text-xs font-mono-tabular font-semibold text-[#0F172A]">
                   PGN
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
@@ -1093,7 +1095,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                       setPgnText(SAMPLE_PGN);
                       setParseError(null);
                     }}
-                    className="px-3 py-1 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] text-[11px] font-medium text-[#181A1F] cursor-pointer transition-colors"
+                    className="px-3 py-1 rounded-full bg-[#E9EFF6] hover:bg-[#DCE5F0] text-[11px] font-medium text-[#0F172A] cursor-pointer transition-colors"
                   >
                     {tr('Sample PGN', '填入示例棋谱', 'Exemple PGN')}
                   </button>
@@ -1101,7 +1103,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setPgnText('')}
-                      className="px-3 py-1 rounded-full bg-[#F2F2EF] hover:bg-[#EAEAE5] text-[11px] font-medium text-[#6B7280] cursor-pointer transition-colors"
+                      className="px-3 py-1 rounded-full bg-[#E9EFF6] hover:bg-[#DCE5F0] text-[11px] font-medium text-[#64748B] cursor-pointer transition-colors"
                     >
                       {tr('Clear', '清空', 'Effacer')}
                     </button>
@@ -1110,21 +1112,21 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
               </div>
 
               {lichessImportOpen && user?.lichessUsername && (
-                <div className="rounded-2xl bg-[#F2F2EF] p-3 space-y-2 max-h-52 overflow-y-auto">
-                  <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#6B7280] px-1">
+                <div className="rounded-2xl bg-[#E9EFF6] p-3 space-y-2 max-h-52 overflow-y-auto">
+                  <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#64748B] px-1">
                     <span>@{user.lichessUsername}</span>
                     <span>{lichessGames.length}</span>
                   </div>
                   {lichessGamesLoading ? (
                     <div className="py-4 flex justify-center">
-                      <Loader2 className="w-4 h-4 animate-spin text-[#6B7280]" />
+                      <Loader2 className="w-4 h-4 animate-spin text-[#64748B]" />
                     </div>
                   ) : lichessGamesError ? (
                     <div className="py-2 text-xs text-[#D93829] px-1">
                       {lichessGamesError}
                     </div>
                   ) : lichessGames.length === 0 ? (
-                    <div className="py-3 text-center text-xs text-[#6B7280]">
+                    <div className="py-3 text-center text-xs text-[#64748B]">
                       {tr('No public games found.', '暂无公开对局记录。', 'Aucune partie trouvée.')}
                     </div>
                   ) : (
@@ -1134,7 +1136,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                           key={g.id}
                           type="button"
                           onClick={() => handleSelectLichessGame(g)}
-                          className="w-full text-left px-3 py-2 rounded-xl bg-[#FAF9F6] hover:bg-[#181A1F] text-[#181A1F] hover:text-[#FAF9F6] transition-colors cursor-pointer"
+                          className="w-full text-left px-3 py-2 rounded-xl bg-[#F4F7FB] hover:bg-[#0F172A] text-[#0F172A] hover:text-[#F4F7FB] transition-colors cursor-pointer"
                         >
                           <div className="flex items-center justify-between gap-2 text-xs font-semibold">
                             <span className="truncate">
@@ -1166,7 +1168,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                   '在此粘贴或输入 PGN 棋谱（例如：1. e4 e5 2. Nf3 Nc6 ...）',
                   'Collez votre PGN ici...'
                 )}
-                className="w-full resize-y bg-[#F2F2EF]/60 focus:bg-[#F2F2EF] rounded-2xl p-3.5 text-xs font-mono-tabular text-[#181A1F] placeholder:text-[#9CA3AF] focus:outline-none transition-colors"
+                className="w-full resize-y bg-[#E9EFF6]/60 focus:bg-[#E9EFF6] rounded-2xl p-3.5 text-xs font-mono-tabular text-[#0F172A] placeholder:text-[#9CA3AF] focus:outline-none transition-colors"
               />
             </div>
           </div>
@@ -1179,8 +1181,8 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                 onClick={() => setShowOptions((s) => !s)}
                 className={`px-4 py-2.5 rounded-full text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
                   showOptions
-                    ? 'bg-[#181A1F] text-[#FAF9F6]'
-                    : 'bg-[#F2F2EF] hover:bg-[#EAEAE5] text-[#181A1F]'
+                    ? 'bg-[#0F172A] text-[#F4F7FB]'
+                    : 'bg-[#E9EFF6] hover:bg-[#DCE5F0] text-[#0F172A]'
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -1193,7 +1195,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                 <button
                   type="button"
                   onClick={handleStopAnalysis}
-                  className="flex-1 py-2.5 px-6 rounded-full bg-[#D93829] hover:bg-[#B91C1C] text-[#FAF9F6] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="flex-1 py-2.5 px-6 rounded-full bg-[#D93829] hover:bg-[#B91C1C] text-[#F4F7FB] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Square className="w-3.5 h-3.5 fill-current" />
                   <span>
@@ -1205,7 +1207,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                   type="button"
                   onClick={handleStartAnalysis}
                   disabled={!engineStatus.ready}
-                  className="flex-1 py-2.5 px-6 rounded-full bg-[#181A1F] hover:bg-[#272A33] disabled:opacity-40 text-[#FAF9F6] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="flex-1 py-2.5 px-6 rounded-full bg-[#0F172A] hover:bg-[#272A33] disabled:opacity-40 text-[#F4F7FB] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   <span>{tr('Analyze', '开始分析', 'Analyser')}</span>
@@ -1214,8 +1216,8 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
             </div>
 
             {showOptions && (
-              <div className="rounded-3xl bg-[#F2F2EF] p-4 sm:p-5 space-y-3">
-                <div className="text-xs font-mono-tabular text-[#6B7280]">
+              <div className="rounded-3xl bg-[#E9EFF6] p-4 sm:p-5 space-y-3">
+                <div className="text-xs font-mono-tabular text-[#64748B]">
                   {tr(
                     'Search Depth per Move (1–20)',
                     '每步分析深度（可点选或自定义 1–20）',
@@ -1233,15 +1235,15 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                       }}
                       className={`px-3.5 py-1.5 rounded-full text-xs font-mono-tabular font-medium cursor-pointer transition-colors ${
                         depth === d
-                          ? 'bg-[#181A1F] text-[#FAF9F6]'
-                          : 'bg-[#FAF9F6] text-[#181A1F] hover:bg-[#EAEAE5]'
+                          ? 'bg-[#0F172A] text-[#F4F7FB]'
+                          : 'bg-[#F4F7FB] text-[#0F172A] hover:bg-[#DCE5F0]'
                       }`}
                     >
                       Depth {d}
                     </button>
                   ))}
                   <div className="inline-flex items-center gap-1.5 ml-auto">
-                    <span className="text-xs text-[#6B7280]">
+                    <span className="text-xs text-[#64748B]">
                       {tr('Custom:', '自定义:', 'Perso :')}
                     </span>
                     <input
@@ -1250,7 +1252,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                       max={20}
                       value={depthInput}
                       onChange={(e) => handleDepthChange(e.target.value)}
-                      className="w-16 px-2.5 py-1.5 rounded-full bg-[#FAF9F6] text-xs font-mono-tabular text-center text-[#181A1F] focus:outline-none focus:ring-2 focus:ring-[#181A1F]/20"
+                      className="w-16 px-2.5 py-1.5 rounded-full bg-[#F4F7FB] text-xs font-mono-tabular text-center text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/20"
                     />
                   </div>
                 </div>
@@ -1266,25 +1268,25 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
 
           {/* Cloud History Panel */}
           {cloudOpen && user && (
-            <div className="rounded-3xl bg-[#F2F2EF] p-4 sm:p-5 space-y-3">
+            <div className="rounded-3xl bg-[#E9EFF6] p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#181A1F] inline-flex items-center gap-1.5">
+                <span className="font-semibold text-[#0F172A] inline-flex items-center gap-1.5">
                   <Cloud className="w-3.5 h-3.5" />
                   <span>
                     {tr('Saved Cloud Analyses', '我的云端分析记录', 'Analyses enregistrées')}
                   </span>
                 </span>
-                <span className="font-mono-tabular text-[#6B7280]">
+                <span className="font-mono-tabular text-[#64748B]">
                   {cloudList.length} / {MAX_SAVED_ANALYSES}
                 </span>
               </div>
 
               {cloudLoading && cloudList.length === 0 ? (
                 <div className="py-4 flex justify-center">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#6B7280]" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[#64748B]" />
                 </div>
               ) : cloudList.length === 0 ? (
-                <div className="py-3 text-center text-xs text-[#6B7280]">
+                <div className="py-3 text-center text-xs text-[#64748B]">
                   {tr('No saved analyses yet.', '暂无云端记录', 'Aucune analyse enregistrée.')}
                 </div>
               ) : (
@@ -1296,8 +1298,8 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                         key={item.id}
                         className={`flex items-center justify-between gap-2 px-3 py-2 rounded-2xl transition-colors ${
                           isActive
-                            ? 'bg-[#181A1F] text-[#FAF9F6]'
-                            : 'bg-[#FAF9F6] text-[#181A1F] hover:bg-[#EAEAE5]'
+                            ? 'bg-[#0F172A] text-[#F4F7FB]'
+                            : 'bg-[#F4F7FB] text-[#0F172A] hover:bg-[#DCE5F0]'
                         }`}
                       >
                         <button
@@ -1310,7 +1312,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                           </div>
                           <div
                             className={`text-[10px] font-mono-tabular mt-0.5 flex flex-wrap items-center gap-2 ${
-                              isActive ? 'text-white/70' : 'text-[#6B7280]'
+                              isActive ? 'text-white/70' : 'text-[#64748B]'
                             }`}
                           >
                             <span>D{item.depth}</span>
@@ -1327,7 +1329,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                           className={`p-1.5 rounded-full transition-colors cursor-pointer shrink-0 ${
                             isActive
                               ? 'hover:bg-white/15 text-white/75 hover:text-white'
-                              : 'hover:bg-[#D93829]/15 text-[#6B7280] hover:text-[#D93829]'
+                              : 'hover:bg-[#D93829]/15 text-[#64748B] hover:text-[#D93829]'
                           }`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1344,46 +1346,46 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
           {accuracy && (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-4">
-                <div className="rounded-3xl bg-[#F2F2EF] p-4 sm:p-5 flex items-center justify-between">
+                <div className="rounded-3xl bg-[#E9EFF6] p-4 sm:p-5 flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <div className="text-xs text-[#6B7280]">
+                    <div className="text-xs text-[#64748B]">
                       {tr('White Accuracy', '白方精确度', 'Précision Blancs')}
                     </div>
-                    <div className="font-mono-tabular text-2xl font-bold text-[#181A1F]">
+                    <div className="font-mono-tabular text-2xl font-bold text-[#0F172A]">
                       {accuracy.white}%
                     </div>
                   </div>
-                  <span className="w-4 h-4 rounded-full bg-[#FAF9F6] ring-1 ring-[#181A1F]/20" />
+                  <span className="w-4 h-4 rounded-full bg-[#F4F7FB] ring-1 ring-[#0F172A]/20" />
                 </div>
 
-                <div className="rounded-3xl bg-[#181A1F] text-[#FAF9F6] p-4 sm:p-5 flex items-center justify-between">
+                <div className="rounded-3xl bg-[#0F172A] text-[#F4F7FB] p-4 sm:p-5 flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <div className="text-xs text-[#FAF9F6]/65">
+                    <div className="text-xs text-[#F4F7FB]/65">
                       {tr('Black Accuracy', '黑方精确度', 'Précision Noirs')}
                     </div>
                     <div className="font-mono-tabular text-2xl font-bold">
                       {accuracy.black}%
                     </div>
                   </div>
-                  <span className="w-4 h-4 rounded-full bg-[#181A1F] ring-1 ring-[#FAF9F6]/40" />
+                  <span className="w-4 h-4 rounded-full bg-[#0F172A] ring-1 ring-[#F4F7FB]/40" />
                 </div>
               </div>
 
               {/* Save full analysis to cloud */}
-              <div className="rounded-2xl bg-[#F2F2EF] p-3 flex flex-wrap items-center gap-2">
+              <div className="rounded-2xl bg-[#E9EFF6] p-3 flex flex-wrap items-center gap-2">
                 <input
                   type="text"
                   value={saveTitle}
                   onChange={(e) => setSaveTitle(e.target.value)}
                   maxLength={120}
                   placeholder={tr('Title (e.g. White vs Black)', '记录标题（如 白方 vs 黑方）', 'Titre')}
-                  className="flex-1 min-w-[140px] px-3 py-1.5 rounded-full bg-[#FAF9F6] text-xs text-[#181A1F] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#181A1F]/20"
+                  className="flex-1 min-w-[140px] px-3 py-1.5 rounded-full bg-[#F4F7FB] text-xs text-[#0F172A] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/20"
                 />
                 <button
                   type="button"
                   onClick={handleSaveToCloud}
                   disabled={cloudSaving}
-                  className="px-4 py-1.5 rounded-full bg-[#181A1F] hover:bg-[#272A33] disabled:opacity-45 text-[#FAF9F6] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                  className="px-4 py-1.5 rounded-full bg-[#0F172A] hover:bg-[#272A33] disabled:opacity-45 text-[#F4F7FB] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
                 >
                   {cloudSaving ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1414,8 +1416,8 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
 
           {/* Analyzed Move List */}
           {analyzedMoves.length > 0 && (
-            <div className="rounded-3xl bg-[#F2F2EF] p-4 sm:p-5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B7280]">
+            <div className="rounded-3xl bg-[#E9EFF6] p-4 sm:p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
                 <span>
                   {tr(
                     'Click any move to inspect evaluation & best move',
@@ -1427,7 +1429,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyAnnotatedPgn}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FAF9F6] hover:bg-[#181A1F] text-[#181A1F] hover:text-[#FAF9F6] text-[11px] font-medium transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F4F7FB] hover:bg-[#0F172A] text-[#0F172A] hover:text-[#F4F7FB] text-[11px] font-medium transition-colors cursor-pointer"
                   >
                     {copiedPgn ? (
                       <Check className="w-3 h-3" />
@@ -1439,7 +1441,7 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                   <button
                     type="button"
                     onClick={handleDownloadAnnotatedPgn}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#181A1F] hover:bg-[#272A33] text-[#FAF9F6] text-[11px] font-medium transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0F172A] hover:bg-[#272A33] text-[#F4F7FB] text-[11px] font-medium transition-colors cursor-pointer"
                   >
                     <Download className="w-3 h-3" />
                     <span>{tr('Export PGN', '导出 PGN', 'Exporter')}</span>
@@ -1458,18 +1460,18 @@ export const PgnAnalysisView: React.FC<PgnAnalysisViewProps> = ({
                       onClick={() => setSelectedPly(mv.plyIndex)}
                       className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-mono-tabular transition-all cursor-pointer ${
                         isSelected
-                          ? 'ring-2 ring-[#181A1F]'
+                          ? 'ring-2 ring-[#0F172A]'
                           : ''
                       } ${
                         mv.rating === 'best'
                           ? 'bg-[#10B981]/20 text-[#065F46] hover:bg-[#10B981]/30 font-semibold'
                           : mv.rating === 'blunder'
-                          ? 'bg-[#FAF9F6] text-[#D93829] hover:bg-[#FEE2E2]/60 font-semibold'
+                          ? 'bg-[#F4F7FB] text-[#D93829] hover:bg-[#FEE2E2]/60 font-semibold'
                           : mv.rating === 'mistake'
-                          ? 'bg-[#FAF9F6] text-[#C2410C] hover:bg-[#FFEDD5]/70 font-semibold'
+                          ? 'bg-[#F4F7FB] text-[#C2410C] hover:bg-[#FFEDD5]/70 font-semibold'
                           : mv.rating === 'inaccuracy'
-                          ? 'bg-[#FAF9F6] text-[#92400E] hover:bg-[#FEF3C7]/70 font-medium'
-                          : 'bg-[#FAF9F6] text-[#181A1F] hover:bg-[#EAEAE5]'
+                          ? 'bg-[#F4F7FB] text-[#92400E] hover:bg-[#FEF3C7]/70 font-medium'
+                          : 'bg-[#F4F7FB] text-[#0F172A] hover:bg-[#DCE5F0]'
                       }`}
                     >
                       <span className="truncate">

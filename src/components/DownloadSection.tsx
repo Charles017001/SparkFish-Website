@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
   RefreshCw,
@@ -349,14 +349,14 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
       >
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
           <div className="space-y-1.5">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#181A1F]">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A]">
               {tr(
                 `Download SparkFish ${displayVersionTag}`,
                 '下载选项',
                 `Télécharger SparkFish ${displayVersionTag}`
               )}
             </h2>
-            <p className="text-sm text-[#4B5563] max-w-2xl">
+            <p className="text-sm text-[#475569] max-w-2xl">
               {tr(
                 `Download SparkFish ${displayVersionTag} builds for all platforms`,
                 `下载 SparkFish ${displayVersionTag} 各平台版本`,
@@ -372,7 +372,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
               rel="noopener noreferrer"
               className="group relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#3B82F6] via-[#8B5CF6] to-[#F43F5E] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(139,92,246,0.45)]"
             >
-              <span className="px-3.5 py-1.5 rounded-full backdrop-blur-md bg-white/80 group-hover:bg-transparent font-mono-tabular text-[#181A1F] group-hover:text-white inline-flex items-center gap-1.5 transition-all duration-300">
+              <span className="px-3.5 py-1.5 rounded-full backdrop-blur-md bg-white/80 group-hover:bg-transparent font-mono-tabular text-[#0F172A] group-hover:text-white inline-flex items-center gap-1.5 transition-all duration-300">
                 <span>Charles017001/SparkFish</span>
                 <ExternalLink className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </span>
@@ -384,7 +384,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
               disabled={isLoadingReleases}
               className="group relative inline-flex rounded-full p-[1.5px] bg-gradient-to-r from-[#F59E0B] via-[#10B981] to-[#06B6D4] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(16,185,129,0.45)] cursor-pointer disabled:opacity-50"
             >
-              <span className="px-3.5 py-1.5 rounded-full backdrop-blur-md bg-white/80 group-hover:bg-transparent text-[#181A1F] group-hover:text-white inline-flex items-center gap-1.5 transition-all duration-300">
+              <span className="px-3.5 py-1.5 rounded-full backdrop-blur-md bg-white/80 group-hover:bg-transparent text-[#0F172A] group-hover:text-white inline-flex items-center gap-1.5 transition-all duration-300">
                 <RefreshCw
                   className={`w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-90 ${
                     isLoadingReleases ? 'animate-spin' : ''
@@ -405,7 +405,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
           <button
             type="button"
             onClick={() => setGuideOpen(true)}
-            className="inline-flex items-center gap-1.5 text-xs text-[#6B7280] hover:text-[#111827] underline decoration-[#111827]/25 hover:decoration-[#111827] underline-offset-4 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs text-[#64748B] hover:text-[#0F172A] underline decoration-[#0F172A]/25 hover:decoration-[#0F172A] underline-offset-4 transition-colors cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
             <span>
@@ -423,15 +423,15 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
           {PLATFORM_DOWNLOADS.map((platform, idx) => (
             <div
               key={platform.id}
-              className={`spark-sheen p-6 flex flex-col justify-between space-y-5 transition-all duration-300 ease-out hover:-translate-y-1 bg-[#F2F2EF] hover:bg-[#EAEAE5] ${
+              className={`spark-sheen p-6 flex flex-col justify-between space-y-5 transition-all duration-300 ease-out hover:-translate-y-1 bg-[#E9EFF6] hover:bg-[#DCE5F0] ${
                 idx % 2 === 0
                   ? 'rounded-[2rem] rounded-tl-lg'
                   : 'rounded-[2rem] rounded-br-lg'
               }`}
             >
-              <div className="flex items-center justify-between gap-3 text-[#181A1F]">
+              <div className="flex items-center justify-between gap-3 text-[#0F172A]">
                 <div className="flex items-center gap-3">
-                  <span className="text-[#181A1F] shrink-0">{platform.icon}</span>
+                  <span className="text-[#0F172A] shrink-0">{platform.icon}</span>
                   <h3 className="font-display text-xl font-bold tracking-tight">
                     {platform.name}
                   </h3>
@@ -448,7 +448,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                       href={opt.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-[#FAF9F6] hover:bg-[#181A1F] text-[#181A1F] hover:text-[#FAF9F6] transition-all duration-200"
+                      className="group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-[#F4F7FB] hover:bg-[#0F172A] text-[#0F172A] hover:text-[#F4F7FB] transition-all duration-200"
                       title={opt.fileHint}
                     >
                       <div className="min-w-0">
@@ -457,16 +457,16 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                             {opt.label}
                           </span>
                           {opt.sizeBytes ? (
-                            <span className="font-mono-tabular text-[10px] text-[#6B7280] group-hover:text-[#FAF9F6]/65">
+                            <span className="font-mono-tabular text-[10px] text-[#64748B] group-hover:text-[#F4F7FB]/65">
                               {formatBytes(opt.sizeBytes)}
                             </span>
                           ) : null}
                         </div>
-                        <div className="font-mono-tabular text-[11px] text-[#6B7280] group-hover:text-[#FAF9F6]/70 truncate mt-0.5">
+                        <div className="font-mono-tabular text-[11px] text-[#64748B] group-hover:text-[#F4F7FB]/70 truncate mt-0.5">
                           {opt.fileHint}
                         </div>
                       </div>
-                      <Download className="w-4 h-4 text-[#6B7280] group-hover:text-[#FAF9F6] shrink-0 transition-transform group-hover:translate-y-0.5" />
+                      <Download className="w-4 h-4 text-[#64748B] group-hover:text-[#F4F7FB] shrink-0 transition-transform group-hover:translate-y-0.5" />
                     </a>
                   );
                 })}
@@ -486,17 +486,17 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
             aria-modal="true"
             aria-labelledby="download-guide-title"
             onClick={() => setGuideOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/20 backdrop-blur-[3px] p-4 sm:p-6"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/20 backdrop-blur-[3px] p-4 sm:p-6"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="spark-modal-in w-full max-w-2xl max-h-[85vh] overflow-y-auto bg-[#FAF9F6] rounded-3xl shadow-[0_24px_60px_rgba(24,26,31,0.2)] p-6 sm:p-8 space-y-6 text-[#181A1F]"
+              className="spark-modal-in w-full max-w-2xl max-h-[85vh] overflow-y-auto bg-[#F4F7FB] rounded-3xl shadow-[0_24px_60px_rgba(24,26,31,0.2)] p-6 sm:p-8 space-y-6 text-[#0F172A]"
             >
               <div className="flex items-start justify-between gap-4 pb-2">
                 <div className="space-y-1">
                   <h3
                     id="download-guide-title"
-                    className="font-display text-lg sm:text-xl font-bold text-[#111827]"
+                    className="font-display text-lg sm:text-xl font-bold text-[#0F172A]"
                   >
                     {tr(
                       'Which SparkFish 4.0 Build Should I Choose?',
@@ -504,7 +504,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                       'Quelle version de SparkFish 4.0 choisir ?'
                     )}
                   </h3>
-                  <p className="text-xs text-[#4B5563]">
+                  <p className="text-xs text-[#475569]">
                     {tr(
                       'Match your operating system and CPU instruction set / architecture below.',
                       '请根据您的操作系统与处理器（CPU）年代 / 架构对应选择：',
@@ -517,7 +517,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                   type="button"
                   onClick={() => setGuideOpen(false)}
                   aria-label={tr('Close', '关闭', 'Fermer')}
-                  className="p-1.5 text-[#6B7280] hover:text-[#111827] hover:bg-[#111827]/[0.06] rounded-sm transition-colors cursor-pointer shrink-0"
+                  className="p-1.5 text-[#64748B] hover:text-[#0F172A] hover:bg-[#0F172A]/[0.06] rounded-sm transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -533,17 +533,17 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                       {group.builds.map((b) => (
                         <div
                           key={`${group.platform}-${b.name}`}
-                          className="pl-3.5 border-l-2 border-[#111827]/15 space-y-1"
+                          className="pl-3.5 border-l-2 border-[#0F172A]/15 space-y-1"
                         >
                           <div className="flex flex-wrap items-baseline gap-2.5">
-                            <span className="font-mono-tabular text-sm font-bold text-[#111827]">
+                            <span className="font-mono-tabular text-sm font-bold text-[#0F172A]">
                               {b.name}
                             </span>
                             <span className="text-[11px] font-mono-tabular text-[#059669] font-medium">
                               {b.badge}
                             </span>
                           </div>
-                          <p className="text-xs sm:text-[13px] text-[#4B5563] leading-relaxed">
+                          <p className="text-xs sm:text-[13px] text-[#475569] leading-relaxed">
                             {b.desc}
                           </p>
                         </div>
@@ -566,10 +566,10 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h3 className="font-display text-xl sm:text-2xl font-bold text-[#111827]">
+            <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A]">
               {tr('Release Changelog', '版本迭代日志', 'Journal des versions')}
             </h3>
-            <p className="text-xs text-[#6B7280] mt-1 font-mono-tabular">
+            <p className="text-xs text-[#64748B] mt-1 font-mono-tabular">
               {tr(
                 `Synced from GitHub Releases${
                   lastSyncedAt ? ` · Last synced ${lastSyncedAt}` : ''
@@ -594,7 +594,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
             return (
               <div
                 key={rel.id || rel.tag_name}
-                className="rounded-3xl bg-[#F2F2EF]/80 hover:bg-[#EAEAE5] p-6 space-y-3 transition-colors duration-200"
+                className="rounded-3xl bg-[#E9EFF6]/80 hover:bg-[#DCE5F0] p-6 space-y-3 transition-colors duration-200"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-3">
@@ -602,7 +602,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                       href={rel.html_url || GITHUB_RELEASES_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm font-semibold text-[#111827] hover:underline font-mono-tabular inline-flex items-center gap-1.5"
+                      className="text-sm font-semibold text-[#0F172A] hover:underline font-mono-tabular inline-flex items-center gap-1.5"
                     >
                       <span>
                         {(rel.name || `Spark ${rel.tag_name}`).replace(
@@ -611,7 +611,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                         )}{' '}
                         (v{rel.tag_name.replace(/^v/i, '')})
                       </span>
-                      <ExternalLink className="w-3 h-3 text-[#6B7280]" />
+                      <ExternalLink className="w-3 h-3 text-[#64748B]" />
                     </a>
                     {isLatestStable && (
                       <span className="text-[11px] font-mono-tabular font-medium text-[#059669]">
@@ -624,13 +624,13 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                       </span>
                     )}
                   </div>
-                  <span className="text-xs font-mono-tabular text-[#6B7280]">
+                  <span className="text-xs font-mono-tabular text-[#64748B]">
                     {formatDate(rel.published_at)}
                   </span>
                 </div>
 
                 {/* Unboxed Monospace Release Notes */}
-                <div className="text-xs text-[#4B5563] whitespace-pre-wrap break-words leading-relaxed font-mono-tabular overflow-x-auto">
+                <div className="text-xs text-[#475569] whitespace-pre-wrap break-words leading-relaxed font-mono-tabular overflow-x-auto">
                   {rel.body
                     ? rel.body.trim().replace(/sparkchess/gi, 'SparkFish')
                     : tr(
@@ -642,7 +642,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
 
                 {/* Release Assets */}
                 {rel.assets && rel.assets.length > 0 && (
-                  <div className="text-[11px] text-[#6B7280] font-mono-tabular flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1">
+                  <div className="text-[11px] text-[#64748B] font-mono-tabular flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1">
                     <span>{tr('Assets:', '附件:', 'Fichiers :')}</span>
                     {rel.assets.map((asset, aIdx) => (
                       <React.Fragment key={asset.name}>
@@ -650,7 +650,7 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                           href={rel.html_url || GITHUB_RELEASES_URL}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[#374151] hover:text-[#111827] hover:underline transition-colors"
+                          className="text-[#374151] hover:text-[#0F172A] hover:underline transition-colors"
                         >
                           {asset.name.replace(/sparkchess/gi, 'SparkFish')} (
                           {formatBytes(asset.size)})
