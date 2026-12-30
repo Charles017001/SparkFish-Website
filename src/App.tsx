@@ -833,7 +833,7 @@ export default function App() {
           href="https://github.com/Charles017001/SparkFish/releases/tag/4.1-Alpha"
           target="_blank"
           rel="noopener noreferrer"
-          className="block w-full px-3 py-1 text-center text-[11px] sm:text-xs font-mono-tabular font-semibold text-white hover:opacity-95 transition-opacity bg-[#1E3A8A]"
+          className="block w-full px-3 py-1 text-center text-[11px] sm:text-xs font-mono-tabular font-semibold text-[#143018] hover:opacity-95 transition-opacity bg-[#7DB87E]"
         >
           SparkFish 4.1 Alpha available now!Get it from Github,and start play!
         </a>

@@ -207,7 +207,7 @@ export const MinimalChessBoard: React.FC<MinimalChessBoardProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={() => setDragging(null)}
-        className="grid grid-cols-8 grid-rows-8 w-full aspect-square rounded-2xl overflow-hidden shadow-[0_24px_48px_-16px_rgba(24,26,31,0.22)]"
+        className="grid grid-cols-8 grid-rows-8 w-full aspect-square rounded-xl overflow-hidden border-[3px] border-[#161616]/85 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.34)]"
       >
         {displayRanks.map((rank, rIdx) =>
           displayFiles.map((file, fIdx) => {
@@ -221,17 +221,18 @@ export const MinimalChessBoard: React.FC<MinimalChessBoardProps> = ({
             const targetInfo = legalTargets.get(sq);
             const isBeingDragged = dragging?.moved && dragging.from === sq;
 
-            let bgClass = isLight ? 'bg-[#FAF9F6]' : 'bg-[#D6D3CB]';
+            let bgStyle = isLight ? '#F0D9B5' : '#B58863';
             if (isLastMove) {
-              bgClass = isLight ? 'bg-[#F5E8C7]' : 'bg-[#DCC79A]';
+              bgStyle = isLight ? '#CDD26A' : '#AAA23A';
             }
             if (isSelected) {
-              bgClass = isLight ? 'bg-[#E9DFC6]' : 'bg-[#CDBF9A]';
+              bgStyle = isLight ? '#A5B869' : '#648155';
             }
 
             return (
               <div
                 key={sq}
+                style={{ backgroundColor: bgStyle }}
                 onClick={() => handleSquareClick(sq)}
                 onPointerDown={(e) =>
                   handlePointerDown(
@@ -245,7 +246,7 @@ export const MinimalChessBoard: React.FC<MinimalChessBoardProps> = ({
                       : null
                   )
                 }
-                className={`relative flex items-center justify-center ${bgClass} ${
+                className={`relative flex items-center justify-center ${
                   interactive ? 'cursor-pointer' : 'cursor-default'
                 }`}
               >
@@ -254,32 +255,34 @@ export const MinimalChessBoard: React.FC<MinimalChessBoardProps> = ({
                     className="absolute inset-0 pointer-events-none"
                     style={{
                       background:
-                        'radial-gradient(circle, rgba(217,56,41,0.72) 0%, rgba(217,56,41,0) 72%)',
+                        'radial-gradient(circle, rgba(255,0,0,0.8) 0%, rgba(231,0,0,0.45) 42%, rgba(169,0,0,0) 78%)',
                     }}
                   />
                 )}
 
                 {fIdx === 0 && (
                   <span
-                    className={`pointer-events-none absolute top-0.5 left-1 text-[10px] font-mono-tabular font-semibold ${
-                      isLight ? 'text-[#78716C]' : 'text-[#57534E]'
-                    }`}
+                    style={{
+                      color: isLight ? '#B58863' : '#F0D9B5',
+                    }}
+                    className="pointer-events-none absolute top-0.5 left-1 text-[10px] sm:text-[11px] font-mono-tabular font-bold leading-none select-none"
                   >
                     {rank}
                   </span>
                 )}
                 {rIdx === 7 && (
                   <span
-                    className={`pointer-events-none absolute bottom-0.5 right-1 text-[10px] font-mono-tabular font-semibold ${
-                      isLight ? 'text-[#78716C]' : 'text-[#57534E]'
-                    }`}
+                    style={{
+                      color: isLight ? '#B58863' : '#F0D9B5',
+                    }}
+                    className="pointer-events-none absolute bottom-0.5 right-1 text-[10px] sm:text-[11px] font-mono-tabular font-bold leading-none select-none"
                   >
                     {file}
                   </span>
                 )}
 
                 {piece && !isBeingDragged && (
-                  <div className="w-[84%] h-[84%] relative z-10 transition-transform duration-100">
+                  <div className="w-[90%] h-[90%] relative z-10 transition-transform duration-100">
                     <LichessPieceSvg
                       type={piece.type as PieceType}
                       color={piece.color as PieceColor}
@@ -288,10 +291,10 @@ export const MinimalChessBoard: React.FC<MinimalChessBoardProps> = ({
                 )}
 
                 {targetInfo && !targetInfo.capture && (
-                  <span className="pointer-events-none absolute z-20 w-[26%] h-[26%] rounded-full bg-[#181A1F]/25" />
+                  <span className="pointer-events-none absolute z-20 w-[26%] h-[26%] rounded-full bg-[#14551E]/40" />
                 )}
                 {targetInfo && targetInfo.capture && (
-                  <span className="pointer-events-none absolute inset-[6%] z-20 rounded-full border-[3px] border-[#181A1F]/30" />
+                  <span className="pointer-events-none absolute inset-[4%] z-20 rounded-full border-[4px] border-[#14551E]/45" />
                 )}
               </div>
             );
@@ -301,7 +304,7 @@ export const MinimalChessBoard: React.FC<MinimalChessBoardProps> = ({
 
       {dragging?.moved && (
         <div
-          className="fixed z-50 pointer-events-none w-14 h-14 -translate-x-1/2 -translate-y-1/2 drop-shadow-xl"
+          className="fixed z-50 pointer-events-none w-16 h-16 -translate-x-1/2 -translate-y-1/2 drop-shadow-xl"
           style={{ left: dragging.x, top: dragging.y }}
         >
           <LichessPieceSvg type={dragging.type} color={dragging.color} />
@@ -309,8 +312,8 @@ export const MinimalChessBoard: React.FC<MinimalChessBoardProps> = ({
       )}
 
       {pendingPromotion && (
-        <div className="absolute inset-0 z-30 bg-[#181A1F]/40 backdrop-blur-xs rounded-2xl flex items-center justify-center p-4">
-          <div className="bg-[#FAF9F6] rounded-3xl p-4 shadow-2xl flex items-center gap-2">
+        <div className="absolute inset-0 z-30 bg-[#161616]/40 backdrop-blur-xs rounded-xl flex items-center justify-center p-4">
+          <div className="bg-[#F4F0E6] border border-[#161616]/20 rounded-2xl p-3.5 shadow-2xl flex items-center gap-2">
             {(['q', 'r', 'b', 'n'] as PieceType[]).map((pType) => (
               <button
                 key={pType}
@@ -320,7 +323,7 @@ export const MinimalChessBoard: React.FC<MinimalChessBoardProps> = ({
                   setPendingPromotion(null);
                   onAttemptMove(from, to, pType);
                 }}
-                className="w-14 h-14 p-2 rounded-2xl bg-[#F2F2EF] hover:bg-[#181A1F]/10 transition-colors cursor-pointer"
+                className="w-14 h-14 p-1.5 rounded-xl bg-[#F0D9B5] hover:bg-[#CDD26A] border border-[#161616]/15 transition-colors cursor-pointer"
               >
                 <LichessPieceSvg type={pType} color={pendingPromotion.color} />
               </button>

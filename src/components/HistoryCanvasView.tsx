@@ -359,7 +359,7 @@ export const HistoryCanvasView: React.FC<HistoryCanvasViewProps> = ({
               />
 
               {/* Stitched Notebook Hard-Cover Frame */}
-              <div className="rounded-[24px] p-[6px] bg-[#1E3A8A] shadow-[0_30px_70px_-16px_rgba(0,0,0,0.48)] flex flex-col max-h-[calc(100dvh-8.5rem)] overflow-hidden">
+              <div className="rounded-[24px] p-[6px] bg-[#7DB87E] shadow-[0_30px_70px_-16px_rgba(45,85,48,0.34)] flex flex-col max-h-[calc(100dvh-8.5rem)] overflow-hidden">
                 <div className="rounded-[18px] bg-[#F4F0E6] text-[#1E1E1E] overflow-y-auto px-6 py-7 sm:px-11 sm:py-9 space-y-6 select-text">
                   {/* Top Bar inside Detail Spread */}
                   <div className="flex items-start justify-between gap-4 border-b border-[#1E1E1E]/12 pb-5">
@@ -459,7 +459,7 @@ export const HistoryCanvasView: React.FC<HistoryCanvasViewProps> = ({
               </div>
 
               {/* Hard-Cover Notebook Rim */}
-              <div className="relative z-10 rounded-[24px] p-[5px] sm:p-[6px] bg-[#1E3A8A] shadow-[0_32px_70px_-18px_rgba(0,0,0,0.52)]">
+              <div className="relative z-10 rounded-[24px] p-[5px] sm:p-[6px] bg-[#7DB87E] shadow-[0_32px_70px_-18px_rgba(45,85,48,0.38)]">
                 <div className="relative rounded-[18px] overflow-hidden grid grid-cols-1 md:grid-cols-2 min-h-[420px] sm:min-h-[470px]">
                   {/* Center spine shadow & stitch dashes (desktop) */}
                   <div

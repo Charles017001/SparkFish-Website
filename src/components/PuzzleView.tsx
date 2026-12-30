@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { MinimalChessBoard } from './MinimalChessBoard';
 import { NnueNeuralBackground } from './NnueNeuralBackground';
+import { BookSticker } from './BookStickers';
 import { playChessSound } from '../utils/chessSounds';
 import { wasmEngine, WasmEngineStatus } from '../utils/wasmEngine';
 import { AppLang } from './OverviewSection';
@@ -403,287 +404,309 @@ export const PuzzleView: React.FC<PuzzleViewProps> = ({
   };
 
   return (
-    <div className="relative min-h-dvh lg:h-dvh lg:overflow-hidden bg-transparent text-[#0F172A] flex flex-col">
+    <div className="relative min-h-dvh lg:h-dvh lg:overflow-hidden bg-transparent text-[#161616] flex flex-col p-2 sm:p-4 lg:p-5">
       <NnueNeuralBackground subtle />
-      {/* Minimal Header */}
-      <header className="relative z-10 shrink-0 bg-[#F4F0E6]/92 backdrop-blur-md border-b border-[#0F172A]/8">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#0F172A] transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>{tr('Back', '返回', 'Retour')}</span>
-          </button>
 
-          <div className="inline-flex items-center gap-3 text-xs font-mono-tabular">
-            {lichessUsername && (
-              <span className="px-3 py-1 rounded-lg bg-white/80 border border-[#0F172A]/10 font-semibold text-[#0F172A]">
-                @{lichessUsername}
-              </span>
-            )}
-            {puzzleRating !== null && (
-              <span className="px-3 py-1 rounded-lg bg-[#EFF6FF] border border-[#0284C7]/20 text-[#0284C7] font-bold">
-                {tr('Rating', '谜题分', 'Classement')} {puzzleRating}
-              </span>
-            )}
-          </div>
+      {/* Outer open field-journal shell */}
+      <div className="relative z-10 flex-1 min-h-0 max-w-[1460px] w-full mx-auto flex flex-col sf-book-shell">
+        <BookSticker
+          kind="bulb-bishop"
+          className="hidden xl:block w-20 h-20 absolute -top-6 -left-6 -rotate-12 z-30"
+        />
+        <BookSticker
+          kind="mountain-sun"
+          className="hidden xl:block w-16 h-16 absolute -bottom-5 -right-5 rotate-12 z-30"
+        />
 
-          <button
-            type="button"
-            onClick={() => setSoundEnabled((prev) => !prev)}
-            aria-label="Toggle sound"
-            className="w-8 h-8 rounded-lg bg-white/80 hover:bg-white border border-[#0F172A]/10 flex items-center justify-center text-[#0F172A] transition-colors cursor-pointer"
-          >
-            {soundEnabled ? (
-              <Volume2 className="w-4 h-4" />
-            ) : (
-              <VolumeX className="w-4 h-4 text-[#94A3B8]" />
-            )}
-          </button>
-        </div>
-      </header>
-
-      {/* Main Single-Viewport Stage */}
-      <main className="relative z-10 flex-1 min-h-0 lg:overflow-hidden max-w-[1160px] w-full mx-auto px-3 sm:px-8 py-3 sm:py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 items-start lg:items-center">
-        {/* Left: Board */}
-        <div className="lg:col-span-7 h-full min-h-0 flex items-center justify-center">
-          <div className="w-full max-w-[min(100%,calc(100vw-2rem))] lg:max-w-[min(100%,calc(100dvh-9rem))] flex items-center gap-2.5">
-            <div className="flex-1 min-w-0 p-[1px] rounded-[18px] bg-gradient-to-br from-[#0284C7] to-[#4F46E5] shadow-[0_18px_42px_-16px_rgba(15,23,42,0.22)]">
-              <div className="rounded-[17px] overflow-hidden bg-white">
-                <MinimalChessBoard
-                  fen={fen}
-                  orientation={orientation}
-                  interactive={status === 'playing' || status === 'wrong'}
-                  lastMove={lastMove}
-                  onAttemptMove={handlePlayerMove}
-                />
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setOrientation((o) => (o === 'w' ? 'b' : 'w'))}
-              aria-label="Flip board"
-              className="w-9 h-9 rounded-xl bg-white/85 hover:bg-[#0F172A] border border-[#0F172A]/10 text-[#0F172A] hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            >
-              <ArrowUpDown className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Right: Puzzle Status & Controls */}
-        <div className="lg:col-span-5 flex flex-col gap-4">
-          {status === 'reauth' ? (
-            <div className="sf-tech-panel rounded-2xl p-6 space-y-4 text-center">
-              <div className="text-sm font-semibold text-[#0F172A]">
-                {tr(
-                  'Re-authorize Lichess to load puzzles',
-                  '需要重新授权 Lichess 以开启在线谜题',
-                  'Réautorisez Lichess pour charger les exercices'
-                )}
-              </div>
+        <div className="flex-1 min-h-0 flex flex-col sf-book-page rounded-[15px] sm:rounded-[20px] overflow-hidden border border-[#161616]/15">
+          {/* Journal Top Bar */}
+          <header className="relative z-20 shrink-0 bg-[#EFE9DA] border-b border-[#161616]/12">
+            <div className="px-3.5 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-2 sm:gap-4">
               <button
                 type="button"
-                onClick={() => startLichessOAuth().catch(() => {})}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-[#0284C7] to-[#4F46E5] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 cursor-pointer"
+                onClick={onBack}
+                className="px-3 sm:px-4 py-1.5 rounded-full bg-[#F4F0E6] hover:bg-[#161616] border border-[#161616]/18 text-xs font-medium text-[#161616] hover:text-[#F4F0E6] inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
               >
-                <RefreshCw className="w-4 h-4" />
-                <span>
-                  {tr('Authorize Lichess', '重新授权 Lichess', 'Autoriser Lichess')}
-                </span>
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>{tr('Back', '返回', 'Retour')}</span>
               </button>
-            </div>
-          ) : (
-            <div className="sf-tech-panel rounded-2xl p-5 space-y-4">
-              {/* Puzzle Meta Row */}
-              <div className="flex items-center justify-between gap-2 text-xs font-mono-tabular">
-                <span className="font-semibold text-[#0F172A]">
-                  {puzzle
-                    ? tr(
-                        `Puzzle #${puzzle.id} · ${puzzle.rating}`,
-                        `谜题 #${puzzle.id} · 难度 ${puzzle.rating}`,
-                        `Exercice #${puzzle.id} · ${puzzle.rating}`
-                      )
-                    : tr('Mixed Mode', '综合模式', 'Mode mixte')}
-                </span>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={toggleAutoNext}
-                    aria-pressed={autoNext}
-                    className={`px-2.5 py-0.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
-                      autoNext
-                        ? 'bg-[#0284C7] text-white'
-                        : 'bg-[#F4F7FB] text-[#64748B] hover:text-[#0F172A] border border-[#0F172A]/8'
-                    }`}
-                  >
-                    {tr('Auto Next', '自动下一题', 'Auto')}
-                  </button>
-                  <span className="px-2.5 py-0.5 rounded-lg bg-[#F4F7FB] border border-[#0F172A]/8 text-[#475569]">
-                    {tr('Solved', '已解', 'Résolus')}: {solvedCount}
+
+              <div className="inline-flex items-center gap-2 sm:gap-3 text-xs font-mono-tabular min-w-0">
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/Logo.png`}
+                  alt="SparkFish"
+                  className="hidden sm:block w-6 h-6 rounded-md object-cover border border-[#161616]/15"
+                />
+                {lichessUsername && (
+                  <span className="px-2.5 py-1 rounded-full bg-[#FAF8F2] border border-[#161616]/15 font-semibold text-[#161616] truncate">
+                    @{lichessUsername}
                   </span>
-                </div>
+                )}
+                {puzzleRating !== null && (
+                  <span className="px-2.5 py-1 rounded-full bg-[#1E3A8A]/10 border border-[#1E3A8A]/25 text-[#1E3A8A] font-bold shrink-0">
+                    {tr('Rating', '谜题分', 'Classement')} {puzzleRating}
+                  </span>
+                )}
               </div>
 
-              {/* Turn / Status Pill */}
-              {status === 'loading' && (
-                <div className="rounded-xl bg-[#F4F7FB] px-4 py-3 flex items-center justify-center gap-2 text-xs font-mono-tabular text-[#475569]">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#0284C7]" />
-                  <span>{tr('Loading puzzle...', '正在获取谜题...', 'Chargement...')}</span>
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={() => setSoundEnabled((prev) => !prev)}
+                aria-label="Toggle sound"
+                className="p-2 rounded-full bg-[#F4F0E6] hover:bg-[#EAE4D5] border border-[#161616]/18 flex items-center justify-center text-[#161616] transition-colors cursor-pointer shrink-0"
+              >
+                {soundEnabled ? (
+                  <Volume2 className="w-4 h-4" />
+                ) : (
+                  <VolumeX className="w-4 h-4 text-[#64748B]" />
+                )}
+              </button>
+            </div>
+          </header>
 
-              {status === 'playing' && puzzle && (
-                <div className="rounded-xl bg-[#F4F7FB] border border-[#0F172A]/6 px-4 py-3 flex items-center gap-2.5 text-sm font-semibold text-[#0F172A]">
-                  <span
-                    className={`w-3.5 h-3.5 rounded-full shrink-0 ${
-                      puzzle.playerColor === 'w'
-                        ? 'bg-white ring-1 ring-[#0F172A]/35'
-                        : 'bg-[#0F172A]'
-                    }`}
+          {/* Main Single-Viewport Open Book Spread */}
+          <main className="relative flex-1 min-h-0 lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-start lg:items-stretch">
+            {/* Subtle center book gutter on desktop */}
+            <div className="hidden lg:block pointer-events-none absolute top-0 bottom-0 left-[58.333%] w-px bg-gradient-to-b from-transparent via-[#161616]/18 to-transparent z-10" />
+            <div className="hidden lg:block pointer-events-none absolute top-0 bottom-0 left-[58.333%] -translate-x-1/2 w-8 bg-gradient-to-r from-transparent via-[#161616]/[0.045] to-transparent z-10" />
+
+            {/* Left Page: Enlarged Lichess Board */}
+            <div className="lg:col-span-7 h-full min-h-0 flex items-center justify-center px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
+              <div className="w-full max-w-[min(100%,calc(100vw-2rem))] lg:max-w-[min(100%,calc(100dvh-8.5rem))] flex items-center gap-2.5">
+                <div className="flex-1 min-w-0">
+                  <MinimalChessBoard
+                    fen={fen}
+                    orientation={orientation}
+                    interactive={status === 'playing' || status === 'wrong'}
+                    lastMove={lastMove}
+                    onAttemptMove={handlePlayerMove}
                   />
-                  <span>
-                    {puzzle.playerColor === 'w'
-                      ? tr('White to move', '轮到白方走棋', 'Trait aux Blancs')
-                      : tr('Black to move', '轮到黑方走棋', 'Trait aux Noirs')}
-                  </span>
                 </div>
-              )}
 
-              {status === 'wrong' && (
-                <div className="rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/20 px-4 py-3 flex items-center gap-2 text-sm font-semibold text-[#B91C1C]">
-                  <XCircle className="w-4 h-4 shrink-0" />
-                  <span>
-                    {tr('Not the best move — try again', '不是最佳走法，再试试', 'Pas le meilleur coup, réessayez')}
-                  </span>
-                </div>
-              )}
+                <button
+                  type="button"
+                  onClick={() => setOrientation((o) => (o === 'w' ? 'b' : 'w'))}
+                  aria-label="Flip board"
+                  className="w-9 h-9 rounded-full bg-[#FAF8F2] hover:bg-[#161616] border border-[#161616]/18 text-[#161616] hover:text-[#F4F0E6] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                >
+                  <ArrowUpDown className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
 
-              {status === 'solved' && (
-                <div className="rounded-xl bg-[#10B981]/12 border border-[#10B981]/25 px-4 py-3 flex items-center gap-2 text-sm font-semibold text-[#047857]">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>{tr('Puzzle solved!', '解谜成功！', 'Résolu !')}</span>
-                </div>
-              )}
-
-              {status === 'error' && errorMsg && (
-                <div className="rounded-xl bg-[#EF4444]/10 px-4 py-3 text-xs text-[#B91C1C] font-medium">
-                  {errorMsg}
-                </div>
-              )}
-
-              {hintMove && (
-                <div className="rounded-xl bg-[#EFF6FF] border border-[#0284C7]/20 px-4 py-2.5 text-xs font-mono-tabular font-semibold text-[#0369A1]">
-                  {tr('Hint:', '提示：', 'Indice :')} {hintMove}
-                </div>
-              )}
-
-              {/* Engine Analysis Result Card */}
-              {analyzing && (
-                <div className="rounded-xl bg-[#F4F7FB] px-4 py-3 flex items-center justify-center gap-2 text-xs font-mono-tabular text-[#475569]">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0284C7]" />
-                  <span>
-                    {engineStatus.downloading && !engineStatus.cachedInBrowser
-                      ? `${engineStatus.downloadProgress}%`
-                      : tr('Analyzing...', 'SparkFish 分析中...', 'Analyse...')}
-                  </span>
-                </div>
-              )}
-
-              {analysisError && (
-                <div className="rounded-xl bg-[#EF4444]/10 px-4 py-2.5 text-xs text-[#B91C1C] font-medium">
-                  {analysisError}
-                </div>
-              )}
-
-              {analysisResult && (
-                <div className="rounded-xl bg-[#F4F7FB] p-3.5 space-y-2 border border-[#0284C7]/22">
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#0F172A]">
-                      {tr('Best Move:', '最佳走法：', 'Meilleur coup :')}{' '}
-                      <strong className="font-mono-tabular text-[#0284C7]">
-                        {analysisResult.bestMoveSan}
-                      </strong>
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-lg bg-[#0F172A] text-white font-mono-tabular text-[11px] font-semibold">
-                      Eval: {analysisResult.evalText}
-                    </span>
+            {/* Right Page: Puzzle Status & Controls */}
+            <div className="lg:col-span-5 flex flex-col justify-center px-3 sm:px-6 lg:px-7 py-3 sm:py-5 pb-[max(1rem,env(safe-area-inset-bottom))] lg:pb-5 gap-4 max-h-full overflow-y-auto">
+              {status === 'reauth' ? (
+                <div className="rounded-2xl bg-[#FAF8F2] border border-[#161616]/14 p-6 space-y-4 text-center shadow-[0_6px_18px_-12px_rgba(15,23,42,0.18)]">
+                  <div className="text-sm font-semibold text-[#161616]">
+                    {tr(
+                      'Re-authorize Lichess to load puzzles',
+                      '需要重新授权 Lichess 以开启在线谜题',
+                      'Réautorisez Lichess pour charger les exercices'
+                    )}
                   </div>
-                  {analysisResult.pvSan.length > 0 && (
-                    <div className="text-[11px] font-mono-tabular text-[#64748B]">
-                      D{analysisResult.depth} · PV: {analysisResult.pvSan.join(' ')}
+                  <button
+                    type="button"
+                    onClick={() => startLichessOAuth().catch(() => {})}
+                    className="w-full py-3 rounded-full bg-[#1E3A8A] hover:bg-[#172554] text-[#F4F0E6] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    <span>
+                      {tr('Authorize Lichess', '重新授权 Lichess', 'Autoriser Lichess')}
+                    </span>
+                  </button>
+                </div>
+              ) : (
+                <div className="rounded-2xl bg-[#FAF8F2] border border-[#161616]/14 p-5 space-y-4 shadow-[0_6px_18px_-12px_rgba(15,23,42,0.18)]">
+                  {/* Puzzle Meta Row */}
+                  <div className="flex items-center justify-between gap-2 text-xs font-mono-tabular">
+                    <span className="font-bold text-[#161616]">
+                      {puzzle
+                        ? tr(
+                            `Puzzle #${puzzle.id} · ${puzzle.rating}`,
+                            `谜题 #${puzzle.id} · 难度 ${puzzle.rating}`,
+                            `Exercice #${puzzle.id} · ${puzzle.rating}`
+                          )
+                        : tr('Mixed Mode', '综合模式', 'Mode mixte')}
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={toggleAutoNext}
+                        aria-pressed={autoNext}
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                          autoNext
+                            ? 'bg-[#1E3A8A] text-[#F4F0E6] border-[#1E3A8A]'
+                            : 'bg-[#F4F0E6] text-[#64748B] hover:text-[#161616] border-[#161616]/14'
+                        }`}
+                      >
+                        {tr('Auto Next', '自动下一题', 'Auto')}
+                      </button>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#F4F0E6] border border-[#161616]/14 text-[#475569]">
+                        {tr('Solved', '已解', 'Résolus')}: {solvedCount}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Turn / Status Pill */}
+                  {status === 'loading' && (
+                    <div className="rounded-xl bg-[#F4F0E6] border border-[#161616]/10 px-4 py-3 flex items-center justify-center gap-2 text-xs font-mono-tabular text-[#475569]">
+                      <Loader2 className="w-4 h-4 animate-spin text-[#1E3A8A]" />
+                      <span>{tr('Loading puzzle...', '正在获取谜题...', 'Chargement...')}</span>
+                    </div>
+                  )}
+
+                  {status === 'playing' && puzzle && (
+                    <div className="rounded-xl bg-[#F4F0E6] border border-[#161616]/12 px-4 py-3 flex items-center gap-2.5 text-sm font-semibold text-[#161616]">
+                      <span
+                        className={`w-3.5 h-3.5 rounded-full shrink-0 ${
+                          puzzle.playerColor === 'w'
+                            ? 'bg-[#FAF8F2] ring-1 ring-[#161616]/35'
+                            : 'bg-[#161616]'
+                        }`}
+                      />
+                      <span>
+                        {puzzle.playerColor === 'w'
+                          ? tr('White to move', '轮到白方走棋', 'Trait aux Blancs')
+                          : tr('Black to move', '轮到黑方走棋', 'Trait aux Noirs')}
+                      </span>
+                    </div>
+                  )}
+
+                  {status === 'wrong' && (
+                    <div className="rounded-xl bg-[#D93829]/10 border border-[#D93829]/25 px-4 py-3 flex items-center gap-2 text-sm font-semibold text-[#B91C1C]">
+                      <XCircle className="w-4 h-4 shrink-0" />
+                      <span>
+                        {tr('Not the best move — try again', '不是最佳走法，再试试', 'Pas le meilleur coup, réessayez')}
+                      </span>
+                    </div>
+                  )}
+
+                  {status === 'solved' && (
+                    <div className="rounded-xl bg-[#0F766E]/12 border border-[#0F766E]/25 px-4 py-3 flex items-center gap-2 text-sm font-semibold text-[#0F766E]">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>{tr('Puzzle solved!', '解谜成功！', 'Résolu !')}</span>
+                    </div>
+                  )}
+
+                  {status === 'error' && errorMsg && (
+                    <div className="rounded-xl bg-[#D93829]/10 border border-[#D93829]/20 px-4 py-3 text-xs text-[#B91C1C] font-medium">
+                      {errorMsg}
+                    </div>
+                  )}
+
+                  {hintMove && (
+                    <div className="rounded-xl bg-[#1E3A8A]/10 border border-[#1E3A8A]/20 px-4 py-2.5 text-xs font-mono-tabular font-semibold text-[#1E3A8A]">
+                      {tr('Hint:', '提示：', 'Indice :')} {hintMove}
+                    </div>
+                  )}
+
+                  {/* Engine Analysis Result Card */}
+                  {analyzing && (
+                    <div className="rounded-xl bg-[#F4F0E6] border border-[#161616]/10 px-4 py-3 flex items-center justify-center gap-2 text-xs font-mono-tabular text-[#475569]">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1E3A8A]" />
+                      <span>
+                        {engineStatus.downloading && !engineStatus.cachedInBrowser
+                          ? `${engineStatus.downloadProgress}%`
+                          : tr('Analyzing...', 'SparkFish 分析中...', 'Analyse...')}
+                      </span>
+                    </div>
+                  )}
+
+                  {analysisError && (
+                    <div className="rounded-xl bg-[#D93829]/10 px-4 py-2.5 text-xs text-[#B91C1C] font-medium">
+                      {analysisError}
+                    </div>
+                  )}
+
+                  {analysisResult && (
+                    <div className="rounded-xl bg-[#F4F0E6] p-3.5 space-y-2 border border-[#1E3A8A]/25">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-[#161616]">
+                          {tr('Best Move:', '最佳走法：', 'Meilleur coup :')}{' '}
+                          <strong className="font-mono-tabular text-[#1E3A8A]">
+                            {analysisResult.bestMoveSan}
+                          </strong>
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#161616] text-[#F4F0E6] font-mono-tabular text-[11px] font-semibold">
+                          Eval: {analysisResult.evalText}
+                        </span>
+                      </div>
+                      {analysisResult.pvSan.length > 0 && (
+                        <div className="text-[11px] font-mono-tabular text-[#64748B]">
+                          D{analysisResult.depth} · PV: {analysisResult.pvSan.join(' ')}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Actions */}
+                  <div className="flex flex-wrap gap-2">
+                    {hadMistake && status !== 'solved' && puzzle && (
+                      <button
+                        type="button"
+                        onClick={() => void handleAnalyzePosition()}
+                        disabled={analyzing}
+                        className="flex-1 py-2.5 px-4 rounded-full bg-[#1E3A8A] hover:bg-[#172554] disabled:opacity-50 text-[#F4F0E6] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                      >
+                        {analyzing ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Sparkles className="w-3.5 h-3.5" />
+                        )}
+                        <span>{tr('Analyze', '分析', 'Analyser')}</span>
+                      </button>
+                    )}
+
+                    {status !== 'solved' && puzzle && (
+                      <button
+                        type="button"
+                        onClick={handleHint}
+                        className="flex-1 py-2.5 px-4 rounded-full bg-[#F4F0E6] hover:bg-[#EAE4D5] border border-[#161616]/15 text-xs font-semibold text-[#161616] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Lightbulb className="w-3.5 h-3.5 text-[#1E3A8A]" />
+                        <span>{tr('Hint', '提示', 'Indice')}</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (puzzle && status === 'solved') {
+                          void loadNextPuzzle(puzzle, !hadMistake, true);
+                        } else if (puzzle) {
+                          void loadNextPuzzle(puzzle, false, false);
+                        } else {
+                          void loadNextPuzzle();
+                        }
+                      }}
+                      disabled={status === 'loading'}
+                      className="flex-1 py-2.5 px-5 rounded-full bg-[#161616] hover:bg-[#2E2E2E] disabled:opacity-45 text-[#F4F0E6] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <span>{tr('Next Puzzle', '下一题', 'Suivant')}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {puzzle && puzzle.gameId && (
+                    <div className="pt-1 flex justify-end">
+                      <a
+                        href={`https://lichess.org/training/${encodeURIComponent(puzzle.id)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-mono-tabular text-[#64748B] hover:text-[#1E3A8A] inline-flex items-center gap-1 transition-colors"
+                      >
+                        <span>lichess.org/training/{puzzle.id}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
                     </div>
                   )}
                 </div>
               )}
-
-              {/* Actions */}
-              <div className="flex flex-wrap gap-2">
-                {hadMistake && status !== 'solved' && puzzle && (
-                  <button
-                    type="button"
-                    onClick={() => void handleAnalyzePosition()}
-                    disabled={analyzing}
-                    className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#0284C7] to-[#4F46E5] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all hover:opacity-95 cursor-pointer"
-                  >
-                    {analyzing ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Sparkles className="w-3.5 h-3.5" />
-                    )}
-                    <span>{tr('Analyze', '分析', 'Analyser')}</span>
-                  </button>
-                )}
-
-                {status !== 'solved' && puzzle && (
-                  <button
-                    type="button"
-                    onClick={handleHint}
-                    className="flex-1 py-2.5 px-4 rounded-xl bg-[#F4F7FB] hover:bg-[#E2E8F0] border border-[#0F172A]/8 text-xs font-semibold text-[#0F172A] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <Lightbulb className="w-3.5 h-3.5 text-[#0284C7]" />
-                    <span>{tr('Hint', '提示', 'Indice')}</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (puzzle && status === 'solved') {
-                      void loadNextPuzzle(puzzle, !hadMistake, true);
-                    } else if (puzzle) {
-                      void loadNextPuzzle(puzzle, false, false);
-                    } else {
-                      void loadNextPuzzle();
-                    }
-                  }}
-                  disabled={status === 'loading'}
-                  className="flex-1 py-2.5 px-5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <span>{tr('Next Puzzle', '下一题', 'Suivant')}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              {puzzle && puzzle.gameId && (
-                <div className="pt-1 flex justify-end">
-                  <a
-                    href={`https://lichess.org/training/${encodeURIComponent(puzzle.id)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] font-mono-tabular text-[#64748B] hover:text-[#0284C7] inline-flex items-center gap-1 transition-colors"
-                  >
-                    <span>lichess.org/training/{puzzle.id}</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              )}
             </div>
-          )}
+          </main>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

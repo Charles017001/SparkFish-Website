@@ -135,7 +135,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
             exit={{ opacity: 0, y: 16, scale: 0.97, filter: 'blur(8px)' }}
             transition={{ duration: 0.52, ease: MODAL_EASE }}
-            className="relative w-full max-w-[820px] p-[5px] rounded-[24px] bg-[#1E3A8A] shadow-[0_32px_74px_-20px_rgba(15,23,42,0.42)]"
+            className="relative w-full max-w-[820px] p-[5px] rounded-[24px] bg-[#7DB87E] shadow-[0_32px_74px_-20px_rgba(45,85,48,0.38)]"
           >
             {/* Floating Close Button */}
             <button
