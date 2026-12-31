@@ -83,34 +83,10 @@ const PLATFORM_DOWNLOADS: PlatformDownloadColumn[] = [
     ),
     options: [
       {
-        label: 'AVX2',
-        fileHint: 'SparkFish.4.1.Alpha_avx2.exe',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/SparkFish.4.1.Alpha_avx2.exe',
-        matchAsset: (n) => (n.endsWith('.exe') || n.includes('win')) && n.includes('avx2'),
-      },
-      {
-        label: 'BMI2',
-        fileHint: 'SparkFish.4.1.Alpha_bmi2.exe',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/SparkFish.4.1.Alpha_bmi2.exe',
-        matchAsset: (n) => (n.endsWith('.exe') || n.includes('win')) && n.includes('bmi2'),
-      },
-      {
-        label: 'AVX512',
-        fileHint: 'SparkFish.4.1.Alpha_avx512.exe',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/SparkFish.4.1.Alpha_avx512.exe',
-        matchAsset: (n) => (n.endsWith('.exe') || n.includes('win')) && n.includes('avx512'),
-      },
-      {
-        label: 'Generic',
-        fileHint: 'SparkFish.4.1.Alpha_generic.exe',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/SparkFish.4.1.Alpha_generic.exe',
-        matchAsset: (n) => (n.endsWith('.exe') || n.includes('win')) && n.includes('generic'),
-      },
-      {
-        label: '32-bit',
-        fileHint: 'SparkFish.4.1.Alpha_32bit.exe',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/SparkFish.4.1.Alpha_32bit.exe',
-        matchAsset: (n) => (n.endsWith('.exe') || n.includes('win')) && (n.includes('32bit') || n.includes('x86')),
+        label: 'Automatch (.zip)',
+        fileHint: 'SparkFish-4.1-Beta-Windows-Automatch.zip',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Beta/SparkFish-4.1-Beta-Windows-Automatch.zip',
+        matchAsset: (n) => n.includes('windows') && n.includes('automatch'),
       },
     ],
   },
@@ -129,28 +105,10 @@ const PLATFORM_DOWNLOADS: PlatformDownloadColumn[] = [
     ),
     options: [
       {
-        label: 'AVX2-BMI2',
-        fileHint: 'sparkfish-4.1-linux-avx2-bmi2.zip',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/sparkfish-4.1-linux-avx2-bmi2.zip',
-        matchAsset: (n) => n.includes('linux') && n.includes('avx2') && n.includes('bmi2'),
-      },
-      {
-        label: 'AVX2',
-        fileHint: 'sparkfish-4.1-linux-avx2.zip',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/sparkfish-4.1-linux-avx2.zip',
-        matchAsset: (n) => n.includes('linux') && n.includes('avx2') && !n.includes('bmi2'),
-      },
-      {
-        label: 'AVX512',
-        fileHint: 'sparkfish-4.1-linux-avx512.zip',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/sparkfish-4.1-linux-avx512.zip',
-        matchAsset: (n) => n.includes('linux') && n.includes('avx512'),
-      },
-      {
-        label: 'SSE4.1',
-        fileHint: 'sparkfish-4.1-linux-sse41.zip',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/sparkfish-4.1-linux-sse41.zip',
-        matchAsset: (n) => n.includes('linux') && n.includes('sse41'),
+        label: 'Automatch (.zip)',
+        fileHint: 'sparkfish-4.1-beta-linux-automatch.zip',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Beta/sparkfish-4.1-beta-linux-automatch.zip',
+        matchAsset: (n) => n.includes('linux') && n.includes('automatch'),
       },
     ],
   },
@@ -170,8 +128,8 @@ const PLATFORM_DOWNLOADS: PlatformDownloadColumn[] = [
     options: [
       {
         label: 'Android (.zip)',
-        fileHint: 'SparkFish-4.1-Android.zip',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/SparkFish-4.1-Android.zip',
+        fileHint: 'SparkFish-4.1-Beta-Android.zip',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Beta/SparkFish-4.1-Beta-Android.zip',
         matchAsset: (n) => n.includes('android') || n.endsWith('.apk'),
       },
     ],
@@ -192,14 +150,14 @@ const PLATFORM_DOWNLOADS: PlatformDownloadColumn[] = [
     options: [
       {
         label: 'ARM64',
-        fileHint: 'sparkfish-4.1-macos-arm64.zip',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/sparkfish-4.1-macos-arm64.zip',
+        fileHint: 'sparkfish-4.1-beta-macos-arm64.zip',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Beta/sparkfish-4.1-beta-macos-arm64.zip',
         matchAsset: (n) => (n.includes('mac') || n.includes('darwin')) && n.includes('arm64'),
       },
       {
         label: 'X86_64-avx2',
-        fileHint: 'sparkfish-4.1-macos-x86_64-avx2.zip',
-        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Alpha/sparkfish-4.1-macos-x86_64-avx2.zip',
+        fileHint: 'sparkfish-4.1-beta-macos-x86_64-avx2.zip',
+        url: 'https://github.com/Charles017001/SparkFish/releases/download/4.1-Beta/sparkfish-4.1-beta-macos-x86_64-avx2.zip',
         matchAsset: (n) => (n.includes('mac') || n.includes('darwin')) && (n.includes('x86_64') || n.includes('avx2')),
       },
     ],
@@ -281,21 +239,12 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
       platform: 'Windows & Linux',
       builds: [
         {
-          name: 'AVX2',
-          badge: tr('Recommended for most PCs', '绝大多数电脑首选', 'Recommandé'),
+          name: 'Automatch (.zip)',
+          badge: tr('Recommended for all PCs', '全机型自动匹配', 'Automatique'),
           desc: tr(
-            'For almost all x86-64 CPUs released after 2013 (Intel 4th Gen Core Haswell or newer, AMD Ryzen all series / Excavator or newer). Offers the best balance of speed and compatibility.',
-            '适用于 2013 年以后推出的绝大多数现代 x86-64 处理器（Intel 第 4 代酷睿 Haswell 及更新型号、AMD Ryzen 全系及更新型号）。兼顾高速 NNUE 向量加速与最佳兼容性，不确定时首选此版本。',
-            'Pour la quasi-totalité des processeurs x86-64 sortis après 2013 (Intel Core 4e gén. Haswell ou plus récent, tous les AMD Ryzen). Meilleur équilibre entre vitesse et compatibilité.'
-          ),
-        },
-        {
-          name: 'AVX512',
-          badge: tr('High-end modern CPUs', '高端现代 CPU', 'CPU modernes compatibles'),
-          desc: tr(
-            'For CPUs with hardware AVX-512 support (AMD Ryzen 7000/9000 Zen 4/5, Intel 11th Gen Rocket Lake, Xeon Scalable servers). Note: most Intel 12th–14th Gen consumer CPUs disable AVX-512—use AVX2 instead if it crashes on launch.',
-            '适用于硬件支持 AVX-512 指令集的处理器（如 AMD 锐龙 7000/9000 系列 Zen 4/5、Intel 第 11 代酷睿、至强 Xeon 服务器等）。注意 Intel 12–14 代消费级酷睿通常屏蔽了 AVX-512，如无法启动请换回 AVX2。',
-            'Pour les processeurs dotés de AVX-512 (AMD Ryzen 7000/9000 Zen 4/5, Intel 11e gén., Xeon Scalable). Note : la plupart des Intel 12e–14e gén. désactivent AVX-512 — utilisez AVX2 en cas de plantage.'
+            'Includes the Automatch package that selects the best matching binary for your CPU instruction set automatically.',
+            '包含 Automatch 自动匹配发行包，可根据当前电脑 CPU 指令集自动匹配合适的运行版本。',
+            'Inclut le paquet Automatch qui sélectionne automatiquement le binaire adapté à votre processeur.'
           ),
         },
       ],
@@ -499,9 +448,9 @@ export const DownloadSection: React.FC<DownloadSectionProps> = ({
                     className="font-display text-lg sm:text-xl font-bold text-[#0F172A]"
                   >
                     {tr(
-                      'Which SparkFish 4.0 Build Should I Choose?',
+                      `Which SparkFish ${displayVersionTag} Build Should I Choose?`,
                       '我该选择哪个版本？',
-                      'Quelle version de SparkFish 4.0 choisir ?'
+                      `Quelle version de SparkFish ${displayVersionTag} choisir ?`
                     )}
                   </h3>
                   <p className="text-xs text-[#475569]">

@@ -1,8 +1,8 @@
 /**
  * @file position.hpp
- * @version SparkFish 4.1 Alpha
+ * @version SparkFish 4.1 Beta
  * @brief SparkFish C++20 Chess Engine - Core Types, Bitboard, 16-bit Move,
- *        (768x16hm PSQ + 23,296 Slider Threats)->1024x2->1x8 Bullet NNUE Indexing, StateInfo & Make/Undo Position Core.
+ *        Deep FullThreats + PP_3Wide NNUE Indexing, StateInfo & Make/Undo Position Core.
  * @standard C++20 (-std=c++20 / /std:c++20)
  * @license GNU Affero General Public License v3.0 (AGPL-3.0)
  */
@@ -28,9 +28,7 @@
 
 namespace valkyrie {
 
-// ============================================================================
 // 0. C++20 64-bit Byte-Swap Helper (replaces C++23 std::byteswap)
-// ============================================================================
 
 [[nodiscard]] constexpr uint64_t bswap64(uint64_t x) noexcept {
     if (std::is_constant_evaluated()) {
@@ -60,9 +58,7 @@ namespace valkyrie {
     }
 }
 
-// ============================================================================
 // 1. Core Enums & Constants (Color, PieceType, Square, CastlingRights)
-// ============================================================================
 
 enum class Color : uint8_t {
     White = 0,
@@ -227,9 +223,7 @@ constexpr CastlingRights& operator&=(CastlingRights& a, CastlingRights b) noexce
     return a;
 }
 
-// ============================================================================
 // 2. Bitboard Wrapper (zero-overhead uint64_t + C++20 <bit> / portable bswap64)
-// ============================================================================
 
 class Bitboard {
 public:
@@ -381,9 +375,7 @@ private:
     uint64_t bits_;
 };
 
-// ============================================================================
 // 3. Compact 16-bit Move Representation (from_sq:6, to_sq:6, flags:4)
-// ============================================================================
 // Bit Layout:
 //   bits [ 0.. 5] : from_sq (0..63)
 //   bits [ 6..11] : to_sq   (0..63)
@@ -488,9 +480,7 @@ struct Move {
     }
 };
 
-// ============================================================================
 // 4. Zobrist Hash Tables (compile-time SplitMix64 generation, zero runtime init cost)
-// ============================================================================
 
 namespace zobrist {
 
@@ -530,9 +520,7 @@ inline constexpr Table kKeys = generate_table();
 
 } // namespace zobrist
 
-// ============================================================================
 // 5. K32H3 NNUE Feature Indexing (67,584 dims: 96 buckets x 11 planes x 64 squares)
-// ============================================================================
 // Specification:
 //   - 32 horizontally mirrored king buckets x 3 state blocks (0: no queens/rooks, 1: rooks or own queen only, 2: enemy queen) = 96 buckets
 //   - 11 piece planes per bucket (11 * 64 = 704 dims), total = 96 * 704 = 67,584
@@ -613,9 +601,7 @@ namespace nnue {
 
 } // namespace nnue
 
-// ============================================================================
 // 6. StateInfo Irreversible State Snapshot (supports zero-copy O(1) make_move / undo_move)
-// ============================================================================
 
 struct StateInfo {
     CastlingRights castling        = CastlingRights::None;
@@ -625,12 +611,11 @@ struct StateInfo {
     Piece          captured_piece  = Piece::None;
     uint64_t       zobrist_key     = 0ULL;
     uint64_t       pawn_key        = 0ULL;
+    uint64_t       minor_key       = 0ULL;
     uint64_t       non_pawn_key[2] = { 0ULL, 0ULL };
 };
 
-// ============================================================================
 // 7. Position Class (12 piece bitboards + 2 color occupancies + FEN + Make/Undo + Zobrist)
-// ============================================================================
 
 class Position {
 public:
@@ -662,6 +647,7 @@ public:
         fullmove_num_    = 1;
         zobrist_key_ = zobrist::kKeys.castling[0];
         pawn_key_ = 0ULL;
+        minor_key_ = 0ULL;
         non_pawn_key_.fill(0ULL);
         history_size_ = 0;
     }
@@ -905,11 +891,15 @@ public:
         mailbox_[sq_index(s)] = p;
         const uint64_t key = zobrist::kKeys.piece_sq[p_idx][sq_index(s)];
         zobrist_key_ ^= key;
-        if (piece_type(p) == PieceType::Pawn) {
+        const PieceType pt = piece_type(p);
+        if (pt == PieceType::Pawn) {
             pawn_key_ ^= key;
         }
         else {
             non_pawn_key_[c_idx] ^= key;
+            if (pt == PieceType::Knight || pt == PieceType::Bishop) {
+                minor_key_ ^= key;
+            }
         }
     }
 
@@ -925,11 +915,15 @@ public:
         mailbox_[sq_index(s)] = Piece::None;
         const uint64_t key = zobrist::kKeys.piece_sq[p_idx][sq_index(s)];
         zobrist_key_ ^= key;
-        if (piece_type(p) == PieceType::Pawn) {
+        const PieceType pt = piece_type(p);
+        if (pt == PieceType::Pawn) {
             pawn_key_ ^= key;
         }
         else {
             non_pawn_key_[c_idx] ^= key;
+            if (pt == PieceType::Knight || pt == PieceType::Bishop) {
+                minor_key_ ^= key;
+            }
         }
     }
 
@@ -946,10 +940,14 @@ public:
         const uint64_t delta_key = zobrist::kKeys.piece_sq[p_idx][sq_index(from)] ^
                                    zobrist::kKeys.piece_sq[p_idx][sq_index(to)];
         zobrist_key_ ^= delta_key;
-        if (piece_type(p) == PieceType::Pawn) {
+        const PieceType pt = piece_type(p);
+        if (pt == PieceType::Pawn) {
             pawn_key_ ^= delta_key;
         } else {
             non_pawn_key_[c_idx] ^= delta_key;
+            if (pt == PieceType::Knight || pt == PieceType::Bishop) {
+                minor_key_ ^= delta_key;
+            }
         }
     }
 
@@ -1028,6 +1026,7 @@ public:
         st.captured_piece  = Piece::None;
         st.zobrist_key     = zobrist_key_;
         st.pawn_key        = pawn_key_;
+        st.minor_key       = minor_key_;
         st.non_pawn_key[0] = non_pawn_key_[0];
         st.non_pawn_key[1] = non_pawn_key_[1];
 
@@ -1186,6 +1185,7 @@ public:
         plies_from_null_ = st.plies_from_null;
         zobrist_key_     = st.zobrist_key;
         pawn_key_        = st.pawn_key;
+        minor_key_       = st.minor_key;
         non_pawn_key_[0] = st.non_pawn_key[0];
         non_pawn_key_[1] = st.non_pawn_key[1];
 
@@ -1311,6 +1311,9 @@ public:
     [[nodiscard]] constexpr Piece piece_on(Square s) const noexcept {
         return (sq_index(s) < 64U) ? mailbox_[sq_index(s)] : Piece::None;
     }
+    [[nodiscard]] constexpr const std::array<Piece, 64>& mailbox() const noexcept {
+        return mailbox_;
+    }
     [[nodiscard]] constexpr Color side_to_move() const noexcept { return side_to_move_; }
     [[nodiscard]] constexpr CastlingRights castling_rights() const noexcept { return castling_; }
     [[nodiscard]] constexpr bool is_chess960() const noexcept { return chess960_; }
@@ -1323,6 +1326,7 @@ public:
     [[nodiscard]] constexpr uint16_t fullmove_number() const noexcept { return fullmove_num_; }
     [[nodiscard]] constexpr uint64_t zobrist_key() const noexcept { return zobrist_key_; }
     [[nodiscard]] constexpr uint64_t pawn_key() const noexcept { return pawn_key_; }
+    [[nodiscard]] constexpr uint64_t minor_key() const noexcept { return minor_key_; }
     [[nodiscard]] constexpr uint64_t non_pawn_key(Color c) const noexcept {
         return non_pawn_key_[static_cast<size_t>(c)];
     }
@@ -1346,6 +1350,7 @@ private:
     uint16_t                fullmove_num_ = 1;
     uint64_t                zobrist_key_ = 0ULL;
     uint64_t                pawn_key_ = 0ULL;
+    uint64_t                minor_key_ = 0ULL;
     std::array<uint64_t, 2> non_pawn_key_{};
 
     // Castling metadata placed after hot scalars so positions without castling rights avoid cache-line pollution
@@ -1359,10 +1364,8 @@ private:
 
 } // namespace valkyrie
 
-// ============================================================================
 // 8. Standalone Unit-Test Entry Point (define VALKYRIE_STAGE1_MAIN to build standalone)
 //    g++ -std=c++20 -O3 -Wall -Wextra -Wpedantic -Werror -x c++ -DVALKYRIE_STAGE1_MAIN position.hpp -o position_test
-// ============================================================================
 #ifdef VALKYRIE_STAGE1_MAIN
 int main() {
     using namespace valkyrie;
@@ -1375,7 +1378,7 @@ int main() {
 
     const uint64_t init_hash = pos.zobrist_key();
 
-    std::cout << "=== SparkFish 4.1 Alpha (position.hpp) - Stage 1 Self-Test ===\n";
+    std::cout << "=== SparkFish 4.1 Beta (position.hpp) - Stage 1 Self-Test ===\n";
     std::cout << "Initial FEN     : " << pos.to_fen() << "\n";
     std::cout << "Zobrist Key     : 0x" << std::hex << std::setw(16) << std::setfill('0')
               << init_hash << " ( scratch match: YES )" << std::dec << "\n";

@@ -1,6 +1,6 @@
 /**
  * @file uci.hpp
- * @version SparkFish 4.1 Alpha
+ * @version SparkFish 4.1 Beta
  * @brief SparkFish C++20 Chess Engine - UCI Protocol Assembly,
  *        Dynamic Time Management, Polyglot (.bin) Opening Book Loader & Binary Search,
  *        Multi-Threaded Lazy SMP, MultiPV Root-Move Search, WDL Sigmoid Model & NUMA Policy.
@@ -198,9 +198,7 @@ namespace valkyrie::uci {
            ((v & 0xFF000000U) >> 24U);
 }
 
-// ============================================================================
 // 1. Polyglot Opening Book (.bin): 64-bit Zobrist Key & 16-Byte Binary Search Loader
-// ============================================================================
 
 namespace polyglot {
 
@@ -782,9 +780,7 @@ private:
 
 } // namespace polyglot
 
-// ============================================================================
 // 2. WDL (Win / Draw / Loss) Sigmoid Model & NUMA Thread Affinity Policy
-// ============================================================================
 
 struct WdlProbabilities {
     int win_permill  = 333;
@@ -874,11 +870,47 @@ enum class NumaPolicy : uint8_t {
     return "System";
 }
 
-// Snapshot the process's initial allowed CPU set once (respects external taskset / cgroups on Linux)
+// Snapshot the process's initial allowed CPU set once, ordering distinct physical cores first before SMT siblings
 [[nodiscard]] inline const std::vector<size_t>& get_initial_allowed_cpus() noexcept {
     static const std::vector<size_t> allowed = []() {
         std::vector<size_t> cpus;
-#if defined(__linux__) && !defined(__ANDROID__)
+#if defined(_WIN32)
+        DWORD_PTR proc_mask = 0, sys_mask = 0;
+        const bool has_mask = (GetProcessAffinityMask(GetCurrentProcess(), &proc_mask, &sys_mask) != 0);
+        DWORD len = 0;
+        GetLogicalProcessorInformationEx(RelationProcessorCore, nullptr, &len);
+        if (len > 0) {
+            std::vector<uint8_t> buf(len);
+            if (GetLogicalProcessorInformationEx(
+                    RelationProcessorCore,
+                    reinterpret_cast<PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX>(buf.data()),
+                    &len))
+            {
+                std::vector<size_t> primaries;
+                std::vector<size_t> siblings;
+                DWORD off = 0;
+                while (off < len) {
+                    const auto* info = reinterpret_cast<const SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX*>(buf.data() + off);
+                    if (info->Relationship == RelationProcessorCore && info->Processor.GroupCount > 0) {
+                        const KAFFINITY kmask = info->Processor.GroupMask[0].Mask;
+                        bool first = true;
+                        for (size_t bit = 0; bit < sizeof(KAFFINITY) * 8U; ++bit) {
+                            const KAFFINITY b = static_cast<KAFFINITY>(1) << bit;
+                            if ((kmask & b) == 0) continue;
+                            if (has_mask && ((proc_mask & b) == 0)) continue;
+                            if (first) { primaries.push_back(bit); first = false; }
+                            else       { siblings.push_back(bit); }
+                        }
+                    }
+                    if (info->Size == 0) break;
+                    off += info->Size;
+                }
+                cpus.reserve(primaries.size() + siblings.size());
+                cpus.insert(cpus.end(), primaries.begin(), primaries.end());
+                cpus.insert(cpus.end(), siblings.begin(), siblings.end());
+            }
+        }
+#elif defined(__linux__) && !defined(__ANDROID__)
         cpu_set_t mask;
         CPU_ZERO(&mask);
         if (sched_getaffinity(0, sizeof(cpu_set_t), &mask) == 0) {
@@ -953,9 +985,7 @@ inline void apply_thread_numa_policy(size_t thread_idx, size_t total_threads, Nu
 #endif
 }
 
-// ============================================================================
 // 3. Dynamic Time Manager (wtime / btime / winc / binc / movestogo / movetime)
-// ============================================================================
 
 struct GoParameters {
     int64_t  wtime     = -1;
@@ -1067,9 +1097,7 @@ struct TimeAllocation {
     return TimeAllocation{0, 0, 0};
 }
 
-// ============================================================================
 // 4. MultiPV Line Result & UCI Info Formatters
-// ============================================================================
 
 struct MultiPvLine {
     int               multipv_rank = 1;
@@ -1141,9 +1169,7 @@ struct MultiPvLine {
     return oss.str();
 }
 
-// ============================================================================
 // 5. UCI Engine Controller (Options, Opening Book, Lazy SMP Thread Pool & Async Search)
-// ============================================================================
 
 
 inline std::string get_executable_directory() {
@@ -1244,7 +1270,7 @@ struct EngineOptions {
     bool        own_book = false;    // Disabled by default for tournament/GUI compliance
     bool        book_best_move = false; // false: weighted random selection; true: highest-weight move
     std::string book_path = "<empty>";
-    std::string eval_file = "LiteFish-net-v6-threats.bin";
+    std::string eval_file = "Fish_123026FTRP3.bin";
     int64_t     move_overhead_ms = 200; // Safety margin for GUI/network latency (ms)
     std::string style = "Normal"; // Playing style preset: Normal / Aggressive / Solid
     int         contempt = 0;        // Draw contempt in cp: 0 by default, 35 for Aggressive, -25 for Solid
@@ -1277,7 +1303,7 @@ public:
 #ifndef __EMSCRIPTEN__
         // Prefer loading the embedded network; fall back to probing external paths if not linked in
         if (shared_evaluator_->load_embedded_network()) {
-            options_.eval_file = "LiteFish-net-v6-threats.bin";
+            options_.eval_file = "Fish_123026FTRP3.bin";
         }
         else {
             const std::string exe_dir = get_executable_directory();
@@ -1289,7 +1315,7 @@ public:
                 "../",
                 exe_dir + "../"
             };
-            for (const auto& fname : { "LiteFish-net-v6-threats.bin", "SparkfishV4.nnue", "custom_1024x2.nnue" }) {
+            for (const auto& fname : { "Fish_123026FTRP3.bin", "SparkfishV4.nnue", "custom_1024x2.nnue" }) {
                 for (const auto& dir : search_dirs) {
                     const std::string candidate = dir + fname;
                     if (shared_evaluator_->load_network(candidate)) {
@@ -1318,13 +1344,13 @@ public:
 #endif
 
         // Print startup banner with engine identity and NNUE load status
-        out_ << "SparkFish 4.1 Alpha by SparkFish Team\n";
+        out_ << "SparkFish 4.1 Beta by Charles Everett\n";
         if (shared_evaluator_->is_network_loaded()) {
             out_ << "info string NNUE: \"" << options_.eval_file << "\" loaded and verified ("
                  << nnue::kRawFileSize << " B raw / " << nnue::kPaddedFileSize << " B padded)\n";
         }
         else {
-            out_ << "info string CRITICAL WARNING: LiteFish-net-v6-threats.bin NOT FOUND! Engine is running on DUMMY test weights!\n";
+            out_ << "info string CRITICAL WARNING: Fish_123026FTRP3.bin NOT FOUND! Engine is running on DUMMY test weights!\n";
         }
         out_ << std::flush;
     }
@@ -1559,7 +1585,7 @@ private:
 
         // 3. Fall back to probing the transposition table (TT) for a legal ponder move
         search::TTEntry tte{};
-        if (main_searcher_.tt().probe(child.zobrist_key(), tte)) {
+        if (main_searcher_.tt().probe(search::tt_key(child), tte)) {
             const Move tt_mv = tte.move();
             if (is_legal(tt_mv)) {
                 return tt_mv;
@@ -1628,15 +1654,15 @@ private:
             out_ << "info string NNUE file: \"" << options_.eval_file << "\" loaded and verified ("
                  << nnue::kRawFileSize << " B raw / " << nnue::kPaddedFileSize << " B padded)\n";
         } else {
-            out_ << "info string CRITICAL WARNING: LiteFish-net-v6-threats.bin NOT FOUND! Engine is running on DUMMY test weights!\n";
+            out_ << "info string CRITICAL WARNING: Fish_123026FTRP3.bin NOT FOUND! Engine is running on DUMMY test weights!\n";
         }
         out_ << "readyok\n" << std::flush;
     }
 
     void cmd_uci() {
         std::lock_guard<std::mutex> lock(io_mutex_);
-        out_ << "id name SparkFish 4.1 Alpha\n"
-            << "id author SparkFish Team\n"
+        out_ << "id name SparkFish 4.1 Beta\n"
+            << "id author Charles Everett\n"
             << "option name UCI_LimitStrength type check default " << (options_.uci_limit_strength ? "true" : "false") << "\n"
             << "option name UCI_Elo type spin default " << options_.uci_elo << " min 1350 max 3200\n"
             << "option name BlunderRate type spin default " << options_.blunder_rate << " min 0 max 100\n"
@@ -1666,9 +1692,9 @@ private:
     void cmd_ucinewgame() {
         stop_search();
         main_searcher_.tt().clear(options_.threads);
-        main_searcher_.clear_heuristics();
+        main_searcher_.clear_heuristics(true);
         for (auto& helper : helper_searchers_) {
-            helper->clear_heuristics();
+            helper->clear_heuristics(false);
         }
         game_state_history_.clear();
         last_search_score_ = search::kValueNone;
@@ -1818,14 +1844,14 @@ private:
             options_.syzygy_probe_limit = std::clamp(std::stoi(value.empty() ? "7" : value), 0, 7);
         }
         else if (lname == "evalfile") {
-            if (value.empty() || lval == "<empty>" || lval == "<embedded>" || lval == "litefish-net-v6-threats.bin") {
+            if (value.empty() || lval == "<empty>" || lval == "<embedded>" || lval == "fish_123026ftrp3.bin") {
                 const bool ok = shared_evaluator_->load_embedded_network();
                 if (ok) {
-                    options_.eval_file = "LiteFish-net-v6-threats.bin";
+                    options_.eval_file = "Fish_123026FTRP3.bin";
                     invalidate_numa_evaluators();
                 }
                 std::lock_guard<std::mutex> lock(io_mutex_);
-                out_ << "info string NNUE EvalFile \"LiteFish-net-v6-threats.bin\" "
+                out_ << "info string NNUE EvalFile \"Fish_123026FTRP3.bin\" "
                     << (ok ? ("loaded (" + std::to_string(nnue::kRawFileSize) + " B raw verified)") : "not available")
                     << "\n" << std::flush;
             }
@@ -1851,13 +1877,14 @@ private:
             helper_searchers_.reserve(helper_count);
             helper_pool_.reserve(helper_count);
             for (size_t i = 0; i < helper_count; ++i) {
-                // Lazy SMP: all helper threads share the main searcher's 4-way set-associative TT and NNUE weights
+                // Lazy SMP: all helper threads share TT, NNUE weights, and L3-resident continuation/pawn/correction histories
                 helper_searchers_.push_back(
-                    std::make_unique<search::Searcher>(main_searcher_.shared_tt(), shared_evaluator_));
+                    std::make_unique<search::Searcher>(
+                        main_searcher_.shared_tt(), shared_evaluator_, main_searcher_.shared_histories()));
                 auto hw = std::make_unique<HelperWorker>();
                 HelperWorker* raw_w = hw.get();
                 raw_w->thread = LargeStackThread([this, raw_w]() {
-                    bool numa_applied = false;
+                    NumaPolicy applied_policy = NumaPolicy::None;
                     uint64_t bound_eval_gen = 0ULL;
                     while (true) {
                         size_t idx = 0;
@@ -1879,9 +1906,9 @@ private:
                         if (!search_ctrl_.uci_stop.load(std::memory_order_acquire) &&
                             !search_ctrl_.helpers_stop.load(std::memory_order_acquire))
                         {
-                            if (!numa_applied) {
+                            if (applied_policy != options_.numa_policy) {
                                 apply_thread_numa_policy(idx + 1, options_.threads, options_.numa_policy);
-                                numa_applied = true;
+                                applied_policy = options_.numa_policy;
                             }
                             const uint64_t cur_gen = eval_generation_.load(std::memory_order_acquire);
                             if (bound_eval_gen != cur_gen) {
@@ -2092,9 +2119,7 @@ private:
         searching_.store(false, std::memory_order_relaxed);
     }
 
-    // ------------------------------------------------------------------------
     // Multi-Threaded Lazy SMP & MultiPV Root-Move Search Coordinator
-    // ------------------------------------------------------------------------
     void run_lazy_smp_search(Position pos, GoParameters go, TimeAllocation alloc) {
         apply_thread_numa_policy(0, options_.threads, options_.numa_policy);
 
@@ -2117,8 +2142,8 @@ private:
 
         auto wait_if_pondering = [&]() {
             std::unique_lock<std::mutex> lk(ponder_mtx_);
-            ponder_cv_.wait(lk, [this]() {
-                return !search_ctrl_.ponder.load(std::memory_order_acquire) ||
+            ponder_cv_.wait(lk, [this, infinite = go.infinite]() {
+                return (!search_ctrl_.ponder.load(std::memory_order_acquire) && !infinite) ||
                        search_ctrl_.uci_stop.load(std::memory_order_acquire);
             });
         };
@@ -2661,7 +2686,7 @@ private:
             }
         }
 
-        // If still pondering (e.g., mate found or max depth reached), wait for ponderhit or stop before emitting bestmove
+        // If still pondering or in infinite analysis (e.g., max depth reached), wait for ponderhit or stop before emitting bestmove
         wait_if_pondering();
 
         // Emit final "bestmove <move> [ponder <move>]" with legal ponder validation and TT/book fallback

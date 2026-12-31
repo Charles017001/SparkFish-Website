@@ -7,8 +7,8 @@
 
 const UCI_MOVE_REGEX = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const ALLOWED_STYLES = new Set(['Normal', 'Aggressive', 'Solid']);
-const NNUE_RAW_BYTES = 72910864;
-const NNUE_PADDED_BYTES = 72910912;
+const NNUE_RAW_BYTES = 113773344;
+const NNUE_PADDED_BYTES = 113773344;
 
 let mod = null;
 let nnueReady = false;

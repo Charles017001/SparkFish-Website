@@ -35,7 +35,7 @@ jobs:
             engine/src/wasm_api.cpp /tmp/tbprobe.o -o public/wasm/sparkfish.js \
             -sMODULARIZE=1 -sEXPORT_NAME=createSparkFishModule \
             -sENVIRONMENT=worker \
-            -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=134217728 -sMAXIMUM_MEMORY=536870912 \
+            -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=268435456 -sMAXIMUM_MEMORY=536870912 \
             -sSTACK_SIZE=8388608 \
             -sEXPORTED_FUNCTIONS='["_malloc","_free","_sf_init","_sf_load_nnue","_sf_is_nnue_loaded","_sf_uci_command"]' \
             -sEXPORTED_RUNTIME_METHODS='["UTF8ToString","stringToUTF8","lengthBytesUTF8","HEAPU8"]'
@@ -62,13 +62,13 @@ jobs:
             echo "Warning: Failed to fetch releases snapshot; skipping dist/releases.json."
           fi
 
-      - name: Download and verify LiteFish-net-v6-threats.bin
+      - name: Download and verify Fish_123026FTRP3.bin
         run: |
           mkdir -p dist/nnue
-          curl -fL "https://huggingface.co/datasets/Charles102221/SparkFish-network/resolve/main/sparkfish_threats_v1_sb600.bin" -o dist/nnue/LiteFish-net-v6-threats.bin
-          actual_bytes=$(wc -c < dist/nnue/LiteFish-net-v6-threats.bin)
-          if [ "$actual_bytes" -ne 72910864 ] && [ "$actual_bytes" -ne 72910912 ]; then
-            echo "Unexpected LiteFish-net-v6-threats.bin size: $actual_bytes bytes (expected 72910864 or 72910912)" >&2
+          curl -fL "https://huggingface.co/datasets/Charles102221/SparkFish-network/resolve/main/Fish_123026FTRP3.bin" -o dist/nnue/Fish_123026FTRP3.bin
+          actual_bytes=$(wc -c < dist/nnue/Fish_123026FTRP3.bin)
+          if [ "$actual_bytes" -ne 113773344 ]; then
+            echo "Unexpected Fish_123026FTRP3.bin size: $actual_bytes bytes (expected 113773344)" >&2
             exit 1
           fi
 

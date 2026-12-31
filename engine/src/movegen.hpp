@@ -1,6 +1,6 @@
 /**
  * @file movegen.hpp
- * @version SparkFish 4.1 Alpha
+ * @version SparkFish 4.1 Beta
  * @brief SparkFish C++20 Chess Engine - Precomputed Attack Tables,
  *        Fancy Magic Bitboards (with optional BMI2 PEXT hardware acceleration),
  *        Pseudo-Legal Move Generator, Pin/En-Passant-Aware Legal Check, and Perft Suite.
@@ -23,9 +23,7 @@
 
 namespace valkyrie {
 
-// ============================================================================
 // 1. Precomputed Leaper Attack Tables (Pawn, Knight, King: compile-time consteval)
-// ============================================================================
 
 namespace attacks {
 
@@ -85,9 +83,7 @@ inline constexpr LeaperTables kLeapers = generate_leaper_tables();
     return kLeapers.king[sq_index(sq)];
 }
 
-// ============================================================================
 // 2. Slider Attack Tables (Fancy Magic Bitboards with optional BMI2 PEXT acceleration)
-// ============================================================================
 
 // Compute bishop or rook ray attacks on the fly for a given occupancy bitboard
 [[nodiscard]] constexpr Bitboard sliding_attacks_on_the_fly(
@@ -163,7 +159,9 @@ public:
     static constexpr size_t kRookTableSize   = 102400;
     static constexpr size_t kBishopTableSize = 5248;
 
-    SliderAttackTables() noexcept {
+    SliderAttackTables() noexcept = default;
+
+    void init() noexcept {
         init_slider(true,  bishop_magics_, bishop_table_);
         init_slider(false, rook_magics_,   rook_table_);
     }
@@ -277,7 +275,7 @@ private:
     }
 };
 
-inline const SliderAttackTables kSliders{};
+alignas(64) inline SliderAttackTables kSliders{};
 
 [[nodiscard]] inline Bitboard bishop_attacks(Square sq, Bitboard occ) noexcept {
     return kSliders.bishop_attacks(sq, occ);
@@ -294,6 +292,7 @@ inline const SliderAttackTables kSliders{};
 struct LineTables {
     std::array<std::array<Bitboard, 64>, 64> line{};
     std::array<std::array<Bitboard, 64>, 64> between{};
+    std::array<std::array<Bitboard, 64>, 64> ray_pass{}; // Squares strictly beyond s2 along the ray from s1 through s2
 };
 
 [[nodiscard]] consteval LineTables generate_line_tables() noexcept {
@@ -338,6 +337,12 @@ struct LineTables {
                 between_bb.set(make_square(static_cast<uint8_t>(f), static_cast<uint8_t>(r)));
             }
             tbl.between[s1][s2] = between_bb;
+
+            Bitboard ray_pass_bb(0ULL);
+            for (int r = r2 + step_r, f = f2 + step_f; r >= 0 && r < 8 && f >= 0 && f < 8; r += step_r, f += step_f) {
+                ray_pass_bb.set(make_square(static_cast<uint8_t>(f), static_cast<uint8_t>(r)));
+            }
+            tbl.ray_pass[s1][s2] = ray_pass_bb;
         }
     }
     return tbl;
@@ -353,15 +358,17 @@ inline constexpr LineTables kLines = generate_line_tables();
     return kLines.between[sq_index(s1)][sq_index(s2)];
 }
 
+[[nodiscard]] constexpr Bitboard ray_pass_bb(Square s1, Square s2) noexcept {
+    return kLines.ray_pass[sq_index(s1)][sq_index(s2)];
+}
+
 [[nodiscard]] constexpr bool aligned(Square s1, Square s2, Square s3) noexcept {
     return line_bb(s1, s2).test(s3);
 }
 
 } // namespace attacks
 
-// ============================================================================
 // 3. Square Attack Detection & King Safety Checks
-// ============================================================================
 
 // Return true if square sq is attacked by attacker_color under occupancy occ
 [[nodiscard]] inline bool is_square_attacked(
@@ -468,9 +475,7 @@ struct ThreatInfo {
     return compute_threat_info(pos, attacker).all;
 }
 
-// ============================================================================
 // 4. Fixed-Capacity Stack MoveList (zero heap allocation, up to 256 moves)
-// ============================================================================
 
 class MoveList {
 public:
@@ -515,9 +520,7 @@ private:
     size_t size_ = 0;
 };
 
-// ============================================================================
 // 5. Pseudo-Legal Move Generators & Legality Verification (is_legal)
-// ============================================================================
 
 inline void push_promotions(MoveList& list, Square from, Square to, bool is_capture) noexcept {
     if (is_capture) {
@@ -545,9 +548,7 @@ inline void generate_pseudo_legal_moves(const Position& pos, MoveList& list) noe
     const Bitboard occ_bb       = our_bb | their_all_bb;
     const Bitboard empty_bb = ~occ_bb;
 
-    // ------------------------------------------------------------------------
     // 1. Pawns (single/double pushes, diagonal captures, promotions, en passant)
-    // ------------------------------------------------------------------------
     const Bitboard pawns = pos.pieces(us, PieceType::Pawn);
     if (us == Color::White) {
         const Bitboard promo_pawns     = pawns & Bitboard(0x00FF000000000000ULL); // Rank 7
@@ -651,9 +652,7 @@ inline void generate_pseudo_legal_moves(const Position& pos, MoveList& list) noe
         }
     }
 
-    // ------------------------------------------------------------------------
     // 2. Knights
-    // ------------------------------------------------------------------------
     for (Square from : pos.pieces(us, PieceType::Knight)) {
         const Bitboard atk = attacks::knight_attacks(from);
         for (Square to : (atk & their_bb)) {
@@ -664,9 +663,7 @@ inline void generate_pseudo_legal_moves(const Position& pos, MoveList& list) noe
         }
     }
 
-    // ------------------------------------------------------------------------
     // 3. Bishops
-    // ------------------------------------------------------------------------
     for (Square from : pos.pieces(us, PieceType::Bishop)) {
         const Bitboard atk = attacks::bishop_attacks(from, occ_bb);
         for (Square to : (atk & their_bb)) {
@@ -677,9 +674,7 @@ inline void generate_pseudo_legal_moves(const Position& pos, MoveList& list) noe
         }
     }
 
-    // ------------------------------------------------------------------------
     // 4. Rooks
-    // ------------------------------------------------------------------------
     for (Square from : pos.pieces(us, PieceType::Rook)) {
         const Bitboard atk = attacks::rook_attacks(from, occ_bb);
         for (Square to : (atk & their_bb)) {
@@ -690,9 +685,7 @@ inline void generate_pseudo_legal_moves(const Position& pos, MoveList& list) noe
         }
     }
 
-    // ------------------------------------------------------------------------
     // 5. Queens
-    // ------------------------------------------------------------------------
     for (Square from : pos.pieces(us, PieceType::Queen)) {
         const Bitboard atk = attacks::queen_attacks(from, occ_bb);
         for (Square to : (atk & their_bb)) {
@@ -703,9 +696,7 @@ inline void generate_pseudo_legal_moves(const Position& pos, MoveList& list) noe
         }
     }
 
-    // ------------------------------------------------------------------------
     // 6. King & Castling
-    // ------------------------------------------------------------------------
     const Bitboard king_bb = pos.pieces(us, PieceType::King);
     if (king_bb.any()) {
         const Square ksq = king_bb.lsb();
@@ -1184,9 +1175,7 @@ inline void generate_legal_moves(const Position& pos, MoveList& legal_list) noex
     }
 }
 
-// ============================================================================
 // 6. Perft Move-Generation Correctness & Speed Suite (with per-move Divide)
-// ============================================================================
 
 [[nodiscard]] inline uint64_t perft(Position& pos, int depth) {
     if (depth <= 0) return 1ULL;
@@ -1241,10 +1230,8 @@ struct PerftDivideEntry {
 
 } // namespace valkyrie
 
-// ============================================================================
 // 7. Standalone Perft Verification Entry Point (define VALKYRIE_STAGE2_MAIN to build standalone)
 //    g++ -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -Werror -x c++ -DVALKYRIE_STAGE2_MAIN movegen.hpp -o perft_test
-// ============================================================================
 #ifdef VALKYRIE_STAGE2_MAIN
 int main() {
     using namespace valkyrie;
@@ -1266,7 +1253,7 @@ int main() {
         {"Position 3 EP/Pin (Depth 5)", "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1", 5, 674624ULL}
     }};
 
-    std::cout << "=== SparkFish 4.1 Alpha (movegen.hpp) - Stage 2 Perft Verification Suite ===\n";
+    std::cout << "=== SparkFish 4.1 Beta (movegen.hpp) - Stage 2 Perft Verification Suite ===\n";
     Position pos;
     for (const auto& tc : kSuite) {
         const bool ok = pos.set_from_fen(tc.fen);

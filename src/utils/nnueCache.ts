@@ -1,14 +1,14 @@
 /**
  * Persistent browser IndexedDB cache + streaming downloader for the
- * SparkFish LiteFishnet NNUE weights (LiteFishnet-121426.bin, ~24 MB).
+ * SparkFish Pairwise Deep FullThreats NNUE weights (Fish_123026FTRP3.bin, ~108.5 MiB).
  */
 
-export const SPARKFISH_NNUE_RAW_BYTES = 72_910_864;
-export const SPARKFISH_NNUE_PADDED_BYTES = 72_910_912;
-const NNUE_ENDPOINT = `${import.meta.env.BASE_URL}nnue/LiteFish-net-v6-threats.bin`;
-const DB_NAME = 'sparkfish_nnue_db_v3';
+export const SPARKFISH_NNUE_RAW_BYTES = 113_773_344;
+export const SPARKFISH_NNUE_PADDED_BYTES = 113_773_344;
+const NNUE_ENDPOINT = `${import.meta.env.BASE_URL}nnue/Fish_123026FTRP3.bin`;
+const DB_NAME = 'sparkfish_nnue_db_v4';
 const STORE_NAME = 'weights';
-const CACHE_KEY = 'LiteFish-net-v6-threats.bin:v1';
+const CACHE_KEY = 'Fish_123026FTRP3.bin:v1';
 
 function isValidNnueBuffer(buf: ArrayBuffer | null | undefined): buf is ArrayBuffer {
   if (!buf) return false;
