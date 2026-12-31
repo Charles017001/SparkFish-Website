@@ -830,12 +830,12 @@ export default function App() {
       <header className="shrink-0 z-30 bg-[#F4F0E6]/92 backdrop-blur-md border-b border-[#161616]/12">
         {/* Compact Release Announcement Ribbon */}
         <a
-          href="https://github.com/Charles017001/SparkFish/releases/tag/4.1-Alpha"
+          href="https://github.com/Charles017001/SparkFish/releases/tag/4.1-Beta"
           target="_blank"
           rel="noopener noreferrer"
           className="block w-full px-3 py-1 text-center text-[11px] sm:text-xs font-mono-tabular font-semibold text-[#143018] hover:opacity-95 transition-opacity bg-[#7DB87E]"
         >
-          SparkFish 4.1 Alpha available now!Get it from Github,and start play!
+          SparkFish 4.1 Beta available now!Get it from Github,and start play!
         </a>
         <div className="max-w-[1260px] mx-auto px-3.5 sm:px-8 lg:px-10 h-12 sm:h-14 flex items-center justify-between gap-2 sm:gap-8">
           {/* Zone 1: Brand Logo & Wordmark */}
