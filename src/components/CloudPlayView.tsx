@@ -222,6 +222,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
       try {
         const res = await wasmEngine.play(
           {
+            fen: chessRef.current.fen(),
             moves: movesSnapshot,
             wtime: wRem,
             btime: bRem,
@@ -242,7 +243,17 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
         const promotion = res.bestMove.length > 4 ? res.bestMove[4] : undefined;
 
         const chess = chessRef.current;
-        const moveObj = chess.move({ from, to, promotion });
+        let moveObj;
+        try {
+          moveObj = chess.move({ from, to, promotion });
+        } catch {
+          setDrawFeedback(
+            `Invalid engine move "${res.bestMove}" (turn ${chess.turn()}, engine FEN: ${
+              res.debugEngineFen || 'unknown'
+            }${res.debugUsedFenFallback ? ', fallback' : ''})`
+          );
+          return;
+        }
         if (!moveObj) return;
 
         if (!selectedTime.unlimited) {

@@ -106,9 +106,18 @@ function parseUciOptionsOutput(rawOutput) {
   return options;
 }
 
+const WASM_SKIP_OPTIONS = new Set([
+  'EvalFile',
+  'SyzygyPath',
+  'BookPath',
+  'Threads',
+  'NumaPolicy',
+]);
+
 function applyUciOptions(uciOptions, fallbackStyle) {
   if (uciOptions && typeof uciOptions === 'object') {
     for (const [name, rawVal] of Object.entries(uciOptions)) {
+      if (WASM_SKIP_OPTIONS.has(name)) continue;
       const def = knownUciOptions.get(name);
       if (!def || def.type === 'button') continue;
       let valStr;
@@ -328,17 +337,45 @@ self.onmessage = async (event) => {
       }
       applyUciOptions(payload.uciOptions, payload.style);
 
+      const expectedFen =
+        typeof payload.fen === 'string' && payload.fen.trim()
+          ? payload.fen.trim()
+          : '';
+
       if (cleanMoves.length > 0) {
         runUci(`position startpos moves ${cleanMoves.join(' ')}`);
-      } else if (typeof payload.fen === 'string' && payload.fen.trim()) {
-        runUci(`position fen ${payload.fen.trim()}`);
+      } else if (expectedFen) {
+        runUci(`position fen ${expectedFen}`);
       } else {
         runUci('position startpos');
+      }
+
+      let debugEngineFen = '';
+      let debugUsedFenFallback = false;
+      const dOut = runUci('d');
+      const fenMatch = dOut.match(/^FEN:\s*(.+)$/m);
+      if (fenMatch) {
+        debugEngineFen = fenMatch[1].trim();
+      }
+      if (expectedFen && debugEngineFen) {
+        const expKey = expectedFen.split(/\s+/).slice(0, 2).join(' ');
+        const engKey = debugEngineFen.split(/\s+/).slice(0, 2).join(' ');
+        if (expKey !== engKey) {
+          runUci(`position fen ${expectedFen}`);
+          debugUsedFenFallback = true;
+          const retryD = runUci('d');
+          const retryMatch = retryD.match(/^FEN:\s*(.+)$/m);
+          if (retryMatch) {
+            debugEngineFen = retryMatch[1].trim();
+          }
+        }
       }
 
       const movetimeMs = computeMovetimeMs(payload, cleanMoves);
       const rawOutput = runUci(`go movetime ${movetimeMs}`);
       const result = parseSearchOutput(rawOutput);
+      result.debugEngineFen = debugEngineFen;
+      result.debugUsedFenFallback = debugUsedFenFallback;
       self.postMessage({ type: 'play-result', id, result });
       return;
     }

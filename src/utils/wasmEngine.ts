@@ -43,6 +43,8 @@ export interface WasmPlayResult {
   nps: number;
   timeMs: number;
   engineVersion: string;
+  debugEngineFen?: string;
+  debugUsedFenFallback?: boolean;
 }
 
 export interface WasmDrawCheckPayload {
