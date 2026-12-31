@@ -4,7 +4,7 @@
  */
 
 export const SPARKFISH_NNUE_RAW_BYTES = 113_773_344;
-export const SPARKFISH_NNUE_PADDED_BYTES = 113_773_344;
+export const SPARKFISH_NNUE_PADDED_BYTES = 113_773_376;
 const NNUE_ENDPOINT = `${import.meta.env.BASE_URL}nnue/Fish_123026FTRP3.bin`;
 const DB_NAME = 'sparkfish_nnue_db_v4';
 const STORE_NAME = 'weights';

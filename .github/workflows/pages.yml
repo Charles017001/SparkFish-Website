@@ -67,8 +67,8 @@ jobs:
           mkdir -p dist/nnue
           curl -fL "https://huggingface.co/datasets/Charles102221/SparkFish-network/resolve/main/Fish_123026FTRP3.bin" -o dist/nnue/Fish_123026FTRP3.bin
           actual_bytes=$(wc -c < dist/nnue/Fish_123026FTRP3.bin)
-          if [ "$actual_bytes" -ne 113773344 ]; then
-            echo "Unexpected Fish_123026FTRP3.bin size: $actual_bytes bytes (expected 113773344)" >&2
+          if [ "$actual_bytes" -ne 113773344 ] && [ "$actual_bytes" -ne 113773376 ]; then
+            echo "Unexpected Fish_123026FTRP3.bin size: $actual_bytes bytes (expected 113773344 or 113773376)" >&2
             exit 1
           fi
 
