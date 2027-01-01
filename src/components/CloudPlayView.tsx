@@ -92,6 +92,11 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
   const [isThinking, setIsThinking] = useState<boolean>(false);
   const [isCheckingDraw, setIsCheckingDraw] = useState<boolean>(false);
   const [drawFeedback, setDrawFeedback] = useState<string | null>(null);
+  const [lastEngineInfo, setLastEngineInfo] = useState<{
+    depth: number;
+    nps: number;
+    evalText: string;
+  } | null>(null);
 
   const [wTimeMs, setWTimeMs] = useState<number>(TIME_PRESETS[1].baseMs);
   const [bTimeMs, setBTimeMs] = useState<number>(TIME_PRESETS[1].baseMs);
@@ -262,6 +267,16 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
         }
 
         const nextUci = [...movesSnapshot, res.bestMove];
+        const moverSign = moveObj.color === 'w' ? 1 : -1;
+        const evalText =
+          res.mateIn !== null
+            ? `${res.mateIn * moverSign > 0 ? '+M' : '-M'}${Math.abs(res.mateIn)}`
+            : `${res.scoreCp * moverSign > 0 ? '+' : ''}${((res.scoreCp * moverSign) / 100).toFixed(2)}`;
+        setLastEngineInfo({
+          depth: res.depth,
+          nps: res.nps,
+          evalText,
+        });
         setFen(chess.fen());
         setUciMoves(nextUci);
         setSanMoves((prev) => [...prev, moveObj.san]);
@@ -305,6 +320,7 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
     setLastMove(null);
     setGameOverText(null);
     setDrawFeedback(null);
+    setLastEngineInfo(null);
     setWTimeMs(selectedTime.baseMs);
     setBTimeMs(selectedTime.baseMs);
     setGameStarted(true);
@@ -778,6 +794,13 @@ export const CloudPlayView: React.FC<CloudPlayViewProps> = ({ lang, onBack }) =>
                   {drawFeedback && (
                     <div className="px-4 py-2.5 rounded-xl bg-[#F4F0E6] border border-[#D93829]/25 text-xs text-[#D93829] font-medium text-center">
                       {drawFeedback}
+                    </div>
+                  )}
+
+                  {lastEngineInfo && (
+                    <div className="px-3.5 py-1.5 rounded-xl bg-[#F4F0E6] border border-[#161616]/12 text-[11px] font-mono-tabular text-[#475569] flex items-center justify-between gap-2">
+                      <span>D{lastEngineInfo.depth} · {lastEngineInfo.nps.toLocaleString()} nps</span>
+                      <span className="font-semibold text-[#161616]">Eval {lastEngineInfo.evalText}</span>
                     </div>
                   )}
 

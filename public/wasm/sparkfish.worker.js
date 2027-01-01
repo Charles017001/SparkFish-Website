@@ -249,7 +249,7 @@ function parseSearchOutput(rawOutput) {
 
 function computeMovetimeMs(payload, cleanMoves) {
   if (payload.unlimited) {
-    return 900;
+    return 1500;
   }
   const sideToMove = cleanMoves.length % 2 === 0 ? 'w' : 'b';
   const wtime = Number.isFinite(Number(payload.wtime))
@@ -267,7 +267,7 @@ function computeMovetimeMs(payload, cleanMoves) {
 
   const remMs = sideToMove === 'w' ? wtime : btime;
   const incMs = sideToMove === 'w' ? winc : binc;
-  return Math.round(Math.max(250, Math.min(1200, remMs / 35 + incMs * 0.6)));
+  return Math.round(Math.max(600, Math.min(1800, remMs / 30 + incMs * 0.6)));
 }
 
 async function handleInit(nnueBuffer) {
@@ -336,6 +336,7 @@ self.onmessage = async (event) => {
         runUci('ucinewgame');
       }
       applyUciOptions(payload.uciOptions, payload.style);
+      runUci('setoption name Move Overhead value 10');
 
       const expectedFen =
         typeof payload.fen === 'string' && payload.fen.trim()
@@ -403,6 +404,7 @@ self.onmessage = async (event) => {
       }
 
       applyUciOptions(payload.uciOptions, payload.style);
+      runUci('setoption name Move Overhead value 10');
       if (typeof payload.fen === 'string' && payload.fen.trim()) {
         runUci(`position fen ${payload.fen.trim()}`);
       } else if (cleanMoves.length > 0) {
