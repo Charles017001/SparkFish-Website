@@ -57,32 +57,32 @@ inline constexpr int kDrawScore     = 0;
 // Convert an in-tree mate or tablebase score to a ply-independent TT score
 [[nodiscard]] constexpr int score_to_tt(int score, int ply) noexcept {
     if (score == kValueNone)       return kValueNone;
-    if (score >= kTbWinThreshold)  return score + ply;
-    if (score <= -kTbWinThreshold) return score - ply;
+    if (score >= kMateThreshold)   return std::min(kMateScore, score + ply);
+    if (score >= kTbWinThreshold)  return std::min(kTbWinScore, score + ply);
+    if (score <= -kMateThreshold)  return std::max(-kMateScore, score - ply);
+    if (score <= -kTbWinThreshold) return std::max(-kTbWinScore, score - ply);
     return score;
 }
 
 // Restore a TT-stored mate or tablebase score back to the current search tree ply,
-// downgrading scores whose remaining distance exceeds the 50-move rule budget.
+// rejecting decisive TT bounds whose remaining distance exceeds the 50-move rule budget.
 [[nodiscard]] constexpr int score_from_tt(int score, int ply, int halfmove_clock = 0) noexcept {
     if (score == kValueNone) return kValueNone;
     if (score >= kTbWinThreshold) {
-        if (score >= kMateThreshold && kMateScore - score > 100 - halfmove_clock) {
-            return kTbWinThreshold - 1;
+        if (score >= kMateThreshold) {
+            if (kMateScore - score > 100 - halfmove_clock) return kValueNone;
+            return std::max(kMateThreshold, score - ply);
         }
-        if (score < kMateThreshold && kTbWinScore - score > 100 - halfmove_clock) {
-            return kTbWinThreshold - 1;
-        }
-        return score - ply;
+        if (kTbWinScore - score > 100 - halfmove_clock) return kValueNone;
+        return std::max(kTbWinThreshold, score - ply);
     }
     if (score <= -kTbWinThreshold) {
-        if (score <= -kMateThreshold && kMateScore + score > 100 - halfmove_clock) {
-            return -kTbWinThreshold + 1;
+        if (score <= -kMateThreshold) {
+            if (kMateScore + score > 100 - halfmove_clock) return kValueNone;
+            return std::min(-kMateThreshold, score + ply);
         }
-        if (score > -kMateThreshold && kTbWinScore + score > 100 - halfmove_clock) {
-            return -kTbWinThreshold + 1;
-        }
-        return score + ply;
+        if (kTbWinScore + score > 100 - halfmove_clock) return kValueNone;
+        return std::min(-kTbWinThreshold, score + ply);
     }
     return score;
 }
@@ -2046,15 +2046,26 @@ public:
                     if (is_main_thread && depth >= 4) {
                         ctrl_->in_root_fail_low.store(true, std::memory_order_release);
                     }
-                    beta  = (alpha + beta) / 2;
-                    alpha = std::max(-kInfiniteScore, score - delta);
+                    if (!is_decisive_score(beta)) {
+                        beta = (alpha + beta) / 2;
+                    }
+                    alpha = is_decisive_score(score)
+                        ? -kInfiniteScore
+                        : std::max(-kInfiniteScore, score - delta);
                     fail_high_cnt = 0;
                 }
                 else if (score >= beta) {
-                    // Fail-high: raise alpha conservatively, widen beta, and reduce re-search depth
-                    alpha = std::max(beta - delta, alpha);
-                    beta  = std::min(kInfiniteScore, score + delta);
-                    ++fail_high_cnt;
+                    // Fail-high: raise alpha conservatively, widen beta, and reduce re-search depth for normal scores;
+                    // on decisive scores, open beta to infinity at full depth to prevent midpoint dead-zone bounces.
+                    if (is_decisive_score(score)) {
+                        beta = kInfiniteScore;
+                        fail_high_cnt = 0;
+                    }
+                    else {
+                        alpha = std::max(beta - delta, alpha);
+                        beta  = std::min(kInfiniteScore, score + delta);
+                        ++fail_high_cnt;
+                    }
                 }
                 else {
                     // Score lies strictly within the aspiration window
@@ -2672,7 +2683,7 @@ private:
             tt_score = score_from_tt(tte.score, ply, pos.halfmove_clock());
             // Non-PV nodes use standard TT cutoffs; PV nodes never cut off in qsearch.
             // Disable TT cutoffs at halfmove_clock >= 90 to prevent draw-horizon aliasing.
-            if (!IsPV && allow_tt_cutoff &&
+            if (!IsPV && allow_tt_cutoff && tt_score != kValueNone &&
                 (tte.bound() == TTBound::Exact ||
                  (tte.bound() == TTBound::LowerBound && tt_score >= beta) ||
                  (tte.bound() == TTBound::UpperBound && tt_score <= alpha)))
@@ -2933,7 +2944,7 @@ private:
             tt_score = score_from_tt(tte.score, ply, pos.halfmove_clock());
 
             // Direct TT cutoff on non-PV nodes when stored depth is sufficient (disabled at hmc >= 90 to prevent 50-move draw aliasing)
-            if (!IsPV && allow_tt_cutoff && tte.depth >= depth) {
+            if (!IsPV && allow_tt_cutoff && tt_score != kValueNone && tte.depth >= depth) {
                 if (tte.bound() == TTBound::Exact ||
                     (tte.bound() == TTBound::LowerBound && tt_score >= beta) ||
                     (tte.bound() == TTBound::UpperBound && tt_score <= alpha))
@@ -3000,8 +3011,11 @@ private:
         }
 
         const bool tt_pv = IsPV || (tt_hit && tte.is_pv());
+        const int orig_alpha = alpha;
 
         // 2.5 Syzygy WDL tablebase probe
+        int max_value = kInfiniteScore;
+        int tb_best_score = -kInfiniteScore;
         const int tb_limit = std::min<int>(limits_.syzygy_probe_limit, static_cast<int>(TB_LARGEST));
         const int piece_count = pos.occupancy().popcount();
         if (!is_root &&
@@ -3054,8 +3068,18 @@ private:
                     (tb_bound == TTBound::LowerBound && tb_score >= beta) ||
                     (tb_bound == TTBound::UpperBound && tb_score <= alpha))
                 {
-                    tt_->store(pos_tt_key, Move::null(), tb_score, kValueNone, std::min(kMaxPly - 1, depth + 6), tb_bound, ply);
+                    tt_->store(pos_tt_key, Move::null(), tb_score, kValueNone, std::min(kMaxPly - 1, depth + 6), tb_bound, ply, tt_pv);
                     return tb_score;
+                }
+
+                if constexpr (IsPV) {
+                    if (tb_bound == TTBound::LowerBound) {
+                        tb_best_score = tb_score;
+                        alpha = std::max(alpha, tb_best_score);
+                    }
+                    else if (tb_bound == TTBound::UpperBound) {
+                        max_value = tb_score;
+                    }
                 }
             }
         }
@@ -3291,7 +3315,7 @@ private:
                 {
                     return tt_score;
                 }
-                if (!(tt_hit && tte.depth >= prob_tt_depth && tt_score < prob_beta &&
+                if (!(tt_hit && tt_score != kValueNone && tte.depth >= prob_tt_depth && tt_score < prob_beta &&
                       (tte.bound() == TTBound::UpperBound || tte.bound() == TTBound::Exact)))
                 {
                 const int see_thresh = std::max(1, prob_beta - static_eval);
@@ -3387,7 +3411,6 @@ private:
         int  legal_moves = 0;
         int  move_count = 0;
         int  quiet_count = 0;
-        const int orig_alpha = alpha;
         const bool tt_capture = !tt_move.is_none() && (tt_move.is_capture() || tt_move.is_promotion());
         const bool is_shuffling = (pos.halfmove_clock() >= 24);
         const uint64_t node_pawn_key = pos.pawn_key();
@@ -3599,7 +3622,7 @@ private:
                     return singular_beta;
                 }
                 else if (se_score >= beta) {
-                    return beta;
+                    return is_decisive_score(se_score) ? se_score : beta;
                 }
                 else if (tt_score >= beta || cut_node) {
                     // Negative extension (-2) when tt_move is non-singular on cut nodes or fail-high bounds
@@ -3667,7 +3690,7 @@ private:
                 if (tt_pv) {
                     r -= 2048;
                     if (IsPV) r -= 1024;
-                    if (tt_hit && tt_score > alpha) r -= 768;
+                    if (tt_hit && tt_score != kValueNone && tt_score > alpha) r -= 768;
                     if (tt_hit && tte.depth >= depth) {
                         r -= cut_node ? 1536 : 768;
                     }
@@ -3893,11 +3916,29 @@ private:
             return terminal_score;
         }
 
+        // Enforce PV tablebase lower/upper bounds so TB wins/losses are never discarded on PV nodes
+        bool tb_floor_applied = false;
+        bool tb_ceil_applied = false;
+        if constexpr (IsPV) {
+            if (best_score < tb_best_score) {
+                best_score = tb_best_score;
+                tb_floor_applied = true;
+            }
+            if (best_score > max_value) {
+                best_score = max_value;
+                tb_ceil_applied = true;
+            }
+        }
+
         // 7. Store result in TT (skip during singular-extension and MultiPV root-excluded searches)
         if (excluded_move.is_none() && !(is_root && limits_.num_excluded_root_moves > 0)) {
-            const TTBound bound = (best_score >= beta)
+            const TTBound bound = tb_floor_applied
                 ? TTBound::LowerBound
-                : (best_score > orig_alpha ? TTBound::Exact : TTBound::UpperBound);
+                : (tb_ceil_applied
+                    ? TTBound::UpperBound
+                    : ((best_score >= beta)
+                        ? TTBound::LowerBound
+                        : (best_score > orig_alpha ? TTBound::Exact : TTBound::UpperBound)));
             tt_->store(pos_tt_key, best_move, best_score, raw_eval, depth, bound, ply, tt_pv);
 
             // Update multi-source correction history (skip captures/promotions, decisive scores, high halfmove_clock, and inconsistent bounds)

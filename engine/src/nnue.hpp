@@ -901,7 +901,7 @@ inline void extract_dirty_features_into(
     populate_threat_deltas(pos_after_move, df);
 }
 
-[[nodiscard]] constexpr DirtyFeatures extract_dirty_features(
+[[nodiscard]] inline DirtyFeatures extract_dirty_features(
     Color mover_color,
     Piece moved_piece_before,
     Move m,
