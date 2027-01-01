@@ -22,6 +22,9 @@ extern "C" {
 
 SF_KEEPALIVE void sf_init() {
     if (!g_engine) {
+        valkyrie::attacks::kSliders.init();
+        valkyrie::search::kLmrTable.init();
+        valkyrie::search::kCuckooTable.init();
         g_uci_out.str("");
         g_uci_out.clear();
         g_engine = std::make_unique<valkyrie::uci::UciEngine>(g_uci_out);
